@@ -6,6 +6,7 @@ import { enderecoDaFoto } from "@/lib/equipe/fotos";
 import { Campo } from "@/components/ui/Campo";
 import { classeBotao, classeInput } from "@/components/ui/estilos";
 import { exigirResponsavel } from "@/lib/equipe/sessao";
+import { descreverPapel, protegido } from "@/lib/equipe/tipos";
 import { listarEquipe } from "@/lib/equipe/visitas";
 
 export default async function PaginaVoluntarios() {
@@ -36,7 +37,7 @@ export default async function PaginaVoluntarios() {
                 <p>
                   <strong>{m.nome}</strong>
                   <br />
-                  {m.criador ? "Criador do sistema | Responsável" : responsavel ? "Responsável" : "Visitador"}
+                  {descreverPapel(m)}
                   {!m.ativo && " | Desativado"}
                   <br />
                   <span className="text-base">{m.celular}</span>
@@ -48,11 +49,11 @@ export default async function PaginaVoluntarios() {
                 </summary>
                 <div className="flex flex-col gap-3">
                   {m.ativo && operacao("senha", "Criar senha nova")}
-                  {!m.criador &&
+                  {!protegido(m) &&
                     (responsavel
                       ? operacao("tornarVisitador", "Passar para visitador")
                       : operacao("tornarResponsavel", "Passar para responsável"))}
-                  {!m.criador &&
+                  {!protegido(m) &&
                     (m.ativo
                       ? operacao("desativar", "Desativar o acesso", true)
                       : operacao("reativar", "Reativar o acesso"))}

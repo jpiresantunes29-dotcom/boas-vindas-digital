@@ -6,6 +6,7 @@ import { banco, dados, registrar } from "@/lib/equipe/banco";
 import { gerarSenha, protegerSenha } from "@/lib/equipe/senha";
 import { exigirResponsavel } from "@/lib/equipe/sessao";
 import { celularDeAcesso, lerFormulario } from "@/lib/equipe/validacao";
+import { protegido } from "@/lib/equipe/tipos";
 import { listarEquipe } from "@/lib/equipe/visitas";
 
 const atualizarTela = () => revalidatePath("/equipe", "layout");
@@ -45,8 +46,8 @@ export async function alterarVoluntario(_anterior: Estado, formulario: FormData)
   const equipe = await listarEquipe();
   const alvo = equipe.find((m) => m.id === equipeId);
   if (!alvo) return { erro: "Pessoa não encontrada." };
-  if (alvo.criador && operacao !== "senha" && alvo.id !== usuario.id) {
-    return { erro: "O criador do sistema só pode ser alterado por ele mesmo." };
+  if (protegido(alvo) && operacao !== "senha" && alvo.id !== usuario.id) {
+    return { erro: `O acesso de ${alvo.nome} só pode ser alterado por ele mesmo.` };
   }
 
   if (operacao === "senha") {
