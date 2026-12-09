@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { dispensarPedido } from "@/app/actions/equipe/visitas";
 import { FormularioAcao } from "@/components/equipe/formularios";
-import { Cartao, CartaoVisita, Secao, Titulo, Vazio } from "@/components/equipe/layout";
+import { Cartao, CartaoVisita, Numero, Secao, Titulo, Vazio } from "@/components/equipe/layout";
 import { classeBotao } from "@/components/ui/estilos";
 import { listarAniversariantes } from "@/lib/equipe/aniversarios";
 import { diaPorExtenso, hojeNaIgreja, somarDias } from "@/lib/equipe/datas";
@@ -39,7 +39,7 @@ async function MinhasVisitas({ usuario, hoje }: { usuario: MembroEquipe; hoje: s
     <>
       <Titulo>Minhas visitas</Titulo>
       {semRelato.length > 0 && (
-        <Secao titulo="Conte como foi">
+        <Secao titulo="Conte como foi" descricao="Visitas que já passaram e ainda não têm relato.">
           <Lista visitas={semRelato} hoje={hoje} />
         </Secao>
       )}
@@ -88,11 +88,28 @@ async function InicioResponsavel({ hoje }: { hoje: string }) {
     <>
       <Titulo>Início</Titulo>
 
+      <div className="grid grid-cols-2 gap-3">
+        <Numero valor={pedidos.length} rotulo="pedido(s) de visita" href="#pedidos" destaque={pedidos.length > 0} />
+        <Numero valor={semana.length} rotulo="visita(s) nesta semana" href="#semana" />
+        <Numero valor={aniversariantes.length} rotulo="aniversário(s) hoje" href="/equipe/aniversarios" />
+        <Numero valor={feitasNoMes.length} rotulo="visita(s) feita(s) no mês" href="/equipe/agenda" />
+      </div>
+
       <Link href="/equipe/visitas/nova" className={classeBotao()}>
         Marcar visita
       </Link>
 
-      <Secao titulo={`Pedidos novos (${pedidos.length})`}>
+      {atencao.length > 0 && (
+        <Secao
+          titulo={`Precisam de você (${atencao.length})`}
+          descricao="Para remarcar, com pedido de mudança, com alguém que não pode ou sem relato."
+        >
+          <Lista visitas={atencao} hoje={hoje} />
+        </Secao>
+      )}
+
+      <div id="pedidos" className="scroll-mt-4" />
+      <Secao titulo={`Pedidos de visita (${pedidos.length})`} descricao="Visitantes que pediram uma visita no formulário.">
         {pedidos.length === 0 && <Vazio>Nenhum pedido esperando.</Vazio>}
         {pedidos.map((p) => (
           <Cartao key={p.id}>
@@ -103,12 +120,14 @@ async function InicioResponsavel({ hoje }: { hoje: string }) {
                 Pediu visita {diaPorExtenso(hojeNaIgreja(new Date(p.pediu_visita_em!)))}
               </span>
             </p>
-            <Link href={`/equipe/visitas/nova?pessoa=${p.id}`} className={classeBotao()}>
-              Marcar visita
-            </Link>
-            <Link href={`/equipe/pessoas/${p.id}`} className={classeBotao("secundario")}>
-              Ver ficha
-            </Link>
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3">
+              <Link href={`/equipe/visitas/nova?pessoa=${p.id}`} className={classeBotao()}>
+                Marcar visita
+              </Link>
+              <Link href={`/equipe/pessoas/${p.id}`} className={classeBotao("secundario")}>
+                Ver ficha
+              </Link>
+            </div>
             <details>
               <summary className="cursor-pointer py-3 underline underline-offset-4">
                 Não precisa marcar
@@ -124,40 +143,16 @@ async function InicioResponsavel({ hoje }: { hoje: string }) {
         ))}
       </Secao>
 
-      {atencao.length > 0 && (
-        <Secao titulo="Precisam de você">
-          <p className="text-base">
-            Para remarcar, com pedido de mudança, com alguém que não pode ou sem relato.
-          </p>
-          <Lista visitas={atencao} hoje={hoje} />
-        </Secao>
-      )}
-
+      <div id="semana" className="scroll-mt-4" />
       <Secao titulo="Visitas desta semana">
         {semana.length ? (
           <Lista visitas={semana} hoje={hoje} />
         ) : (
           <Vazio>Nenhuma visita nos próximos 7 dias.</Vazio>
         )}
-      </Secao>
-
-      <Secao titulo="Aniversariantes de hoje">
-        {aniversariantes.length ? (
-          <p>{aniversariantes.map((a) => a.pessoa.nome).join(", ")}</p>
-        ) : (
-          <Vazio>Ninguém faz aniversário hoje.</Vazio>
-        )}
-        <Link href="/equipe/aniversarios" className={classeBotao("secundario")}>
-          Ver aniversários
+        <Link href="/equipe/agenda" className={classeBotao("secundario")}>
+          Ver a agenda completa
         </Link>
-      </Secao>
-
-      <Secao titulo="Resumo do mês">
-        <ul className="list-disc pl-6">
-          <li>{feitasNoMes.length} visita(s) feita(s)</li>
-          <li>{abertas.length} marcada(s) por fazer</li>
-          <li>{pedidos.length} pedido(s) esperando</li>
-        </ul>
       </Secao>
     </>
   );

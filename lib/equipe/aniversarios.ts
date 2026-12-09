@@ -116,13 +116,15 @@ export async function enviarParabens(
   pessoa: Pessoa,
   textos: Textos,
   ano: number,
-  repetirFalha = false
+  repetirFalha = false,
+  tentarAgora = false
 ): Promise<"enviada" | "na_fila" | "falhou" | "ja_enviada"> {
   if (!(await reservar(pessoa.id, ano, repetirFalha))) return "ja_enviada";
   const resultado = await enviarOuGuardar(
     pessoa.celular,
     montarParabens(textos, pessoa),
-    `aniversario:${pessoa.id}:${ano}`
+    `aniversario:${pessoa.id}:${ano}`,
+    { tentarAgora }
   );
   await concluir(pessoa.id, ano, resultado);
   return resultado;

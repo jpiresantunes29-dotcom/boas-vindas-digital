@@ -12,30 +12,10 @@ export default async function PaginaVoluntarios() {
 
   return (
     <>
-      <Titulo voltar="/equipe">Quem é da equipe</Titulo>
+      <Titulo>Equipe</Titulo>
+      <p className="text-base text-ink-muted">Quem entra nesta área: responsáveis e visitadores.</p>
 
-      <Secao titulo="Adicionar uma pessoa">
-        <FormularioAcao acao={adicionarVoluntario} botao="Adicionar">
-          <Campo id="nome" rotulo="Nome">
-            <input id="nome" name="nome" className={classeInput} />
-          </Campo>
-          <Campo id="celular" rotulo="Celular com DDD">
-            <input id="celular" name="celular" type="tel" className={classeInput} />
-          </Campo>
-          <Campo
-            id="papel"
-            rotulo="O que ela faz?"
-            dica="O responsável marca visitas e cuida das mensagens. O visitador visita."
-          >
-            <select id="papel" name="papel" className={classeInput}>
-              <option value="visitador">Visitador</option>
-              <option value="responsavel">Responsável</option>
-            </select>
-          </Campo>
-        </FormularioAcao>
-      </Secao>
-
-      <Secao titulo="Equipe">
+      <Secao titulo={`Pessoas da equipe (${equipe.length})`}>
         {equipe.map((m) => {
           const responsavel = m.papel === "responsavel";
           const operacao = (valor: string, botao: string, perigo = false) => (
@@ -74,6 +54,30 @@ export default async function PaginaVoluntarios() {
             </Cartao>
           );
         })}
+      </Secao>
+
+      <Secao
+        titulo="Adicionar uma pessoa"
+        descricao="A senha aparece uma vez só, logo depois de adicionar. Anote ou entregue na hora."
+      >
+        <FormularioAcao acao={adicionarVoluntario} botao="Adicionar">
+          <Campo id="nome" rotulo="Nome">
+            <input id="nome" name="nome" className={classeInput} />
+          </Campo>
+          <Campo id="celular" rotulo="Celular com DDD">
+            <input id="celular" name="celular" type="tel" className={classeInput} />
+          </Campo>
+          <Campo
+            id="papel"
+            rotulo="O que ela faz?"
+            dica="O responsável marca visitas e cuida das mensagens. O visitador visita."
+          >
+            <select id="papel" name="papel" className={classeInput}>
+              <option value="visitador">Visitador</option>
+              <option value="responsavel">Responsável</option>
+            </select>
+          </Campo>
+        </FormularioAcao>
       </Secao>
 
       <Secao titulo="Cópia de segurança">

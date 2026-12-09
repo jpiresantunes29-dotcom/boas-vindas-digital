@@ -58,16 +58,21 @@ let foraDoArAte = 0;
 /**
  * Tenta enviar na hora. Se o servidor não responder, guarda para enviar depois.
  * `origem` liga a mensagem a um registro que precisa saber o resultado (por
- * exemplo "aniversario:<pessoaId>:<ano>").
+ * exemplo "aniversario:<pessoaId>:<ano>"). `tentarAgora` é para quem apertou
+ * um botão: tenta na hora mesmo que outro envio tenha falhado há pouco.
  */
 export async function enviarOuGuardar(
   destino: string,
   texto: string,
-  origem?: string
+  origem?: string,
+  { tentarAgora = false }: { tentarAgora?: boolean } = {}
 ): Promise<ResultadoEnvio> {
-  if (Date.now() >= foraDoArAte) {
+  if (tentarAgora || Date.now() >= foraDoArAte) {
     const resultado = await enviarMensagemWhatsApp(destino, texto);
-    if (resultado.sucesso) return "enviada";
+    if (resultado.sucesso) {
+      foraDoArAte = 0;
+      return "enviada";
+    }
     if (!resultado.temporario) return "falhou";
     foraDoArAte = Date.now() + 2 * 60_000;
   }
@@ -171,6 +176,7 @@ export async function processarFila() {
     const tentativas = item.tentativas + 1;
 
     if (envio.sucesso) {
+      foraDoArAte = 0;
       await atualizar(item.id, { situacao: "enviada", tentativas, erro: null, enviada_em: new Date().toISOString() });
       await avisarOrigem(item.origem, null);
       resultado.enviadas++;

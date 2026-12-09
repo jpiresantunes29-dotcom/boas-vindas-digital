@@ -1,16 +1,14 @@
+import Link from "next/link";
 import {
   confirmarEnvioManual,
   enviarAgora,
-  enviarTeste,
-  ligarEnvioAutomatico,
   pararMensagens,
-  salvarTextos,
 } from "@/app/actions/equipe/aniversarios";
 import { Contatos } from "@/components/equipe/contatos";
 import { FormularioAcao } from "@/components/equipe/formularios";
-import { Cartao, Secao, Titulo, Vazio } from "@/components/equipe/layout";
-import { Campo } from "@/components/ui/Campo";
-import { classeBotao, classeTextarea } from "@/components/ui/estilos";
+import { Abas, Cartao, Secao, Titulo, Vazio } from "@/components/equipe/layout";
+import { ABAS_ANIVERSARIOS } from "@/lib/equipe/telas";
+import { classeBotao } from "@/components/ui/estilos";
 import { linkWhatsApp } from "@/lib/config/igreja";
 import {
   lerConfiguracoes,
@@ -67,60 +65,23 @@ export default async function PaginaAniversarios() {
     <>
       <Titulo>Aniversários</Titulo>
 
-      <Cartao>
-        <p className="font-semibold">
-          Envio automático: {automatico ? "ligado" : "desligado"}
-        </p>
-        <p className="text-base">
-          {automatico
-            ? "Todo dia, por volta das 9h, o sistema manda os parabéns pelo WhatsApp."
-            : "Nenhuma mensagem sai sozinha enquanto estiver desligado."}
-        </p>
-        <FormularioAcao
-          key={automatico ? "desligar" : "ligar"}
-          acao={ligarEnvioAutomatico}
-          botao={automatico ? "Desligar envio automático" : "Ligar envio automático"}
-          variante={automatico ? "perigo" : "primario"}
-          ocultos={{ ligar: automatico ? "nao" : "sim" }}
-        />
-      </Cartao>
+      <Abas itens={ABAS_ANIVERSARIOS} atual="/equipe/aniversarios" />
+
+      <p className="text-base">
+        Envio automático: <strong>{automatico ? "ligado" : "desligado"}</strong>.{" "}
+        <Link href="/equipe/aniversarios/mensagens" className="underline underline-offset-4">
+          Mudar
+        </Link>
+      </p>
 
       <Secao titulo="Hoje">
         {deHoje.length ? deHoje.map(cartao) : <Vazio>Ninguém faz aniversário hoje.</Vazio>}
       </Secao>
 
-      <Secao titulo="Próximos 6 dias">
+      <Secao titulo="Próximos 6 dias" descricao="Com o envio automático ligado, a mensagem sai no dia, por volta das 9h.">
         {daSemana.length ? daSemana.map(cartao) : <Vazio>Ninguém nos próximos dias.</Vazio>}
       </Secao>
 
-      <Secao titulo="Texto das mensagens">
-        <FormularioAcao acao={salvarTextos} botao="Salvar textos" variante="secundario">
-          <p className="text-base">
-            Onde estiver {"{nome}"} entra o primeiro nome da pessoa.
-          </p>
-          <Campo id="visitante" rotulo="Para visitantes">
-            <textarea
-              id="visitante"
-              name="visitante"
-              rows={6}
-              maxLength={1000}
-              defaultValue={textos.visitante}
-              className={classeTextarea}
-            />
-          </Campo>
-          <Campo id="membro" rotulo="Para membros">
-            <textarea
-              id="membro"
-              name="membro"
-              rows={6}
-              maxLength={1000}
-              defaultValue={textos.membro}
-              className={classeTextarea}
-            />
-          </Campo>
-        </FormularioAcao>
-        <FormularioAcao acao={enviarTeste} botao="Enviar um teste para o meu celular" variante="secundario" />
-      </Secao>
     </>
   );
 }

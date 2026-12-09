@@ -10,11 +10,16 @@ export function Menu({ papel }: { papel: Papel }) {
     { href: "/equipe", rotulo: papel === "responsavel" ? "Início" : "Minhas visitas" },
     { href: "/equipe/agenda", rotulo: "Agenda" },
     { href: "/equipe/pessoas", rotulo: "Pessoas" },
-    ...(papel === "responsavel" ? [{ href: "/equipe/aniversarios", rotulo: "Aniversários" }] : []),
+    ...(papel === "responsavel"
+      ? [
+          { href: "/equipe/aniversarios", rotulo: "Aniversários" },
+          { href: "/equipe/voluntarios", rotulo: "Equipe" },
+        ]
+      : []),
   ];
 
   return (
-    <nav aria-label="Menu" className="nao-imprimir grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <nav aria-label="Menu" className="nao-imprimir grid grid-cols-2 gap-3 sm:grid-cols-3">
       {itens.map((item, indice) => {
         const atual =
           item.href === "/equipe" ? caminho === item.href : caminho.startsWith(item.href);

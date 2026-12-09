@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Titulo, Vazio } from "@/components/equipe/layout";
+import { Secao, Titulo, Vazio } from "@/components/equipe/layout";
 import { Campo } from "@/components/ui/Campo";
 import { classeBotao, classeInput } from "@/components/ui/estilos";
 import { filtrarPessoas, listarPessoas } from "@/lib/equipe/pessoas";
@@ -18,8 +18,43 @@ export default async function PaginaPessoas({ searchParams }: PageProps<"/equipe
   return (
     <>
       <Titulo>Pessoas</Titulo>
+      <p className="text-base text-ink-muted">Fichas de visitantes e membros da igreja.</p>
+
+      <form className="flex flex-col gap-3">
+        <Campo id="q" rotulo="Procurar pelo nome ou celular">
+          <input id="q" name="q" type="search" defaultValue={busca} className={classeInput} />
+        </Campo>
+        <button type="submit" className={classeBotao("secundario")}>
+          Procurar
+        </button>
+      </form>
+
+      <Secao titulo={busca ? `Resultado (${encontradas.length})` : `Todas as fichas (${encontradas.length})`}>
+        {encontradas.length === 0 && <Vazio>Ninguém encontrado.</Vazio>}
+        <ul className="flex flex-col gap-3">
+          {encontradas.slice(0, LIMITE).map((p) => (
+            <li key={p.id}>
+              <Link
+                href={`/equipe/pessoas/${p.id}`}
+                className="flex min-h-[56px] items-center justify-between gap-3 rounded-xl border-2 border-navy/20 bg-white px-4 py-2 underline underline-offset-4"
+              >
+                <span>{p.nome}</span>
+                <span className="text-base text-ink-muted">
+                  {p.tipo === "membro" ? "Membro" : "Visitante"}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {encontradas.length > LIMITE && (
+          <p>
+            Mostrando {LIMITE} de {encontradas.length}. Use a busca para achar os outros.
+          </p>
+        )}
+      </Secao>
+
       {usuario.papel === "responsavel" && (
-        <>
+        <Secao titulo="Adicionar pessoas">
           <Link href="/equipe/pessoas/nova" className={classeBotao()}>
             Nova ficha
           </Link>
@@ -31,41 +66,7 @@ export default async function PaginaPessoas({ searchParams }: PageProps<"/equipe
           >
             Enviar o link de cadastro aos membros
           </a>
-          <Link href="/equipe/voluntarios" className={classeBotao("secundario")}>
-            Quem é da equipe
-          </Link>
-        </>
-      )}
-
-      <form className="flex flex-col gap-3">
-        <Campo id="q" rotulo="Procurar pelo nome ou celular">
-          <input id="q" name="q" type="search" defaultValue={busca} className={classeInput} />
-        </Campo>
-        <button type="submit" className={classeBotao("secundario")}>
-          Procurar
-        </button>
-      </form>
-
-      {encontradas.length === 0 && <Vazio>Ninguém encontrado.</Vazio>}
-      <ul className="flex flex-col gap-3">
-        {encontradas.slice(0, LIMITE).map((p) => (
-          <li key={p.id}>
-            <Link
-              href={`/equipe/pessoas/${p.id}`}
-              className="flex min-h-[56px] items-center justify-between gap-3 rounded-xl border-2 border-navy/20 bg-white px-4 py-2 underline underline-offset-4"
-            >
-              <span>{p.nome}</span>
-              <span className="text-base text-ink-muted">
-                {p.tipo === "membro" ? "Membro" : "Visitante"}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      {encontradas.length > LIMITE && (
-        <p>
-          Mostrando {LIMITE} de {encontradas.length}. Use a busca para achar os outros.
-        </p>
+        </Secao>
       )}
     </>
   );

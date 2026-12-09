@@ -54,7 +54,9 @@ export async function enviarTeste(): Promise<Estado> {
   const { textos } = await lerConfiguracoes();
   const resultado = await enviarOuGuardar(
     usuario.celular,
-    montarParabens(textos, { nome: usuario.nome, tipo: "membro" })
+    montarParabens(textos, { nome: usuario.nome, tipo: "membro" }),
+    undefined,
+    { tentarAgora: true }
   );
   if (resultado === "falhou") return { erro: SEM_ENVIO };
   return { ok: resultado === "enviada" ? "Teste enviado. Confira o seu WhatsApp." : NA_FILA };
@@ -67,7 +69,7 @@ export async function enviarAgora(_anterior: Estado, formulario: FormData): Prom
   if (!pessoa || impedimento(pessoa, hoje)) return { erro: "Esta pessoa não pode receber a mensagem." };
 
   const { textos } = await lerConfiguracoes();
-  const situacao = await enviarParabens(pessoa, textos, anoAtual(), true);
+  const situacao = await enviarParabens(pessoa, textos, anoAtual(), true, true);
   atualizarTela();
   if (situacao === "falhou") return { erro: SEM_ENVIO };
   if (situacao === "na_fila") return { ok: NA_FILA };
