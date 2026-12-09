@@ -38,6 +38,9 @@ async function MinhasVisitas({ usuario, hoje }: { usuario: MembroEquipe; hoje: s
   return (
     <>
       <Titulo>Minhas visitas</Titulo>
+      <Link href="/equipe/visitas/nova" className={classeBotao()}>
+        Marcar visita
+      </Link>
       {semRelato.length > 0 && (
         <Secao titulo="Conte como foi" descricao="Visitas que já passaram e ainda não têm relato.">
           <Lista visitas={semRelato} hoje={hoje} />

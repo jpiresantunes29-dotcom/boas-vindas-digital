@@ -9,7 +9,7 @@ import { banco, dados, idValido, registrar } from "@/lib/equipe/banco";
 import { diaPorExtenso, ehMenor, hojeNaIgreja, horaCurta } from "@/lib/equipe/datas";
 import { obterPessoa } from "@/lib/equipe/pessoas";
 import { exigirResponsavel, exigirUsuario } from "@/lib/equipe/sessao";
-import { SITUACOES_ABERTAS, type VisitaCompleta } from "@/lib/equipe/tipos";
+import { primeiroNome, SITUACOES_ABERTAS, type VisitaCompleta } from "@/lib/equipe/tipos";
 import { errosPorCampo, lerFormulario, visitaSchema } from "@/lib/equipe/validacao";
 import { listarEquipe, obterVisita } from "@/lib/equipe/visitas";
 import { enviarOuGuardar } from "@/lib/notificacao/filaWhatsApp";
@@ -27,11 +27,15 @@ function resumo(visita: VisitaCompleta): string {
 }
 
 // ---------------------------------------------------------------------------
-// Marcar ou mudar uma visita (só o responsável)
+// Marcar uma visita (toda a equipe) ou mudar (só o responsável)
 // ---------------------------------------------------------------------------
 
 export async function salvarVisita(_anterior: Estado, formulario: FormData): Promise<Estado> {
-  const usuario = await exigirResponsavel();
+  const usuario = await exigirUsuario();
+  const responsavel = usuario.papel === "responsavel";
+  if (formulario.get("visitaId") && !responsavel) {
+    return { erro: "Só o responsável muda uma visita. Use “Pedir mudança” na visita." };
+  }
 
   const lido = visitaSchema.safeParse({
     ...lerFormulario(formulario, ["pessoaId", "data", "hora", "endereco", "observacao"]),
@@ -152,6 +156,13 @@ export async function salvarVisita(_anterior: Estado, formulario: FormData): Pro
       );
     }
     await avisarEscalados("retirado", salva, retirados);
+    // Visita marcada por um visitador: os responsáveis ficam sabendo.
+    if (!anterior && !responsavel) {
+      await avisarResponsaveis(
+        `📅 ${primeiroNome(usuario.nome)} marcou uma visita:\n${resumo(salva)}`,
+        `/equipe/visitas/${id}`
+      );
+    }
   });
 
   atualizarTelas();
