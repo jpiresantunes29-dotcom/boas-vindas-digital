@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { classeBotao } from "@/components/ui/estilos";
+import { classeBotao, classeVoltar } from "@/components/ui/estilos";
 import { diaAmigavel, horaCurta } from "@/lib/equipe/datas";
 import { SITUACAO_ROTULOS, type SituacaoVisita, type VisitaCompleta } from "@/lib/equipe/tipos";
 
@@ -8,10 +8,10 @@ import { SITUACAO_ROTULOS, type SituacaoVisita, type VisitaCompleta } from "@/li
 
 export function Titulo({ children, voltar }: { children: ReactNode; voltar?: string }) {
   return (
-    <div className="flex flex-col items-start gap-3">
+    <div className="flex flex-col items-start gap-1">
       {voltar && (
-        <Link href={voltar} className={`${classeBotao("secundario")} nao-imprimir`}>
-          ← Voltar
+        <Link href={voltar} className={classeVoltar}>
+          <span aria-hidden="true" className="text-xl leading-none">‹</span> Voltar
         </Link>
       )}
       <h1 className="font-display text-3xl font-semibold text-navy">{children}</h1>

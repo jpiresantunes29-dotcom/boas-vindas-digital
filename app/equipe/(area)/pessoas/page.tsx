@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Secao, Titulo, Vazio } from "@/components/equipe/layout";
+import { CartaoPessoa } from "@/components/equipe/fichas";
 import { Campo } from "@/components/ui/Campo";
 import { classeBotao, classeInput } from "@/components/ui/estilos";
 import { filtrarPessoas, listarPessoas } from "@/lib/equipe/pessoas";
@@ -34,15 +35,7 @@ export default async function PaginaPessoas({ searchParams }: PageProps<"/equipe
         <ul className="flex flex-col gap-3">
           {encontradas.slice(0, LIMITE).map((p) => (
             <li key={p.id}>
-              <Link
-                href={`/equipe/pessoas/${p.id}`}
-                className="flex min-h-[56px] items-center justify-between gap-3 rounded-xl border-2 border-navy/20 bg-white px-4 py-2 underline underline-offset-4"
-              >
-                <span>{p.nome}</span>
-                <span className="text-base text-ink-muted">
-                  {p.tipo === "membro" ? "Membro" : "Visitante"}
-                </span>
-              </Link>
+              <CartaoPessoa pessoa={p} />
             </li>
           ))}
         </ul>

@@ -5,7 +5,7 @@ import { salvarVisita } from "@/app/actions/equipe/visitas";
 import { Mensagem, useEnvio } from "@/components/equipe/formularios";
 import { Botao } from "@/components/ui/Botao";
 import { Campo } from "@/components/ui/Campo";
-import { classeInput, classeTextarea } from "@/components/ui/estilos";
+import { classeInput, classeTextarea, classeVoltar } from "@/components/ui/estilos";
 import { Calendario, EscolherHorario } from "@/components/equipe/EscolherQuando";
 
 export type OpcaoPessoa = {
@@ -242,9 +242,9 @@ export function MarcarVisita({
           </Botao>
         )}
         {!mudando && passo > 1 && (
-          <Botao type="button" variante="secundario" onClick={() => window.history.back()}>
-            Passo anterior
-          </Botao>
+          <button type="button" className={classeVoltar} onClick={() => window.history.back()}>
+            <span aria-hidden="true" className="text-xl leading-none">‹</span> Passo anterior
+          </button>
         )}
       </div>
     </form>

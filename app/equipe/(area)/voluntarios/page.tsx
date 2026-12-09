@@ -32,17 +32,11 @@ export default async function PaginaVoluntarios() {
               <p>
                 <strong>{m.nome}</strong>
                 <br />
-                {m.criador ? "Criador do sistema · responsável" : responsavel ? "Responsável" : "Visitador"}
-                {!m.ativo && " · desativado"}
+                {m.criador ? "Criador do sistema | Responsável" : responsavel ? "Responsável" : "Visitador"}
+                {!m.ativo && " | Desativado"}
                 <br />
                 <span className="text-base">{m.celular}</span>
               </p>
-              {m.criador && (
-                <p className="text-base text-ink-muted">
-                  Cuida da manutenção e das melhorias do sistema. Não aparece em “Quem vai” nem
-                  recebe os avisos das visitas.
-                </p>
-              )}
               <details>
                 <summary className="cursor-pointer py-3 underline underline-offset-4">
                   Mudar
