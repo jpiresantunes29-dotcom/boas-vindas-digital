@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Contatos, LinkMapa } from "@/components/equipe/contatos";
-import { Cartao, CartaoVisita, Dado, Secao, Titulo, Vazio } from "@/components/equipe/layout";
-import { classeBotao } from "@/components/ui/estilos";
+import { BlocoFicha, EtiquetasDaPessoa, Iniciais } from "@/components/equipe/fichas";
+import { CartaoVisita, Dado, Secao, Vazio } from "@/components/equipe/layout";
+import { classeBotao, classeVoltar } from "@/components/ui/estilos";
 import { hojeNaIgreja, idade } from "@/lib/equipe/datas";
 import { impedimento } from "@/lib/equipe/mensagensAniversario";
 import { obterPessoa } from "@/lib/equipe/pessoas";
 import { exigirUsuario } from "@/lib/equipe/sessao";
 import { enderecoDaPessoa, primeiroNome } from "@/lib/equipe/tipos";
 import { listarRelatos, listarVisitas } from "@/lib/equipe/visitas";
+import { formatarCelular } from "@/lib/notificacao/fichaVisitante";
 
 const dataCurta = (dia: string) => dia.split("-").reverse().join("/");
 
@@ -28,42 +30,62 @@ export default async function PaginaPessoa({
   const motivo = impedimento(pessoa, hoje);
   const responsavel = usuario.papel === "responsavel";
 
+  const nascimento =
+    pessoa.data_nascimento && `${dataCurta(pessoa.data_nascimento)} · ${idade(pessoa.data_nascimento, hoje)} anos`;
+
   return (
     <>
-      <Titulo voltar="/equipe/pessoas">{pessoa.nome}</Titulo>
+      <Link href="/equipe/pessoas" className={classeVoltar}>
+        <span aria-hidden="true" className="text-xl leading-none">‹</span> Pessoas
+      </Link>
       {aviso === "salva" && (
         <p role="status" className="rounded-xl border-2 border-navy bg-gold-soft px-4 py-3">
           Ficha salva.
         </p>
       )}
 
-      <Cartao>
-        <dl className="flex flex-col gap-3">
-          <Dado rotulo="É">{pessoa.tipo === "membro" ? "Membro" : "Visitante"}</Dado>
-          <Dado rotulo="Celular">{pessoa.celular || "Não informado"}</Dado>
-          <Dado rotulo="Nascimento">
-            {pessoa.data_nascimento &&
-              `${dataCurta(pessoa.data_nascimento)} (${idade(pessoa.data_nascimento, hoje)} anos)`}
-          </Dado>
-          <Dado rotulo="Endereço">{endereco}</Dado>
-          <Dado rotulo="Pedido de oração">{pessoa.pedido_oracao}</Dado>
-          <Dado rotulo="Observações">{pessoa.observacoes}</Dado>
-          <Dado rotulo="Mensagem de aniversário">{motivo ?? "Recebe"}</Dado>
-        </dl>
-        <Contatos celular={pessoa.celular} nome={primeiroNome(pessoa.nome)} />
-        <LinkMapa endereco={endereco} />
-      </Cartao>
+      <header className="flex items-center gap-4">
+        <Iniciais pessoa={pessoa} grande />
+        <div className="flex min-w-0 flex-col gap-2">
+          <h1 className="font-display text-3xl font-semibold break-words text-navy">{pessoa.nome}</h1>
+          <EtiquetasDaPessoa pessoa={pessoa} />
+          {nascimento && <p className="text-base text-ink-muted">Nascimento: {nascimento}</p>}
+        </div>
+      </header>
 
       {responsavel && (
-        <>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3">
           <Link href={`/equipe/visitas/nova?pessoa=${pessoa.id}`} className={classeBotao()}>
             Marcar visita
           </Link>
           <Link href={`/equipe/pessoas/${pessoa.id}/editar`} className={classeBotao("secundario")}>
-            Mudar ficha
+            Editar ficha
           </Link>
-        </>
+        </div>
       )}
+
+      <BlocoFicha titulo="Contato">
+        <p className="text-xl font-semibold text-navy">
+          {pessoa.celular ? formatarCelular(pessoa.celular) : "Celular não informado"}
+        </p>
+        {pessoa.email && <p className="break-words">{pessoa.email}</p>}
+        <Contatos celular={pessoa.celular} nome={primeiroNome(pessoa.nome)} />
+      </BlocoFicha>
+
+      {endereco && (
+        <BlocoFicha titulo="Endereço">
+          <p>{endereco}</p>
+          <LinkMapa endereco={endereco} />
+        </BlocoFicha>
+      )}
+
+      <BlocoFicha titulo="Com a igreja">
+        <dl className="flex flex-col gap-3">
+          <Dado rotulo="Pedido de oração">{pessoa.pedido_oracao}</Dado>
+          <Dado rotulo="Observações">{pessoa.observacoes}</Dado>
+          <Dado rotulo="Mensagem de aniversário">{motivo ?? "Recebe"}</Dado>
+        </dl>
+      </BlocoFicha>
 
       <Secao titulo="Visitas">
         {visitas.length === 0 && <Vazio>Nenhuma visita ainda.</Vazio>}

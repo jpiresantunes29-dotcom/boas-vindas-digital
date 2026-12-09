@@ -22,6 +22,11 @@ export function classeBotao(variante: VarianteBotao = "primario"): string {
   return `${BASE_BOTAO} ${VARIANTES[variante]}`;
 }
 
+/** "Voltar" discreto: texto com seta, ainda com área de toque grande. */
+export const classeVoltar =
+  "nao-imprimir -ml-2 inline-flex min-h-[44px] items-center gap-1 self-start rounded-lg px-2 text-base font-semibold text-navy/70 " +
+  "hover:text-navy focus:outline-none focus-visible:ring-4 focus-visible:ring-gold/60";
+
 /** Caixa que separa uma parte do formulário das outras. */
 export const classePainel =
   "flex flex-col gap-5 rounded-2xl border-2 border-navy/10 bg-white/70 p-5 shadow-sm";
