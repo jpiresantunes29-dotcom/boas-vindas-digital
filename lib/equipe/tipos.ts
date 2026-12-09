@@ -6,6 +6,8 @@ export type MembroEquipe = {
   celular: string;
   papel: Papel;
   ativo: boolean;
+  /** Mantém o sistema: acesso de responsável, mas fora das visitas e dos avisos. */
+  criador: boolean;
 };
 
 export type Pessoa = {

@@ -45,6 +45,9 @@ export async function alterarVoluntario(_anterior: Estado, formulario: FormData)
   const equipe = await listarEquipe();
   const alvo = equipe.find((m) => m.id === equipeId);
   if (!alvo) return { erro: "Pessoa não encontrada." };
+  if (alvo.criador && operacao !== "senha" && alvo.id !== usuario.id) {
+    return { erro: "O criador do sistema só pode ser alterado por ele mesmo." };
+  }
 
   if (operacao === "senha") {
     const senha = gerarSenha();

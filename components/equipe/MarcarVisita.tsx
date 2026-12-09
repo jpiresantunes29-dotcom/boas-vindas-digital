@@ -6,7 +6,7 @@ import { Mensagem, useEnvio } from "@/components/equipe/formularios";
 import { Botao } from "@/components/ui/Botao";
 import { Campo } from "@/components/ui/Campo";
 import { classeInput, classeTextarea } from "@/components/ui/estilos";
-import { diaAmigavel, horaCurta, somarDias } from "@/lib/equipe/datas";
+import { Calendario, EscolherHorario } from "@/components/equipe/EscolherQuando";
 
 export type OpcaoPessoa = {
   id: string;
@@ -35,12 +35,6 @@ type MarcarVisitaProps = {
   };
 };
 
-const HORARIOS = Array.from({ length: 28 }, (_, i) => {
-  const minutos = 8 * 60 + i * 30;
-  const par = (n: number) => String(n).padStart(2, "0");
-  return `${par(Math.floor(minutos / 60))}:${par(minutos % 60)}`;
-});
-
 const SEM_ACENTO = /\p{Diacritic}/gu;
 const simplificar = (t: string) => t.normalize("NFD").replace(SEM_ACENTO, "").toLowerCase();
 
@@ -62,9 +56,6 @@ export function MarcarVisita({
   const [busca, setBusca] = useState("");
   const [pessoaId, setPessoaId] = useState(inicial?.id ?? "");
   const [data, setData] = useState(visita && visita.data >= hoje ? visita.data : "");
-  const [outraData, setOutraData] = useState(
-    Boolean(visita && visita.data > somarDias(hoje, 20))
-  );
   const [hora, setHora] = useState(visita?.hora.slice(0, 5) ?? "");
   const [endereco, setEndereco] = useState(visita?.endereco ?? inicial?.endereco ?? "");
   const [escolhidos, setEscolhidos] = useState<string[]>(visita?.equipe ?? []);
@@ -72,8 +63,6 @@ export function MarcarVisita({
   const [comResponsavel, setComResponsavel] = useState(false);
 
   const pessoa = pessoas.find((p) => p.id === pessoaId);
-  const dias = Array.from({ length: 21 }, (_, i) => somarDias(hoje, i));
-  const horarios = hora && !HORARIOS.includes(hora) ? [hora, ...HORARIOS] : HORARIOS;
   const encontradas = pessoas.filter((p) =>
     busca ? simplificar(p.nome).includes(simplificar(busca)) : p.pediu || p.id === pessoaId
   );
@@ -126,6 +115,7 @@ export function MarcarVisita({
       {visita && <input type="hidden" name="visitaId" value={visita.id} />}
       <input type="hidden" name="pessoaId" value={pessoaId} />
       <input type="hidden" name="data" value={data} />
+      <input type="hidden" name="hora" value={hora} />
 
       {!mudando && <p className="font-semibold">Passo {passo} de 3</p>}
 
@@ -176,47 +166,21 @@ export function MarcarVisita({
 
       <fieldset className={mostrar(2)}>
         <legend className="mb-3 text-2xl font-semibold">Quando e onde?</legend>
-        <Campo id="dia" rotulo="Dia">
-          <select
-            id="dia"
-            className={classeInput}
-            value={outraData ? "outra" : data}
-            onChange={(e) => {
-              setOutraData(e.target.value === "outra");
-              setData(e.target.value === "outra" ? "" : e.target.value);
-            }}
-          >
-            <option value="">Escolha o dia</option>
-            {dias.map((d) => (
-              <option key={d} value={d}>
-                {diaAmigavel(d, hoje)}
-              </option>
-            ))}
-            <option value="outra">Outro dia, mais para frente</option>
-          </select>
-        </Campo>
-        {outraData && (
-          <Campo id="outro-dia" rotulo="Qual dia?">
-            <input
-              id="outro-dia"
-              type="date"
-              min={hoje}
-              value={data}
-              onChange={(e) => setData(e.target.value)}
-              className={classeInput}
-            />
-          </Campo>
-        )}
-        <Campo id="hora" rotulo="Horário">
-          <select id="hora" name="hora" className={classeInput} value={hora} onChange={(e) => setHora(e.target.value)}>
-            <option value="">Escolha o horário</option>
-            {horarios.map((h) => (
-              <option key={h} value={h}>
-                {horaCurta(h)}
-              </option>
-            ))}
-          </select>
-        </Campo>
+        <Calendario
+          hoje={hoje}
+          valor={data}
+          aoEscolher={(d) => {
+            setAviso("");
+            setData(d);
+          }}
+        />
+        <EscolherHorario
+          valor={hora}
+          aoEscolher={(h) => {
+            setAviso("");
+            setHora(h);
+          }}
+        />
         <Campo id="endereco" rotulo="Endereço">
           <textarea
             id="endereco"

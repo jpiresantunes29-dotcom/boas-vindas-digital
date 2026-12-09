@@ -57,7 +57,7 @@ export async function avisarEscalados(
 
 export async function avisarResponsaveis(texto: string, caminho: string): Promise<void> {
   const equipe = await listarEquipe();
-  for (const membro of equipe.filter((m) => m.ativo && m.papel === "responsavel")) {
+  for (const membro of equipe.filter((m) => m.ativo && m.papel === "responsavel" && !m.criador)) {
     await enviarOuGuardar(membro.celular, `${texto}\n\n${obterUrlSite()}${caminho}`);
   }
 }

@@ -13,7 +13,7 @@ import type {
 
 export async function listarEquipe(): Promise<MembroEquipe[]> {
   return dados(
-    await banco().from("equipe").select("id, nome, celular, papel, ativo").order("nome")
+    await banco().from("equipe").select("id, nome, celular, papel, ativo, criador").order("nome")
   ) as MembroEquipe[];
 }
 
