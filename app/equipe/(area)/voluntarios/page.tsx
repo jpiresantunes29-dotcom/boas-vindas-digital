@@ -1,0 +1,88 @@
+import { adicionarVoluntario, alterarVoluntario } from "@/app/actions/equipe/voluntarios";
+import { FormularioAcao } from "@/components/equipe/formularios";
+import { Cartao, Secao, Titulo } from "@/components/equipe/layout";
+import { Campo } from "@/components/ui/Campo";
+import { classeBotao, classeInput } from "@/components/ui/estilos";
+import { exigirResponsavel } from "@/lib/equipe/sessao";
+import { listarEquipe } from "@/lib/equipe/visitas";
+
+export default async function PaginaVoluntarios() {
+  await exigirResponsavel();
+  const equipe = await listarEquipe();
+
+  return (
+    <>
+      <Titulo voltar="/equipe">Quem é da equipe</Titulo>
+
+      <Secao titulo="Adicionar uma pessoa">
+        <FormularioAcao acao={adicionarVoluntario} botao="Adicionar">
+          <Campo id="nome" rotulo="Nome">
+            <input id="nome" name="nome" className={classeInput} />
+          </Campo>
+          <Campo id="celular" rotulo="Celular com DDD">
+            <input id="celular" name="celular" type="tel" className={classeInput} />
+          </Campo>
+          <Campo
+            id="papel"
+            rotulo="O que ela faz?"
+            dica="O responsável marca visitas e cuida das mensagens. O visitador visita."
+          >
+            <select id="papel" name="papel" className={classeInput}>
+              <option value="visitador">Visitador</option>
+              <option value="responsavel">Responsável</option>
+            </select>
+          </Campo>
+        </FormularioAcao>
+      </Secao>
+
+      <Secao titulo="Equipe">
+        {equipe.map((m) => {
+          const responsavel = m.papel === "responsavel";
+          const operacao = (valor: string, botao: string, perigo = false) => (
+            <FormularioAcao
+              key={valor}
+              acao={alterarVoluntario}
+              botao={botao}
+              variante={perigo ? "perigo" : "secundario"}
+              ocultos={{ equipeId: m.id, operacao: valor }}
+            />
+          );
+          return (
+            <Cartao key={m.id}>
+              <p>
+                <strong>{m.nome}</strong>
+                <br />
+                {responsavel ? "Responsável" : "Visitador"}
+                {!m.ativo && " · desativado"}
+                <br />
+                <span className="text-base">{m.celular}</span>
+              </p>
+              <details>
+                <summary className="cursor-pointer py-3 underline underline-offset-4">
+                  Mudar
+                </summary>
+                <div className="flex flex-col gap-3">
+                  {m.ativo && operacao("senha", "Criar senha nova")}
+                  {responsavel
+                    ? operacao("tornarVisitador", "Passar para visitador")
+                    : operacao("tornarResponsavel", "Passar para responsável")}
+                  {m.ativo
+                    ? operacao("desativar", "Desativar o acesso", true)
+                    : operacao("reativar", "Reativar o acesso")}
+                </div>
+              </details>
+            </Cartao>
+          );
+        })}
+      </Secao>
+
+      <Secao titulo="Cópia de segurança">
+        <p>Baixe uma cópia dos dados uma vez por semana e guarde em lugar seguro.</p>
+        {/* <a> comum: um <Link> tentaria carregar o arquivo antes do toque. */}
+        <a href="/equipe/copia" download className={classeBotao("secundario")}>
+          Baixar cópia dos dados
+        </a>
+      </Secao>
+    </>
+  );
+}

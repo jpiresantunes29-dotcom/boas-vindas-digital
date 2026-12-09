@@ -35,7 +35,7 @@ export function PaginaVisitante() {
             <h1 className="font-display text-3xl font-semibold text-navy">
               Seja bem-vindo(a) à {IGREJA.nomeCurto}
             </h1>
-            <p className="text-[15px] text-ink-muted">
+            <p className="text-[1.125rem] text-ink-muted">
               Leva menos de 2 minutos — é só para a gente te conhecer melhor.
             </p>
           </div>
@@ -55,7 +55,7 @@ export function PaginaVisitante() {
           <FormularioVisitante aoConcluir={trocarTela} />
           {/* Abre em nova aba para não perder o que já foi digitado no
               formulário. A tela de sucesso tem o próprio link no rodapé. */}
-          <footer className="mt-auto pt-10 text-center text-xs text-ink-muted">
+          <footer className="mt-auto pt-10 text-center text-base text-ink-muted">
             <a
               href="/privacidade"
               target="_blank"

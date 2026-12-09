@@ -21,8 +21,13 @@ export type ResultadoCadastro =
       camposInvalidos?: Partial<Record<string, string>>;
     };
 
-/** Colunas criadas por migrations/0003_consentimento_e_cep.sql. */
-const COLUNAS_MIGRATION_0003 = ["cep", "aceita_whatsapp", "consentimento_privacidade_em"] as const;
+/** Colunas das migrations 0003 e 0004, que podem ainda não existir no banco. */
+const COLUNAS_NOVAS = [
+  "cep",
+  "aceita_whatsapp",
+  "consentimento_privacidade_em",
+  "aceita_mensagens",
+] as const;
 
 const MENSAGEM_ERRO_GENERICA =
   "Não conseguimos enviar agora. Seus dados continuam aqui — toque em enviar de novo.";
@@ -110,6 +115,7 @@ export async function cadastrarVisitante(dados: VisitanteInput): Promise<Resulta
     pedido_oracao: visitante.pedidoOracao || null,
     cep: visitante.cep || null,
     aceita_whatsapp: visitante.aceitaWhatsApp,
+    aceita_mensagens: visitante.aceitaMensagens,
     // O schema só aceita o envio com o aviso de privacidade marcado: registra
     // quando o consentimento foi dado (LGPD).
     consentimento_privacidade_em: new Date().toISOString(),
@@ -118,16 +124,19 @@ export async function cadastrarVisitante(dados: VisitanteInput): Promise<Resulta
 
   let { error: erroInsercao } = await supabase.from("visitantes").insert(registro);
 
-  // Compatibilidade com bancos onde a migration 0003 ainda não foi aplicada:
-  // o PostgREST responde PGRST204 quando uma coluna não existe. Em vez de
-  // perder o cadastro, grava sem as colunas novas e avisa no log.
+  // Banco sem as migrations mais novas: o PostgREST responde PGRST204 quando
+  // uma coluna não existe. Em vez de perder o cadastro, grava sem elas.
   if (erroInsercao?.code === "PGRST204") {
     console.error(
-      "Colunas da migration 0003 ausentes no Supabase — rode migrations/0003_consentimento_e_cep.sql. Gravando sem cep/aceita_whatsapp/consentimento_privacidade_em.",
+      "Colunas ausentes no Supabase — rode as migrations 0003 e 0004. Gravando sem elas.",
       erroInsercao.message
     );
     const registroLegado: Record<string, unknown> = { ...registro };
-    for (const coluna of COLUNAS_MIGRATION_0003) delete registroLegado[coluna];
+    // Se só falta a coluna da 0004, as da 0003 (consentimento) continuam sendo gravadas.
+    const soFaltaAceite = erroInsercao.message.includes("aceita_mensagens");
+    for (const coluna of soFaltaAceite ? ["aceita_mensagens"] : COLUNAS_NOVAS) {
+      delete registroLegado[coluna];
+    }
     ({ error: erroInsercao } = await supabase.from("visitantes").insert(registroLegado));
   }
 

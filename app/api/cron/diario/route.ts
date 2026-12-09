@@ -1,0 +1,64 @@
+import { enviarAniversariosDoDia, esperar } from "@/lib/equipe/aniversarios";
+import { avisarEscalados } from "@/lib/equipe/avisos";
+import { banco, dados } from "@/lib/equipe/banco";
+import { hojeNaIgreja, somarDias } from "@/lib/equipe/datas";
+import { mesmoSegredo } from "@/lib/equipe/senha";
+import { SITUACOES_ABERTAS } from "@/lib/equipe/tipos";
+import { listarVisitas } from "@/lib/equipe/visitas";
+import { acordarWhatsApp } from "@/lib/notificacao/enviarWhatsApp";
+
+export const maxDuration = 300;
+
+async function lembrarVisitasDeAmanha(hoje: string) {
+  const amanha = somarDias(hoje, 1);
+  const visitas = await listarVisitas({ de: amanha, ate: amanha, situacoes: SITUACOES_ABERTAS });
+  let lembretes = 0;
+
+  for (const visita of visitas.filter((v) => !v.lembrete_enviado_em)) {
+    await avisarEscalados(
+      "lembrete",
+      visita,
+      visita.equipe.filter((e) => e.resposta !== "nao_posso")
+    );
+    dados(
+      await banco()
+        .from("visitas")
+        .update({ lembrete_enviado_em: new Date().toISOString() })
+        .eq("id", visita.id)
+    );
+    lembretes++;
+    await esperar(2_000);
+  }
+  return lembretes;
+}
+
+/** Chamada uma vez por dia pela Vercel (ver vercel.json). */
+export async function GET(pedido: Request) {
+  const segredo = process.env.CRON_SECRET;
+  const recebido = pedido.headers.get("authorization") ?? "";
+  if (!segredo || !mesmoSegredo(recebido, `Bearer ${segredo}`)) {
+    return new Response("Não autorizado", { status: 401 });
+  }
+
+  const hoje = hojeNaIgreja();
+  await acordarWhatsApp();
+  // Cada tarefa é independente: a falha de uma não pode impedir a outra.
+  const [aniversarios, lembretes] = await Promise.allSettled([
+    enviarAniversariosDoDia(hoje),
+    lembrarVisitasDeAmanha(hoje),
+  ]);
+  for (const resultado of [aniversarios, lembretes]) {
+    if (resultado.status === "rejected") console.error("[Tarefa diária]", resultado.reason);
+  }
+  dados(await banco().from("sessoes").delete().lt("expira_em", new Date().toISOString()));
+
+  const falhou = aniversarios.status === "rejected" || lembretes.status === "rejected";
+  return Response.json(
+    {
+      hoje,
+      aniversarios: aniversarios.status === "fulfilled" ? aniversarios.value : "erro",
+      lembretes: lembretes.status === "fulfilled" ? lembretes.value : "erro",
+    },
+    { status: falhou ? 500 : 200 }
+  );
+}
