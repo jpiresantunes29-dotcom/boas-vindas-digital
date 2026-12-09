@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Secao, Titulo, Vazio } from "@/components/equipe/layout";
 import { CartaoPessoa } from "@/components/equipe/fichas";
+import { enderecoDaFoto } from "@/lib/equipe/fotos";
 import { Campo } from "@/components/ui/Campo";
 import { classeBotao, classeInput } from "@/components/ui/estilos";
 import { filtrarPessoas, listarPessoas } from "@/lib/equipe/pessoas";
@@ -35,7 +36,7 @@ export default async function PaginaPessoas({ searchParams }: PageProps<"/equipe
         <ul className="flex flex-col gap-3">
           {encontradas.slice(0, LIMITE).map((p) => (
             <li key={p.id}>
-              <CartaoPessoa pessoa={p} />
+              <CartaoPessoa pessoa={p} foto={enderecoDaFoto(p)} />
             </li>
           ))}
         </ul>

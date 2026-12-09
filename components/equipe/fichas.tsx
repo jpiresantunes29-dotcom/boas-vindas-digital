@@ -14,14 +14,32 @@ function iniciais(nome: string): string {
   return (primeira + ultima).toUpperCase();
 }
 
-/** Círculo com as iniciais: azul para membro, dourado para visitante. */
-export function Iniciais({ pessoa, grande = false }: { pessoa: Pick<Pessoa, "nome" | "tipo">; grande?: boolean }) {
+/**
+ * Foto de perfil redonda. Sem foto, mostra as iniciais: azul para membro,
+ * dourado para visitante.
+ */
+export function Iniciais({
+  pessoa,
+  foto,
+  grande = false,
+}: {
+  pessoa: Pick<Pessoa, "nome" | "tipo">;
+  foto?: string | null;
+  grande?: boolean;
+}) {
+  const tamanho = grande ? "size-24 text-3xl" : "size-12 text-lg";
+  if (foto) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- foto protegida por login, servida pelo próprio site
+      <img src={foto} alt="" className={`${tamanho} shrink-0 rounded-full object-cover ring-2 ring-navy/10`} />
+    );
+  }
   return (
     <span
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center rounded-full font-display font-semibold ${
-        grande ? "size-20 text-3xl" : "size-12 text-lg"
-      } ${pessoa.tipo === "membro" ? "bg-navy text-white" : "bg-gold-soft text-navy ring-2 ring-gold/40"}`}
+      className={`flex shrink-0 items-center justify-center rounded-full font-display font-semibold ${tamanho} ${
+        pessoa.tipo === "membro" ? "bg-navy text-white" : "bg-gold-soft text-navy ring-2 ring-gold/40"
+      }`}
     >
       {iniciais(pessoa.nome)}
     </span>
@@ -50,7 +68,7 @@ export function EtiquetasDaPessoa({ pessoa }: { pessoa: Pessoa }) {
 }
 
 /** Uma pessoa na lista: iniciais, nome, celular e bairro, e a seta para abrir. */
-export function CartaoPessoa({ pessoa }: { pessoa: Pessoa }) {
+export function CartaoPessoa({ pessoa, foto }: { pessoa: Pessoa; foto?: string | null }) {
   const detalhe = [pessoa.celular && formatarCelular(pessoa.celular), pessoa.bairro].filter(Boolean).join(" · ");
   return (
     <Link
@@ -58,7 +76,7 @@ export function CartaoPessoa({ pessoa }: { pessoa: Pessoa }) {
       className="flex items-center gap-4 rounded-2xl border-2 border-navy/10 bg-white p-4 shadow-sm transition-colors
         hover:border-navy/30 focus:outline-none focus-visible:ring-4 focus-visible:ring-gold/60"
     >
-      <Iniciais pessoa={pessoa} />
+      <Iniciais pessoa={pessoa} foto={foto} />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="font-semibold break-words text-navy">{pessoa.nome}</span>
         {detalhe && <span className="text-base text-ink-muted">{detalhe}</span>}

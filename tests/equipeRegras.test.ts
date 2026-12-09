@@ -24,6 +24,7 @@ const PESSOA: Pessoa = {
   receber_mensagens: true,
   parou_mensagens_em: null,
   autorizacao_responsavel: false,
+  foto_em: null,
   created_at: "2026-01-01T00:00:00Z",
 };
 

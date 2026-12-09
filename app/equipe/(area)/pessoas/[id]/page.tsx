@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Contatos, LinkMapa } from "@/components/equipe/contatos";
-import { BlocoFicha, EtiquetasDaPessoa, Iniciais } from "@/components/equipe/fichas";
+import { FotoDaFicha } from "@/components/equipe/EscolherFoto";
+import { BlocoFicha, EtiquetasDaPessoa } from "@/components/equipe/fichas";
 import { CartaoVisita, Dado, Secao, Vazio } from "@/components/equipe/layout";
 import { classeBotao, classeVoltar } from "@/components/ui/estilos";
 import { hojeNaIgreja, idade } from "@/lib/equipe/datas";
+import { enderecoDaFoto } from "@/lib/equipe/fotos";
 import { impedimento } from "@/lib/equipe/mensagensAniversario";
 import { obterPessoa } from "@/lib/equipe/pessoas";
 import { exigirUsuario } from "@/lib/equipe/sessao";
@@ -44,8 +46,8 @@ export default async function PaginaPessoa({
         </p>
       )}
 
-      <header className="flex items-center gap-4">
-        <Iniciais pessoa={pessoa} grande />
+      <header className="flex items-start gap-4">
+        <FotoDaFicha pessoa={pessoa} foto={enderecoDaFoto(pessoa)} podeTrocar={responsavel} />
         <div className="flex min-w-0 flex-col gap-2">
           <h1 className="font-display text-3xl font-semibold break-words text-navy">{pessoa.nome}</h1>
           <EtiquetasDaPessoa pessoa={pessoa} />
