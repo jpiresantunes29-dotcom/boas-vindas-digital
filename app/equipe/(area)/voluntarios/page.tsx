@@ -1,6 +1,8 @@
 import { adicionarVoluntario, alterarVoluntario } from "@/app/actions/equipe/voluntarios";
 import { FormularioAcao } from "@/components/equipe/formularios";
+import { Iniciais } from "@/components/equipe/fichas";
 import { Cartao, Secao, Titulo } from "@/components/equipe/layout";
+import { enderecoDaFoto } from "@/lib/equipe/fotos";
 import { Campo } from "@/components/ui/Campo";
 import { classeBotao, classeInput } from "@/components/ui/estilos";
 import { exigirResponsavel } from "@/lib/equipe/sessao";
@@ -29,14 +31,17 @@ export default async function PaginaVoluntarios() {
           );
           return (
             <Cartao key={m.id}>
-              <p>
-                <strong>{m.nome}</strong>
-                <br />
-                {m.criador ? "Criador do sistema | Responsável" : responsavel ? "Responsável" : "Visitador"}
-                {!m.ativo && " | Desativado"}
-                <br />
-                <span className="text-base">{m.celular}</span>
-              </p>
+              <div className="flex items-start gap-4">
+                <Iniciais pessoa={{ nome: m.nome, tipo: "membro" }} foto={enderecoDaFoto(m, "equipe")} />
+                <p>
+                  <strong>{m.nome}</strong>
+                  <br />
+                  {m.criador ? "Criador do sistema | Responsável" : responsavel ? "Responsável" : "Visitador"}
+                  {!m.ativo && " | Desativado"}
+                  <br />
+                  <span className="text-base">{m.celular}</span>
+                </p>
+              </div>
               <details>
                 <summary className="cursor-pointer py-3 underline underline-offset-4">
                   Mudar

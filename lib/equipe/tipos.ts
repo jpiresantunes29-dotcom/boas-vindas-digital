@@ -8,6 +8,8 @@ export type MembroEquipe = {
   ativo: boolean;
   /** Mantém o sistema: acesso de responsável, mas fora das visitas e dos avisos. */
   criador: boolean;
+  /** Quando a foto de perfil foi trocada; nulo = sem foto. */
+  foto_em: string | null;
 };
 
 export type Pessoa = {
@@ -62,7 +64,13 @@ export type Visita = {
   created_at: string;
 };
 
-export type Escalado = { equipe_id: string; nome: string; celular: string; resposta: Resposta };
+export type Escalado = {
+  equipe_id: string;
+  nome: string;
+  celular: string;
+  resposta: Resposta;
+  foto_em: string | null;
+};
 
 export type VisitaCompleta = Visita & { pessoa: Pessoa; equipe: Escalado[] };
 

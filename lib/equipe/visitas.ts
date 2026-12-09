@@ -13,7 +13,7 @@ import type {
 
 export async function listarEquipe(): Promise<MembroEquipe[]> {
   return dados(
-    await banco().from("equipe").select("id, nome, celular, papel, ativo, criador").order("nome")
+    await banco().from("equipe").select("id, nome, celular, papel, ativo, criador, foto_em").order("nome")
   ) as MembroEquipe[];
 }
 
@@ -37,7 +37,7 @@ async function completar(visitas: Visita[]): Promise<VisitaCompleta[]> {
             .from("visita_responsaveis")
             .select("visita_id, equipe_id, resposta")
             .in("visita_id", bloco)
-        ) as (Omit<Escalado, "nome" | "celular"> & { visita_id: string })[]
+        ) as (Omit<Escalado, "nome" | "celular" | "foto_em"> & { visita_id: string })[]
     ),
     listarEquipe(),
   ]);
@@ -55,6 +55,7 @@ async function completar(visitas: Visita[]): Promise<VisitaCompleta[]> {
         resposta: e.resposta,
         nome: equipePorId.get(e.equipe_id)?.nome ?? "Pessoa removida",
         celular: equipePorId.get(e.equipe_id)?.celular ?? "",
+        foto_em: equipePorId.get(e.equipe_id)?.foto_em ?? null,
       }))
       .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")),
   }));

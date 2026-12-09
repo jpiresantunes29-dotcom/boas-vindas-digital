@@ -171,7 +171,8 @@ export async function enviarAniversariosDoDia(hoje: string, pausa = PAUSA_MS) {
     const contador = { enviada: "enviadas", na_fila: "naFila", falhou: "falhas" } as const;
     resultado[contador[situacao]]++;
     // A fila já espera entre envios; a pausa só vale para o que saiu agora.
-    if (situacao === "enviada") await esperar(pausa);
+    // Pausa com variação (4 a 9 s): intervalos sempre iguais parecem disparo automático.
+    if (situacao === "enviada") await esperar(pausa + Math.random() * pausa * 1.25);
   }
   return resultado;
 }

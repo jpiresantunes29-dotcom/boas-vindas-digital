@@ -6,7 +6,7 @@ import { obterUsuario } from "@/lib/equipe/sessao";
 export async function GET(_pedido: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!(await obterUsuario())) return new Response("Não autorizado", { status: 401 });
   const { id } = await params;
-  const imagem = idValido(id) ? await lerImagem(id) : null;
+  const imagem = idValido(id) ? await lerImagem("pessoa", id) : null;
   if (!imagem) return new Response("Sem foto", { status: 404 });
 
   return new Response(new Uint8Array(imagem), {

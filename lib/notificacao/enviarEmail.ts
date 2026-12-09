@@ -146,3 +146,47 @@ export function mascararEmail(endereco: string): string {
   if (!dominio) return "***";
   return `${usuario.slice(0, 1)}***@${dominio}`;
 }
+
+// ---------------------------------------------------------------------------
+// Cópia de segurança semanal por e-mail
+// ---------------------------------------------------------------------------
+
+/**
+ * Manda a cópia dos dados para os e-mails da igreja. O banco gratuito não
+ * guarda cópias sozinho: assim sempre existe uma, toda semana, na caixa de
+ * entrada. Devolve quantos e-mails foram aceitos.
+ */
+export async function enviarCopiaPorEmail(copia: string, dia: string): Promise<number> {
+  const apiKey = lerEnv("RESEND_API_KEY");
+  const remetente = lerEnv("RESEND_EMAIL_REMETENTE") || REMETENTE_PADRAO;
+  const destinatarios = [
+    ...new Set([...lerEmails("NOTIFICACAO_EMAIL_PRINCIPAL"), ...lerEmails("NOTIFICACAO_EMAIL_ADMIN")]),
+  ];
+  if (!apiKey || destinatarios.length === 0) {
+    console.error("[E-mail] Cópia semanal não enviada: falta RESEND_API_KEY ou e-mail de destino.");
+    return 0;
+  }
+
+  const resend = new Resend(apiKey);
+  let aceitos = 0;
+  for (const destinatario of destinatarios) {
+    try {
+      const { error } = await resend.emails.send({
+        from: remetente,
+        to: [destinatario],
+        subject: `Cópia de segurança do sistema de visitantes — ${dia.split("-").reverse().join("/")}`,
+        html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#16213E;line-height:1.6">
+          <p>Segue a cópia semanal dos dados do sistema de visitantes (fichas, visitas e mensagens).</p>
+          <p>Guarde este e-mail. Se um dia o banco de dados tiver algum problema, este arquivo permite recuperar tudo.</p>
+          <p style="color:#666">Senhas e fotos não vão na cópia.</p>
+        </div>`,
+        attachments: [{ filename: `copia-igreja-${dia}.json`, content: Buffer.from(copia, "utf-8") }],
+      });
+      if (error) console.error(`[E-mail] Cópia recusada para ${mascararEmail(destinatario)}:`, error);
+      else aceitos++;
+    } catch (erro) {
+      console.error(`[E-mail] Falha ao mandar a cópia para ${mascararEmail(destinatario)}:`, erro);
+    }
+  }
+  return aceitos;
+}

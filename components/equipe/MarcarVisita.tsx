@@ -6,7 +6,7 @@ import { Mensagem, useEnvio } from "@/components/equipe/formularios";
 import { Botao } from "@/components/ui/Botao";
 import { Campo } from "@/components/ui/Campo";
 import { classeInput, classeTextarea, classeVoltar } from "@/components/ui/estilos";
-import { Calendario, EscolherHorario } from "@/components/equipe/EscolherQuando";
+import { CampoDia, CampoHora } from "@/components/equipe/EscolherQuando";
 
 export type OpcaoPessoa = {
   id: string;
@@ -166,7 +166,7 @@ export function MarcarVisita({
 
       <fieldset className={mostrar(2)}>
         <legend className="mb-3 text-2xl font-semibold">Quando e onde?</legend>
-        <Calendario
+        <CampoDia
           hoje={hoje}
           valor={data}
           aoEscolher={(d) => {
@@ -174,7 +174,7 @@ export function MarcarVisita({
             setData(d);
           }}
         />
-        <EscolherHorario
+        <CampoHora
           valor={hora}
           aoEscolher={(h) => {
             setAviso("");
