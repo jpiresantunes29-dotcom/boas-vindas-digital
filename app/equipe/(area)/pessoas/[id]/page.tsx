@@ -55,16 +55,16 @@ export default async function PaginaPessoa({
         </div>
       </header>
 
-      {responsavel && (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3">
-          <Link href={`/equipe/visitas/nova?pessoa=${pessoa.id}`} className={classeBotao()}>
-            Marcar visita
-          </Link>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3">
+        <Link href={`/equipe/visitas/nova?pessoa=${pessoa.id}`} className={classeBotao()}>
+          Marcar visita
+        </Link>
+        {responsavel && (
           <Link href={`/equipe/pessoas/${pessoa.id}/editar`} className={classeBotao("secundario")}>
             Editar ficha
           </Link>
-        </div>
-      )}
+        )}
+      </div>
 
       <BlocoFicha titulo="Contato">
         <p className="text-xl font-semibold text-navy">

@@ -17,6 +17,7 @@ export function paginasDaEquipe(papel: Papel): ItemMenu[] {
   if (papel === "visitador") {
     return [
       { href: "/equipe", rotulo: "Minhas visitas" },
+      { href: "/equipe/visitas/nova", rotulo: "Marcar visita" },
       { href: "/equipe/agenda", rotulo: "Agenda" },
       { href: "/equipe/pessoas", rotulo: "Pessoas" },
       { href: "/equipe/minha-senha", rotulo: "Trocar minha senha" },
