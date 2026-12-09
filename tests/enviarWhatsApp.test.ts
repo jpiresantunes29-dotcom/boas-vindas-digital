@@ -247,3 +247,23 @@ describe("mensagens", () => {
     expect(texto).not.toContain("*Pertence a outra igreja:*");
   });
 });
+
+describe("enviarMensagemWhatsApp: servidor acordando", () => {
+  it("tenta de novo quando a primeira tentativa estoura o tempo e entrega na segunda", async () => {
+    const tempo = Object.assign(new Error("timeout"), { name: "TimeoutError" });
+    fetchMock.mockRejectedValueOnce(tempo).mockResolvedValueOnce(
+      new Response(JSON.stringify({ ok: true }), { status: 201 })
+    );
+    const resultado = await enviarMensagemWhatsApp("41999990000", "oi");
+    expect(resultado).toEqual({ sucesso: true });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("desiste depois de duas tentativas sem resposta", async () => {
+    const tempo = Object.assign(new Error("timeout"), { name: "TimeoutError" });
+    fetchMock.mockRejectedValue(tempo);
+    const resultado = await enviarMensagemWhatsApp("41999990000", "oi");
+    expect(resultado.sucesso).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
