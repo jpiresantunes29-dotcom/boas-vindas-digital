@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { cadastrarMembro } from "@/app/actions/membros";
 import { CamposPessoa } from "@/components/equipe/CamposPessoa";
+import { FotoNoFormulario } from "@/components/equipe/EscolherFoto";
 import { Mensagem, useEnvio } from "@/components/equipe/formularios";
 import { Botao } from "@/components/ui/Botao";
 
@@ -21,6 +22,7 @@ export function FormularioMembro() {
       </div>
 
       <CamposPessoa erros={estado.campos} propria obrigatorios />
+      <FotoNoFormulario erro={estado.campos?.foto} />
 
       <Caixa nome="receber_mensagens">
         Quero receber mensagens da igreja, como parabéns de aniversário

@@ -30,6 +30,8 @@ export type Pessoa = {
   receber_mensagens: boolean;
   parou_mensagens_em: string | null;
   autorizacao_responsavel: boolean;
+  /** Quando a foto de perfil foi trocada; nulo = sem foto. */
+  foto_em: string | null;
   created_at: string;
 };
 

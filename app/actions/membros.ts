@@ -2,7 +2,8 @@
 
 import { headers } from "next/headers";
 import type { Estado } from "@/app/actions/equipe/estado";
-import { salvarMembro } from "@/lib/equipe/pessoas";
+import { guardarFoto, lerFoto } from "@/lib/equipe/fotos";
+import { obterPessoa, salvarMembro } from "@/lib/equipe/pessoas";
 import { CAMPOS_PESSOA, errosPorCampo, lerFormulario, pessoaSchema } from "@/lib/equipe/validacao";
 import { pareceBot } from "@/lib/seguranca/honeypot";
 import { excedeuLimite } from "@/lib/seguranca/rateLimit";
@@ -26,15 +27,19 @@ export async function cadastrarMembro(_anterior: Estado, formulario: FormData): 
   if (formulario.get("aceitaPrivacidade") !== "sim") {
     campos.aceitaPrivacidade = "Para enviar, confirme que leu e concorda com o aviso de privacidade.";
   }
+  const foto = await lerFoto(formulario);
+  if (typeof foto === "string") campos.foto = foto;
   if (!lido.success || Object.keys(campos).length > 0) {
     return { erro: "Alguns campos precisam de atenção.", campos };
   }
 
   try {
-    await salvarMembro({
+    const id = await salvarMembro({
       ...lido.data,
       receber_mensagens: formulario.get("receber_mensagens") === "sim",
     });
+    // Formulário público: só põe foto em quem ainda não tem, nunca troca a de alguém.
+    if (foto instanceof Uint8Array && !(await obterPessoa(id))?.foto_em) await guardarFoto(id, foto);
   } catch (erro) {
     console.error("Falha ao cadastrar membro:", erro);
     return { erro: ERRO };

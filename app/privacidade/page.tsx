@@ -53,6 +53,10 @@ export default function PaginaPrivacidade() {
         <ul className="list-disc space-y-1 pl-5">
           <li>Nome completo, celular/WhatsApp e e-mail (opcional).</li>
           <li>Sexo, estado civil e data de nascimento.</li>
+          <li>
+            Foto de perfil (opcional), vista só pela equipe da igreja. Pode ser trocada ou
+            removida a qualquer momento.
+          </li>
           <li>CEP, endereço, número, complemento, tipo de moradia, bairro e cidade.</li>
           <li>Como você conheceu a igreja e, se foi convite, quem convidou.</li>
           <li>Se você pertence a outra igreja e qual.</li>
