@@ -1,5 +1,6 @@
 "use server";
 
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import type { Estado } from "@/app/actions/equipe/estado";
 import {
@@ -15,6 +16,7 @@ import { obterPessoa } from "@/lib/equipe/pessoas";
 import { exigirResponsavel } from "@/lib/equipe/sessao";
 import { lerFormulario } from "@/lib/equipe/validacao";
 import { enviarOuGuardar } from "@/lib/notificacao/filaWhatsApp";
+import { montarMensagensDeTeste } from "@/lib/equipe/mensagensDeTeste";
 
 const atualizarTela = () => revalidatePath("/equipe", "layout");
 const anoAtual = () => Number(hojeNaIgreja().slice(0, 4));
@@ -99,4 +101,24 @@ export async function pararMensagens(_anterior: Estado, formulario: FormData): P
   await registrar(usuario.id, "parar mensagens", pessoa.id);
   atualizarTela();
   return { ok: `${pessoa.nome} não vai mais receber mensagens.` };
+}
+
+/** Só o criador do sistema: um exemplo de cada mensagem automática no próprio celular. */
+export async function testarTodasAsMensagens(): Promise<Estado> {
+  const usuario = await exigirResponsavel();
+  if (!usuario.criador) return { erro: "Só o criador do sistema pode fazer este teste." };
+  const mensagens = await montarMensagensDeTeste(usuario);
+
+  after(async () => {
+    for (const [i, { titulo, texto }] of mensagens.entries()) {
+      await enviarOuGuardar(
+        usuario.celular,
+        `🧪 *TESTE ${i + 1}/${mensagens.length} — ${titulo}*\n\n${texto}`,
+        undefined,
+        { tentarAgora: true }
+      );
+      await new Promise((ok) => setTimeout(ok, 4_000));
+    }
+  });
+  return { ok: `Enviando ${mensagens.length} mensagens de teste para o seu WhatsApp, uma a cada poucos segundos.` };
 }
