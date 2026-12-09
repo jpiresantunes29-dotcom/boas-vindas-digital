@@ -150,15 +150,17 @@ export async function processarFila() {
   if (devidos.length === 0) return resultado;
 
   // Reserva antes de enviar: duas rodadas ao mesmo tempo não repetem mensagem.
-  const itens = dados(
+  const reservados = dados(
     await banco()
       .from("fila_whatsapp")
       .update({ situacao: "enviando", tentou_em: new Date().toISOString() })
       .in("id", devidos.map((d) => d.id))
       .eq("situacao", "pendente")
       .select("id, destino, texto, origem, tentativas")
-      .order("created_at")
   ) as ItemFila[];
+  // Envia na ordem em que as mensagens chegaram (a mesma da consulta acima).
+  const ordem = devidos.map((d) => d.id);
+  const itens = reservados.sort((a, b) => ordem.indexOf(a.id) - ordem.indexOf(b.id));
   if (itens.length === 0) return resultado;
 
   await acordarWhatsApp();
