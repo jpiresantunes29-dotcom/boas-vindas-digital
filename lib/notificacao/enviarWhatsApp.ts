@@ -32,12 +32,6 @@ import {
 const TIMEOUT_MS = 25_000;
 
 /**
- * Quando o servidor estava dormindo, a primeira tentativa pode estourar o tempo
- * enquanto ele acorda. A segunda encontra o servidor já de pé.
- */
-const TENTATIVAS = 2;
-
-/**
  * Um servidor gratuito dormindo estoura o tempo do primeiro envio. Antes dos
  * envios do dia, este toque o acorda sem mandar mensagem nenhuma.
  */
@@ -111,10 +105,22 @@ function ocultarTelefones(texto: string): string {
  * Best-effort: se falhar, não bloqueia o fluxo de cadastro — nunca lança,
  * sempre devolve `{ sucesso: false, erro }` em caso de problema.
  */
+export type ResultadoWhatsApp = {
+  sucesso: boolean;
+  erro?: string;
+  /** Falha passageira (servidor dormindo ou fora do ar): vale tentar de novo depois. */
+  temporario?: boolean;
+};
+
+/**
+ * Envia uma mensagem de texto via WhatsApp (Evolution API), numa tentativa só.
+ * Nunca lança. Quem precisa que a mensagem chegue usa `enviarOuGuardar`, da
+ * fila, que guarda a mensagem e tenta de novo depois.
+ */
 export async function enviarMensagemWhatsApp(
   numeroDestino: string,
   mensagem: string
-): Promise<{ sucesso: boolean; erro?: string }> {
+): Promise<ResultadoWhatsApp> {
   const url = process.env.EVOLUTION_API_URL;
   const apiKey = process.env.EVOLUTION_API_KEY;
   const instance = process.env.EVOLUTION_INSTANCE;
@@ -126,75 +132,48 @@ export async function enviarMensagemWhatsApp(
     return { sucesso: false, erro: "Evolution API não configurada" };
   }
 
-  const numero = formatarNumeroParaEvolution(numeroDestino);
-  const endpoint = `${url.replace(/\/+$/, "")}/message/sendText/${encodeURIComponent(instance)}`;
+  try {
+    const numero = formatarNumeroParaEvolution(numeroDestino);
+    const endpoint = `${url.replace(/\/+$/, "")}/message/sendText/${encodeURIComponent(instance)}`;
 
-  for (let tentativa = 1; tentativa <= TENTATIVAS; tentativa++) {
-    try {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          // A Evolution API autentica pelo header `apikey`, não por Bearer token.
-          apikey: apiKey,
-        },
-        body: JSON.stringify({
-          number: numero,
-          text: mensagem,
-        }),
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        // A Evolution API autentica pelo header `apikey`, não por Bearer token.
+        apikey: apiKey,
+      },
+      body: JSON.stringify({
+        number: numero,
+        text: mensagem,
+      }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
 
-      if (!res.ok) {
-        const erro = await res.text();
-        console.error(`[WhatsApp] Erro ${res.status}: ${ocultarTelefones(erro)}`);
-        return { sucesso: false, erro: `HTTP ${res.status}` };
-      }
-
-      // Sem o número no log: telefone é dado pessoal (LGPD).
-      console.log("[WhatsApp] Mensagem enviada com sucesso.");
-      return { sucesso: true };
-    } catch (err) {
-      const expirou = err instanceof Error && err.name === "TimeoutError";
-      if (expirou && tentativa < TENTATIVAS) {
-        console.warn(`[WhatsApp] Tentativa ${tentativa} sem resposta; tentando de novo.`);
-        continue;
-      }
-      let mensagemErro = err instanceof Error ? err.message : "Erro desconhecido";
-      if (expirou) {
-        mensagemErro = `Tempo esgotado (${TIMEOUT_MS} ms) aguardando a Evolution API`;
-      }
-      console.error(`[WhatsApp] Erro ao enviar: ${mensagemErro}`);
-      return { sucesso: false, erro: mensagemErro };
+    if (!res.ok) {
+      const erro = await res.text();
+      console.error(`[WhatsApp] Erro ${res.status}: ${ocultarTelefones(erro)}`);
+      // 5xx: servidor ligando ou com problema passageiro. 4xx: pedido recusado.
+      return { sucesso: false, erro: `HTTP ${res.status}`, temporario: res.status >= 500 };
     }
+
+    // Sem o número no log: telefone é dado pessoal (LGPD).
+    console.log("[WhatsApp] Mensagem enviada com sucesso.");
+    return { sucesso: true };
+  } catch (err) {
+    let mensagemErro = err instanceof Error ? err.message : "Erro desconhecido";
+    if (err instanceof Error && err.name === "TimeoutError") {
+      mensagemErro = `Tempo esgotado (${TIMEOUT_MS} ms) aguardando a Evolution API`;
+    }
+    console.error(`[WhatsApp] Erro ao enviar: ${mensagemErro}`);
+    // Sem resposta ou rede caída: quase sempre o servidor gratuito dormindo.
+    return { sucesso: false, erro: mensagemErro, temporario: true };
   }
-
-  return { sucesso: false, erro: "Sem resposta da Evolution API" };
 }
 
-/**
- * Notifica o visitante que seu cadastro foi recebido.
- * Só deve ser chamada quando o visitante aceitou receber WhatsApp (opt-in).
- */
-export async function notificarVisitante(
-  nome: string,
-  celular: string
-): Promise<void> {
-  const mensagem = `Oi ${primeiroNome(nome)}! 👋\n\nRecebemos seu cadastro na ${IGREJA.nome}. Nossa equipe vai entrar em contato em breve.\n\n🙏 Que Deus te abençoe!`;
-
-  await enviarMensagemWhatsApp(celular, mensagem);
-}
-
-/**
- * Envia ao responsável a ficha completa do novo visitante — as mesmas
- * informações do e-mail — com um link para abrir a conversa com ele.
- */
-export async function notificarResponsavel(
-  dados: VisitanteValidado,
-  recorrente: boolean,
-  numeroResponsavel: string
-): Promise<void> {
-  await enviarMensagemWhatsApp(numeroResponsavel, montarMensagemResponsavel(dados, recorrente));
+/** Texto de confirmação para o visitante que aceitou receber WhatsApp. */
+export function montarMensagemVisitante(nome: string): string {
+  return `Oi ${primeiroNome(nome)}! 👋\n\nRecebemos seu cadastro na ${IGREJA.nome}. Nossa equipe vai entrar em contato em breve.\n\n🙏 Que Deus te abençoe!`;
 }
 
 /** Texto do aviso ao responsável, com a formatação do WhatsApp (*negrito*). */

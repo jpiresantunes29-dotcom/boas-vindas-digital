@@ -5,10 +5,9 @@ import { after } from "next/server";
 import { visitanteSchema, type VisitanteInput } from "@/lib/validacao/visitanteSchema";
 import { criarClienteSupabaseAdmin } from "@/lib/supabase/client";
 import { notificarNovoVisitante } from "@/lib/notificacao/enviarEmail";
+import { notificarResponsavel, notificarVisitante } from "@/lib/notificacao/filaWhatsApp";
 import {
   lerNumerosResponsaveis,
-  notificarVisitante,
-  notificarResponsavel,
 } from "@/lib/notificacao/enviarWhatsApp";
 import { pareceBot } from "@/lib/seguranca/honeypot";
 import { excedeuLimite } from "@/lib/seguranca/rateLimit";

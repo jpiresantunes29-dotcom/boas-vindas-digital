@@ -1,12 +1,12 @@
 import "server-only";
-import { enviarMensagemWhatsApp } from "@/lib/notificacao/enviarWhatsApp";
+import { enviarOuGuardar } from "@/lib/notificacao/filaWhatsApp";
 import { banco, dados } from "@/lib/equipe/banco";
 import { proximoAniversario } from "@/lib/equipe/datas";
 import { impedimento, montarParabens, TEXTOS_PADRAO, type Textos } from "@/lib/equipe/mensagensAniversario";
 import { listarPessoas } from "@/lib/equipe/pessoas";
 import type { Pessoa } from "@/lib/equipe/tipos";
 
-export type SituacaoMensagem = { pessoa_id: string; situacao: "enviando" | "enviada" | "falhou" };
+export type SituacaoMensagem = { pessoa_id: string; situacao: "enviando" | "na_fila" | "enviada" | "falhou" };
 
 // ---------------------------------------------------------------------------
 // Configurações (textos e liga/desliga)
@@ -96,15 +96,16 @@ async function reservar(pessoaId: string, ano: number, repetirFalha: boolean): P
   return retomadas.length > 0;
 }
 
-async function concluir(pessoaId: string, ano: number, erro: string | null) {
+async function concluir(pessoaId: string, ano: number, resultado: "enviada" | "na_fila" | "falhou") {
+  const mudancas = {
+    enviada: { situacao: "enviada", erro: null, enviada_em: new Date().toISOString() },
+    na_fila: { situacao: "na_fila", erro: null },
+    falhou: { situacao: "falhou", erro: "Falha no envio" },
+  }[resultado];
   dados(
     await banco()
       .from("mensagens")
-      .update(
-        erro
-          ? { situacao: "falhou", erro }
-          : { situacao: "enviada", erro: null, enviada_em: new Date().toISOString() }
-      )
+      .update(mudancas)
       .eq("pessoa_id", pessoaId)
       .eq("tipo", "aniversario")
       .eq("ano", ano)
@@ -116,14 +117,15 @@ export async function enviarParabens(
   textos: Textos,
   ano: number,
   repetirFalha = false
-): Promise<"enviada" | "falhou" | "ja_enviada"> {
+): Promise<"enviada" | "na_fila" | "falhou" | "ja_enviada"> {
   if (!(await reservar(pessoa.id, ano, repetirFalha))) return "ja_enviada";
-  const { sucesso, erro } = await enviarMensagemWhatsApp(
+  const resultado = await enviarOuGuardar(
     pessoa.celular,
-    montarParabens(textos, pessoa)
+    montarParabens(textos, pessoa),
+    `aniversario:${pessoa.id}:${ano}`
   );
-  await concluir(pessoa.id, ano, sucesso ? null : (erro ?? "Falha no envio"));
-  return sucesso ? "enviada" : "falhou";
+  await concluir(pessoa.id, ano, resultado);
+  return resultado;
 }
 
 /** Quem enviou pelo próprio celular registra aqui, para o sistema não repetir. */
@@ -152,7 +154,7 @@ const LIMITE_DIARIO = 40;
 export const esperar = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function enviarAniversariosDoDia(hoje: string, pausa = PAUSA_MS) {
-  const resultado = { enviadas: 0, falhas: 0 };
+  const resultado = { enviadas: 0, naFila: 0, falhas: 0 };
   const { automatico, textos } = await lerConfiguracoes();
   if (!automatico) return resultado;
 
@@ -161,11 +163,13 @@ export async function enviarAniversariosDoDia(hoje: string, pausa = PAUSA_MS) {
   );
   const ano = Number(hoje.slice(0, 4));
   for (const { pessoa } of doDia) {
-    if (resultado.enviadas + resultado.falhas >= LIMITE_DIARIO) break;
+    if (resultado.enviadas + resultado.naFila + resultado.falhas >= LIMITE_DIARIO) break;
     const situacao = await enviarParabens(pessoa, textos, ano);
     if (situacao === "ja_enviada") continue;
-    resultado[situacao === "enviada" ? "enviadas" : "falhas"]++;
-    await esperar(pausa);
+    const contador = { enviada: "enviadas", na_fila: "naFila", falhou: "falhas" } as const;
+    resultado[contador[situacao]]++;
+    // A fila já espera entre envios; a pausa só vale para o que saiu agora.
+    if (situacao === "enviada") await esperar(pausa);
   }
   return resultado;
 }
