@@ -3,7 +3,7 @@ import { obterUrlSite } from "@/lib/seo/siteUrl";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/" },
+    rules: { userAgent: "*", allow: "/", disallow: "/equipe" },
     sitemap: `${obterUrlSite()}/sitemap.xml`,
   };
 }

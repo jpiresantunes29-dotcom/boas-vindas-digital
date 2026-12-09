@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useRef, useState } from "react";
+import { useController, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   visitanteSchema,
@@ -20,7 +20,8 @@ import { IGREJA } from "@/lib/config/igreja";
 import { Campo } from "@/components/ui/Campo";
 import { OpcaoToggle } from "@/components/ui/OpcaoToggle";
 import { Botao } from "@/components/ui/Botao";
-import { classeInput, classeTextarea } from "@/components/ui/estilos";
+import { CampoData } from "@/components/ui/CampoData";
+import { classeGradeOpcoes, classeInput, classeTextarea } from "@/components/ui/estilos";
 
 const VALORES_INICIAIS: VisitanteInput = {
   nome: "",
@@ -43,22 +44,10 @@ const VALORES_INICIAIS: VisitanteInput = {
   desejaReceberVisita: false,
   pedidoOracao: "",
   aceitaWhatsApp: false,
+  aceitaMensagens: false,
   aceitaPrivacidade: false,
   empresa: "",
 };
-
-/** Mesmo limite do schema (`visitanteSchema`): restringe o seletor de data nativo. */
-const DATA_NASCIMENTO_MINIMA = "1900-01-01";
-
-/** Data de hoje no fuso do aparelho, no formato do <input type="date"> (AAAA-MM-DD). */
-function hojeLocalISO(): string {
-  const agora = new Date();
-  const mes = String(agora.getMonth() + 1).padStart(2, "0");
-  const dia = String(agora.getDate()).padStart(2, "0");
-  return `${agora.getFullYear()}-${mes}-${dia}`;
-}
-
-const semAssinatura = () => () => {};
 
 /** Máscara leve: só dígitos, no máximo 8, com hífen depois do 5º ("81000-000"). */
 function mascararCEP(valor: string): string {
@@ -77,13 +66,6 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
   /** CEP cujo endereço já foi aplicado — evita nova busca (e sobrescrever edições) a cada blur. */
   const ultimoCEPPreenchido = useRef<string | null>(null);
 
-  /**
-   * Hoje no fuso do visitante, para o `max` da data de nascimento. No servidor
-   * o fuso é outro (UTC), então o valor só entra depois da hidratação — evita
-   * HTML divergente entre servidor e navegador perto da meia-noite.
-   */
-  const hoje = useSyncExternalStore(semAssinatura, hojeLocalISO, () => undefined);
-
   const {
     register,
     handleSubmit,
@@ -98,6 +80,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
   });
 
   const comoConheceu = useWatch({ control, name: "comoConheceu" });
+  const { field: nascimento } = useController({ control, name: "dataNascimento" });
 
   // O CEP precisa de onChange (máscara) e onBlur (busca) próprios, sem perder
   // os do React Hook Form — por isso os handlers do register são combinados.
@@ -164,7 +147,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
       </div>
 
       <section className="flex flex-col gap-5">
-        <h2 className="font-display text-lg font-semibold text-navy">Seus dados</h2>
+        <h2 className="font-display text-xl font-semibold text-navy">Seus dados</h2>
 
         <Campo id="nome" rotulo="Nome completo" obrigatorio erro={errors.nome?.message}>
           <input
@@ -207,19 +190,19 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
       </section>
 
       <section className="flex flex-col gap-5">
-        <h2 className="font-display text-lg font-semibold text-navy">Um pouco sobre você</h2>
+        <h2 className="font-display text-xl font-semibold text-navy">Um pouco sobre você</h2>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-[15px] font-medium text-navy">Sexo</legend>
-          <div className="grid grid-cols-2 gap-3">
+          <legend className="text-[1.125rem] font-medium text-navy">Sexo</legend>
+          <div className={classeGradeOpcoes}>
             <OpcaoToggle rotulo="Masculino" type="radio" value={SEXO_OPCOES[0]} {...register("sexo")} />
             <OpcaoToggle rotulo="Feminino" type="radio" value={SEXO_OPCOES[1]} {...register("sexo")} />
           </div>
         </fieldset>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-[15px] font-medium text-navy">Estado civil</legend>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <legend className="text-[1.125rem] font-medium text-navy">Estado civil</legend>
+          <div className={classeGradeOpcoes}>
             {ESTADO_CIVIL_OPCOES.map((opcao) => (
               <OpcaoToggle
                 key={opcao}
@@ -232,28 +215,19 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
           </div>
         </fieldset>
 
-        <Campo
+        <CampoData
           id="dataNascimento"
           rotulo="Data de nascimento"
           obrigatorio
+          propria
+          aoMudar={nascimento.onChange}
           erro={errors.dataNascimento?.message}
-        >
-          <input
-            id="dataNascimento"
-            type="date"
-            min={DATA_NASCIMENTO_MINIMA}
-            max={hoje}
-            className={classeInput}
-            aria-invalid={Boolean(errors.dataNascimento)}
-            aria-describedby={errors.dataNascimento ? "dataNascimento-erro" : undefined}
-            {...register("dataNascimento")}
-          />
-        </Campo>
+        />
       </section>
 
       <section className="flex flex-col gap-5">
-        <h2 className="font-display text-lg font-semibold text-navy">Onde te encontrar</h2>
-        <p className="-mt-3 text-sm text-ink-muted">
+        <h2 className="font-display text-xl font-semibold text-navy">Onde te encontrar</h2>
+        <p className="-mt-3 text-base text-ink-muted">
           Usamos para organizar as visitas da nossa equipe.
         </p>
 
@@ -291,7 +265,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
               void aoPreencherCEP(e.target.value);
             }}
           />
-          <p aria-live="polite" className="text-sm text-ink-muted empty:sr-only">
+          <p aria-live="polite" className="text-base text-ink-muted empty:sr-only">
             {carregandoCEP && "Buscando endereço…"}
           </p>
         </Campo>
@@ -323,8 +297,8 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
         </div>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-[15px] font-medium text-navy">Tipo de moradia (opcional)</legend>
-          <div className="grid grid-cols-3 gap-3">
+          <legend className="text-[1.125rem] font-medium text-navy">Tipo de moradia (opcional)</legend>
+          <div className={classeGradeOpcoes}>
             {TIPO_MORADIA_OPCOES.map((opcao) => (
               <OpcaoToggle
                 key={opcao}
@@ -357,11 +331,11 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
       </section>
 
       <section className="flex flex-col gap-5">
-        <h2 className="font-display text-lg font-semibold text-navy">Sobre sua visita</h2>
+        <h2 className="font-display text-xl font-semibold text-navy">Sobre sua visita</h2>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-[15px] font-medium text-navy">Como conheceu a igreja?</legend>
-          <div className="grid grid-cols-2 gap-3">
+          <legend className="text-[1.125rem] font-medium text-navy">Como conheceu a igreja?</legend>
+          <div className={classeGradeOpcoes}>
             {COMO_CONHECEU_OPCOES.map((opcao) => (
               <OpcaoToggle
                 key={opcao}
@@ -402,10 +376,10 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
       </section>
 
       <section className="flex flex-col gap-5">
-        <h2 className="font-display text-lg font-semibold text-navy">Como podemos te ajudar</h2>
+        <h2 className="font-display text-xl font-semibold text-navy">Como podemos te ajudar</h2>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-[15px] font-medium text-navy">
+          <legend className="text-[1.125rem] font-medium text-navy">
             Gostaria de <span aria-hidden="true" className="text-gold-text">*</span>
           </legend>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -413,7 +387,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
             <OpcaoToggle rotulo="Receber uma visita" {...register("desejaReceberVisita")} />
           </div>
           {errors.desejaSeUnir && (
-            <p role="alert" className="flex items-start gap-1.5 text-sm text-error">
+            <p role="alert" className="flex items-start gap-1.5 text-base text-error">
               <span aria-hidden="true">⚠</span>
               <span>{errors.desejaSeUnir.message}</span>
             </p>
@@ -431,7 +405,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
       </section>
 
       <section className="flex flex-col gap-5">
-        <h2 className="font-display text-lg font-semibold text-navy">Para finalizar</h2>
+        <h2 className="font-display text-xl font-semibold text-navy">Para finalizar</h2>
 
         <div className="flex flex-col gap-2">
           <OpcaoToggle
@@ -440,10 +414,16 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
             aria-describedby="aceitaWhatsApp-dica"
             {...register("aceitaWhatsApp")}
           />
-          <p id="aceitaWhatsApp-dica" className="text-sm text-ink-muted">
+          <p id="aceitaWhatsApp-dica" className="text-base text-ink-muted">
             Opcional — a mensagem vai para o celular informado acima.
           </p>
         </div>
+
+        <OpcaoToggle
+          rotulo="Quero receber mensagens da igreja, como parabéns de aniversário"
+          className="py-3"
+          {...register("aceitaMensagens")}
+        />
 
         {/*
           Consentimento LGPD: checkbox comum com label ao lado (e não o
@@ -465,7 +445,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
             />
             <label
               htmlFor="aceitaPrivacidade"
-              className="flex-1 cursor-pointer text-[15px] leading-snug text-navy"
+              className="flex-1 cursor-pointer text-[1.125rem] leading-snug text-navy"
             >
               Li e concordo com o{" "}
               <a
@@ -489,7 +469,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
             <p
               id="aceitaPrivacidade-erro"
               role="alert"
-              className="flex items-start gap-1.5 text-sm text-error"
+              className="flex items-start gap-1.5 text-base text-error"
             >
               <span aria-hidden="true">⚠</span>
               <span>{errors.aceitaPrivacidade.message}</span>
@@ -499,7 +479,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
       </section>
 
       {erroEnvio && (
-        <p role="alert" className="rounded-xl border border-error bg-error-soft px-4 py-3 text-sm text-error">
+        <p role="alert" className="rounded-xl border border-error bg-error-soft px-4 py-3 text-base text-error">
           {erroEnvio}
         </p>
       )}

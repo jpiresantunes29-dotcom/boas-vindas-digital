@@ -8,13 +8,14 @@
   --color-cream-2: #f3eee1;
   --color-navy: #16213e;
   --color-navy-2: #223058;
-  --color-ink-muted: #5b6478;
+  --color-ink-muted: #3f4759;
   --color-gold: #c99a2e;
-  --color-gold-text: #8a6508;
+  --color-gold-text: #6b4e05;
   --color-gold-soft: #f3e3b0;
+  --color-gold-button: #dcae45;
   --color-wood: #6b4226;
   --color-border: #e4dfd0;
-  --color-error: #b3261e;
+  --color-error: #8c1d17;
   --color-error-soft: #fbebea;
 }
 
@@ -41,5 +42,15 @@ button {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Na impressão da agenda saem só o título e as visitas. */
+@media print {
+  .nao-imprimir {
+    display: none !important;
+  }
+  body {
+    background: white;
   }
 }

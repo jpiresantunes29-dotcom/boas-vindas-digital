@@ -1,3 +1,4 @@
+import { primeiroNome } from "@/lib/equipe/tipos";
 import Link from "next/link";
 import { Botao } from "@/components/ui/Botao";
 import { IGREJA, enderecoCompleto, linkWhatsApp } from "@/lib/config/igreja";
@@ -17,32 +18,32 @@ const CLASSE_LINK = "underline decoration-gold underline-offset-2 hover:text-gol
  * de descoberta). Os dados vêm de lib/config/igreja.ts.
  */
 export function TelaSucesso({ nome, recorrente, aoVoltar }: TelaSucessoProps) {
-  const primeiroNome = nome.trim().split(/\s+/)[0] ?? nome;
+  const chamado = primeiroNome(nome);
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col items-center gap-8 text-center">
       <div className="flex flex-col items-center gap-3">
         <p className="font-display text-2xl italic text-navy">
-          Que alegria ter você aqui, {primeiroNome}!
+          Que alegria ter você aqui, {chamado}!
         </p>
         <blockquote className="mx-auto max-w-sm font-display italic text-ink-muted">
           &ldquo;{IGREJA.versiculoTema.texto}&rdquo;
-          <footer className="mt-2 text-sm not-italic text-gold-text">
+          <footer className="mt-2 text-base not-italic text-gold-text">
             {IGREJA.versiculoTema.referencia}
           </footer>
         </blockquote>
         {recorrente && (
-          <p className="text-sm text-ink-muted">Bom te ver de novo por aqui. 💛</p>
+          <p className="text-base text-ink-muted">Bom te ver de novo por aqui. 💛</p>
         )}
       </div>
 
       <div className="flex w-full flex-col gap-4">
         <div className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-white px-6 py-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-gold-text">
+          <p className="text-base font-semibold uppercase tracking-wide text-gold-text">
             Nossos cultos
           </p>
           {IGREJA.cultos.map((culto) => (
-            <p key={culto.diaSchemaOrg} className="text-[15px] text-navy">
+            <p key={culto.diaSchemaOrg} className="text-[1.125rem] text-navy">
               <strong>
                 {culto.dia}, {culto.rotuloHorario}
               </strong>{" "}
@@ -52,10 +53,10 @@ export function TelaSucesso({ nome, recorrente, aoVoltar }: TelaSucessoProps) {
         </div>
 
         <div className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-white px-6 py-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-gold-text">
+          <p className="text-base font-semibold uppercase tracking-wide text-gold-text">
             Fale com a gente
           </p>
-          <p className="text-[15px] text-navy">
+          <p className="text-[1.125rem] text-navy">
             WhatsApp:{" "}
             {IGREJA.whatsapp.map((contato, indice) => (
               <span key={contato.numero}>
@@ -71,8 +72,8 @@ export function TelaSucesso({ nome, recorrente, aoVoltar }: TelaSucessoProps) {
               </span>
             ))}
           </p>
-          <p className="text-[15px] text-navy">{enderecoCompleto()}</p>
-          <p className="text-[15px] text-navy">
+          <p className="text-[1.125rem] text-navy">{enderecoCompleto()}</p>
+          <p className="text-[1.125rem] text-navy">
             Instagram{" "}
             <a
               href={IGREJA.instagram.url}
@@ -90,7 +91,7 @@ export function TelaSucesso({ nome, recorrente, aoVoltar }: TelaSucessoProps) {
         Voltar ao início
       </Botao>
 
-      <p className="text-xs text-ink-muted">
+      <p className="text-base text-ink-muted">
         <Link href="/privacidade" className="underline underline-offset-2 hover:text-navy">
           Aviso de privacidade
         </Link>

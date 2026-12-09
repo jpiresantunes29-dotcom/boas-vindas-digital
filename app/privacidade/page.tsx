@@ -5,11 +5,11 @@ import { IGREJA, enderecoCompleto, linkWhatsApp } from "@/lib/config/igreja";
 
 export const metadata: Metadata = {
   title: "Aviso de privacidade",
-  description: `Como a ${IGREJA.nome} usa e protege os dados informados no cadastro de visitantes.`,
+  description: `Como a ${IGREJA.nome} usa e protege os dados de visitantes e membros.`,
   alternates: { canonical: "/privacidade" },
 };
 
-const DATA_ATUALIZACAO = "novembro de 2026";
+const DATA_ATUALIZACAO = "dezembro de 2026";
 
 const classeLink = "underline decoration-gold underline-offset-2 hover:text-gold-text";
 
@@ -28,14 +28,14 @@ function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
  */
 export default function PaginaPrivacidade() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-lg flex-col gap-8 px-4 py-10 text-[15px] leading-relaxed text-ink-muted sm:py-14">
+    <main className="mx-auto flex min-h-screen max-w-lg flex-col gap-8 px-4 py-10 text-[1.125rem] leading-relaxed text-ink-muted sm:py-14">
       <header className="flex flex-col gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-gold-text">{IGREJA.nome}</p>
+        <p className="text-base font-semibold uppercase tracking-wide text-gold-text">{IGREJA.nome}</p>
         <h1 className="font-display text-3xl font-semibold text-navy">Aviso de privacidade</h1>
         <p>
-          Este aviso explica, em linguagem simples, como usamos os dados que você informa no
-          cadastro de visitantes, de acordo com a Lei Geral de Proteção de Dados (LGPD — Lei nº
-          13.709/2018).
+          Este aviso explica, em linguagem simples, como usamos os dados que você informa nos
+          cadastros de visitantes e de membros, de acordo com a Lei Geral de Proteção de Dados
+          (LGPD — Lei nº 13.709/2018).
         </p>
       </header>
 
@@ -55,7 +55,11 @@ export default function PaginaPrivacidade() {
           <li>Se você pertence a outra igreja e qual.</li>
           <li>Se deseja se unir à igreja ou receber uma visita.</li>
           <li>Seu pedido de oração (opcional).</li>
-          <li>Se quer receber a confirmação do cadastro no WhatsApp.</li>
+          <li>Se quer receber a confirmação do cadastro e mensagens da igreja no WhatsApp.</li>
+          <li>
+            Sobre as visitas: dia, hora, endereço, quem foi e as anotações que a equipe fizer
+            depois.
+          </li>
           <li>Data e hora do cadastro e do seu consentimento.</li>
         </ul>
         <p>
@@ -82,6 +86,7 @@ export default function PaginaPrivacidade() {
           <li>Fazer o primeiro contato e dar as boas-vindas.</li>
           <li>Acompanhamento pastoral, incluindo oração por você e sua família.</li>
           <li>Organizar as visitas da nossa equipe.</li>
+          <li>Enviar parabéns no seu aniversário pelo WhatsApp.</li>
           <li>Enviar a confirmação do cadastro pelo WhatsApp, se você pedir.</li>
         </ul>
         <p>
@@ -93,7 +98,16 @@ export default function PaginaPrivacidade() {
       <Secao titulo="Quem tem acesso">
         <p>
           Apenas as pessoas da equipe da igreja autorizadas a cuidar do acolhimento e do
-          acompanhamento pastoral.
+          acompanhamento pastoral. A equipe de visitas, que entra com senha própria, vê as fichas,
+          inclusive os pedidos de oração.
+        </p>
+      </Secao>
+
+      <Secao titulo="Mensagens de aniversário">
+        <p>
+          Quem já tinha cadastro recebe os parabéns no dia do aniversário. Nos cadastros novos, só
+          recebe quem marcar a opção de receber mensagens. Para parar de receber, basta avisar a
+          igreja pelo WhatsApp. Menores de 18 anos só recebem com autorização do responsável.
         </p>
       </Secao>
 
@@ -163,11 +177,11 @@ export default function PaginaPrivacidade() {
       </Secao>
 
       <footer className="flex flex-col gap-6 border-t border-border pt-6">
-        <p className="text-sm">Atualizado em {DATA_ATUALIZACAO}.</p>
+        <p className="text-base">Atualizado em {DATA_ATUALIZACAO}.</p>
         <Link
           href="/"
           className="inline-flex min-h-[52px] items-center justify-center rounded-xl border border-navy/20 px-6
-            text-[16px] font-semibold text-navy transition-colors hover:bg-navy/5 focus:outline-none
+            text-[1rem] font-semibold text-navy transition-colors hover:bg-navy/5 focus:outline-none
             focus:ring-2 focus:ring-gold/50"
         >
           Voltar ao cadastro

@@ -1,0 +1,117 @@
+import "server-only";
+import { banco, dados, idValido } from "@/lib/equipe/banco";
+import type { Pessoa } from "@/lib/equipe/tipos";
+
+const PAGINA = 1000;
+
+/** O Supabase devolve no máximo 1000 linhas por vez. */
+export async function listarPessoas(): Promise<Pessoa[]> {
+  const todas: Pessoa[] = [];
+  for (let inicio = 0; ; inicio += PAGINA) {
+    const parte = dados(
+      await banco()
+        .from("pessoas")
+        .select("*")
+        .order("nome")
+        .order("id")
+        .range(inicio, inicio + PAGINA - 1)
+    ) as Pessoa[];
+    todas.push(...parte);
+    if (parte.length < PAGINA) return todas;
+  }
+}
+
+export async function obterPessoa(id: string): Promise<Pessoa | null> {
+  if (!idValido(id)) return null;
+  return dados(await banco().from("pessoas").select("*").eq("id", id).maybeSingle()) as Pessoa | null;
+}
+
+export function semAcentos(texto: string): string {
+  return texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+}
+
+export function filtrarPessoas(pessoas: Pessoa[], busca: string): Pessoa[] {
+  const termo = semAcentos(busca.trim());
+  if (!termo) return pessoas;
+  const digitos = termo.replace(/\D/g, "");
+  return pessoas.filter(
+    (p) =>
+      semAcentos(p.nome).includes(termo) || (digitos.length >= 4 && p.celular.includes(digitos))
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Cadastro de membro (pelo próprio membro ou pela equipe)
+// ---------------------------------------------------------------------------
+
+export type DadosMembro = {
+  nome: string;
+  celular: string;
+  data_nascimento: string | null;
+  sexo?: "masculino" | "feminino" | null;
+  endereco?: string | null;
+  numero?: string | null;
+  complemento?: string | null;
+  bairro?: string | null;
+  cidade?: string | null;
+  cep?: string | null;
+  receber_mensagens: boolean;
+};
+
+const normalizarNome = (nome: string) => nome.trim().replace(/\s+/g, " ").toLowerCase();
+
+/** Acha a ficha da mesma pessoa (celular, nome e nascimento). */
+export async function acharPessoa(
+  membro: Pick<DadosMembro, "nome" | "celular" | "data_nascimento">
+): Promise<Pessoa | null> {
+  const candidatas = dados(
+    await banco().from("pessoas").select("*").eq("celular", membro.celular)
+  ) as Pessoa[];
+  return (
+    candidatas.find(
+      (p) =>
+        normalizarNome(p.nome) === normalizarNome(membro.nome) &&
+        p.data_nascimento === membro.data_nascimento
+    ) ?? null
+  );
+}
+
+/**
+ * Cadastra um membro sem duplicar quem já é visitante. Numa ficha existente,
+ * só preenche o que estava vazio: o formulário é público, então ele não pode
+ * trocar o endereço de ninguém nem desfazer um pedido de parar mensagens.
+ */
+export async function salvarMembro(membro: DadosMembro): Promise<string> {
+  const existente = await acharPessoa(membro);
+
+  if (!existente) {
+    const criada = dados(
+      await banco()
+        .from("pessoas")
+        .insert({ ...membro, nome: membro.nome.trim(), tipo: "membro" })
+        .select("id")
+        .single()
+    ) as { id: string };
+    return criada.id;
+  }
+
+  const novos: Partial<Pessoa> = { tipo: "membro" };
+  if (!existente.sexo && membro.sexo) novos.sexo = membro.sexo;
+  if (!existente.endereco && membro.endereco) {
+    novos.endereco = membro.endereco;
+    novos.numero = membro.numero ?? null;
+    novos.complemento = membro.complemento ?? null;
+    novos.bairro = membro.bairro ?? null;
+    novos.cidade = membro.cidade ?? null;
+    novos.cep = membro.cep ?? null;
+  }
+  if (membro.receber_mensagens) novos.receber_mensagens = true;
+
+  dados(
+    await banco()
+      .from("pessoas")
+      .update({ ...novos, updated_at: new Date().toISOString() })
+      .eq("id", existente.id)
+  );
+  return existente.id;
+}

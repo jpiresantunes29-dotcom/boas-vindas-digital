@@ -247,6 +247,25 @@ describe("cadastrarVisitante", () => {
     expect(mocks.tarefasAfter).toHaveLength(0);
   });
 
+  it("sem a migration 0004, mantém o consentimento e só deixa de fora o aceite de mensagens", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.insert
+      .mockResolvedValueOnce({
+        error: {
+          code: "PGRST204",
+          message: "Could not find the 'aceita_mensagens' column of 'visitantes'",
+        },
+      })
+      .mockResolvedValueOnce({ error: null });
+
+    const resultado = await cadastrarVisitante(DADOS_VALIDOS);
+
+    expect(resultado).toMatchObject({ ok: true });
+    const segundaGravacao = mocks.insert.mock.calls[1][0] as Record<string, unknown>;
+    expect(segundaGravacao).not.toHaveProperty("aceita_mensagens");
+    expect(segundaGravacao).toHaveProperty("consentimento_privacidade_em");
+  });
+
   it("sem a migration 0003 (PGRST204), grava sem as colunas novas e conclui o cadastro", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     mocks.insert

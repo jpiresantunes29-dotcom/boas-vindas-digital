@@ -1,5 +1,6 @@
 import "server-only";
 import { IGREJA } from "@/lib/config/igreja";
+import { primeiroNome } from "@/lib/equipe/tipos";
 import type { VisitanteValidado } from "@/lib/validacao/visitanteSchema";
 import {
   AVISO_RECORRENTE,
@@ -29,6 +30,20 @@ import {
  * Render) que estava dormindo pode levar algumas dezenas de segundos para acordar.
  */
 const TIMEOUT_MS = 25_000;
+
+/**
+ * Um servidor gratuito dormindo estoura o tempo do primeiro envio. Antes dos
+ * envios do dia, este toque o acorda sem mandar mensagem nenhuma.
+ */
+export async function acordarWhatsApp(): Promise<void> {
+  const url = process.env.EVOLUTION_API_URL;
+  if (!url) return;
+  try {
+    await fetch(url, { signal: AbortSignal.timeout(60_000) });
+  } catch {
+    console.warn("[WhatsApp] A Evolution API demorou a responder.");
+  }
+}
 
 /**
  * Remove caracteres especiais e formata o número para o padrão Evolution API
@@ -150,8 +165,7 @@ export async function notificarVisitante(
   nome: string,
   celular: string
 ): Promise<void> {
-  const primeiroNome = nome.trim().split(/\s+/)[0];
-  const mensagem = `Oi ${primeiroNome}! 👋\n\nRecebemos seu cadastro na ${IGREJA.nome}. Nossa equipe vai entrar em contato em breve.\n\n🙏 Que Deus te abençoe!`;
+  const mensagem = `Oi ${primeiroNome(nome)}! 👋\n\nRecebemos seu cadastro na ${IGREJA.nome}. Nossa equipe vai entrar em contato em breve.\n\n🙏 Que Deus te abençoe!`;
 
   await enviarMensagemWhatsApp(celular, mensagem);
 }
@@ -197,10 +211,6 @@ export function montarMensagemResponsavel(
     ...linhas,
     ...(recorrente ? ["", `⟳ ${AVISO_RECORRENTE}`] : []),
     "",
-    `💬 Falar com ${primeiroNomeDe(dados.nome)} no WhatsApp: ${linkWhatsAppVisitante(dados.celular)}`,
+    `💬 Falar com ${primeiroNome(dados.nome)} no WhatsApp: ${linkWhatsAppVisitante(dados.celular)}`,
   ].join("\n");
-}
-
-function primeiroNomeDe(nome: string): string {
-  return nome.trim().split(/\s+/)[0] ?? nome;
 }

@@ -28,6 +28,11 @@ Fechar o ciclo entre "a pessoa visitou" e "alguém da igreja falou com ela", com
 - Notificação por WhatsApp (Evolution API, opcional): ficha completa do visitante para o responsável e confirmação ao visitante — esta **só se ele marcar** que quer receber (opt-in).
 - Tela de sucesso que já mostra cultos, contato e Instagram — substituindo o QR "Saiba Mais" do cartão físico.
 
+- **Área da equipe (`/equipe`)**: entrada com celular e senha de 6 números, perfis Responsável e Visitador, agenda e marcação de visitas, fichas, relatos e avisos por WhatsApp.
+- **Aniversários**: parabéns automáticos por WhatsApp (começa desligado), com textos editáveis.
+- **Cadastro de membros (`/membros`)**: o próprio membro se cadastra por um link, sem duplicar quem já é visitante.
+- Guia de uso e de instalação desses módulos: [`docs/equipe.md`](docs/equipe.md).
+
 ## 5. Tecnologias utilizadas
 
 | Camada | Tecnologia | Por quê |
@@ -61,7 +66,7 @@ QR Code → Página de boas-vindas (Next.js, estática)
 
 As notificações rodam dentro de [`after()`](https://nextjs.org/docs/app/api-reference/functions/after) do Next.js: o visitante recebe a resposta na hora, sem esperar e-mail e WhatsApp, e a Vercel mantém a função serverless viva até os envios terminarem. (Antes, uma Promise "solta" podia ser interrompida quando a função era congelada, e a notificação se perdia.) Falha em uma notificação nunca desfaz nem sinaliza erro no cadastro, que já foi gravado.
 
-Não há autenticação de visitante — o cadastro é 100% anônimo, sem conta nem senha. O acesso aos dados pela equipe acontece pelo próprio painel do Supabase, restrito às contas autorizadas.
+Não há autenticação de visitante — o cadastro é 100% anônimo, sem conta nem senha. A equipe entra em `/equipe` com celular e senha; toda página e toda ação dessa área confere a sessão no servidor. A tarefa diária (`/api/cron/diario`, agendada em `vercel.json`) envia os parabéns e os lembretes de visita.
 
 ## 7. Estrutura do projeto
 
@@ -90,6 +95,8 @@ migrations/
   0001_criar_visitantes.sql            Schema da tabela `visitantes`
   0002_adicionar_numero_endereco.sql   Número, complemento e tipo de moradia
   0003_consentimento_e_cep.sql         CEP, opt-in de WhatsApp e consentimento LGPD
+  0004_equipe_visitas_aniversarios.sql Fichas, equipe, visitas e mensagens
+docs/equipe.md                       Guia da área da equipe e dos aniversários
 docs/whatsapp-evolution.md           Guia de instalação do WhatsApp (Neon + Render + cron-job.org)
 render.yaml                          Blueprint da Render para o servidor da Evolution API
 .github/workflows/ci.yml          CI: lint, tipos, testes e build
@@ -130,6 +137,8 @@ cp .env.example .env.local
 
 Sem as variáveis do Resend, o e-mail é pulado; sem as da Evolution, o WhatsApp é pulado. Em ambos os casos o cadastro continua funcionando e o motivo fica registrado no log.
 
+A área da equipe usa ainda `CRON_SECRET` e `CHAVE_PRIMEIRO_ACESSO` (ver [`docs/equipe.md`](docs/equipe.md)).
+
 `.env.local` nunca é commitado (já está no `.gitignore`).
 
 ## 10. Configurar o Supabase
@@ -141,6 +150,7 @@ Sem as variáveis do Resend, o e-mail é pulado; sem as da Evolution, o WhatsApp
    3. [`migrations/0003_consentimento_e_cep.sql`](migrations/0003_consentimento_e_cep.sql) — CEP, opt-in de WhatsApp e data do consentimento LGPD.
 
    As três são obrigatórias: a Server Action grava todas essas colunas, e sem alguma delas o insert falha e o visitante vê a mensagem de erro. Já tem um banco rodando? Rode só as que faltam — todas usam `if not exists` e podem ser repetidas sem estrago.
+   Para a área da equipe, rode também [`migrations/0004_equipe_visitas_aniversarios.sql`](migrations/0004_equipe_visitas_aniversarios.sql).
 3. Confirme em **Table Editor** que a tabela `visitantes` foi criada com Row Level Security **ativado** e nenhuma policy de `anon` — toda escrita deve passar pela Server Action, nunca diretamente do navegador.
 4. Copie a URL do projeto e a `service_role key` para o `.env.local`.
 

@@ -21,6 +21,12 @@ function campoWhatsApp() {
   return screen.getByRole("checkbox", { name: /confirmação do cadastro no whatsapp/i });
 }
 
+function preencherNascimento(dia: string, mes: string, ano: string) {
+  for (const [rotulo, valor] of [["Dia", dia], ["Mês", mes], ["Ano", ano]]) {
+    fireEvent.change(screen.getByRole("textbox", { name: rotulo }), { target: { value: valor } });
+  }
+}
+
 /** Resposta JSON real (Response do fetch) para simular o ViaCEP. */
 function respostaJson(corpo: unknown, status = 200): Response {
   return new Response(JSON.stringify(corpo), {
@@ -37,9 +43,7 @@ async function renderComCamposObrigatorios({
   render(<FormularioVisitante aoConcluir={aoConcluir} />);
   await usuario.type(screen.getByLabelText(/nome completo/i), "Maria Souza");
   await usuario.type(screen.getByLabelText(/celular/i), "41997479889");
-  fireEvent.change(screen.getByLabelText(/data de nascimento/i), {
-    target: { value: "1990-05-20" },
-  });
+  preencherNascimento("20", "05", "1990");
   await usuario.type(screen.getByLabelText(/^endereço/i), "Rua das Flores");
   await usuario.type(screen.getByLabelText(/^número/i), "100");
   await usuario.click(screen.getByLabelText(/me unir a essa igreja/i));
@@ -164,18 +168,29 @@ describe("FormularioVisitante", () => {
     );
   });
 
-  it("limita a data de nascimento entre 1900-01-01 e hoje", () => {
-    render(<FormularioVisitante aoConcluir={vi.fn()} />);
+  it.each([
+    ["31", "02", "1990", "Confira o dia, o mês e o ano com 4 números (ex.: 1954)."],
+    ["01", "01", "1899", "Confira o ano de nascimento."],
+    ["01", "01", "2999", "A data de nascimento não pode ser no futuro."],
+  ])("recusa a data de nascimento %s/%s/%s", async (dia, mes, ano, mensagem) => {
+    const { usuario } = await renderComCamposObrigatorios();
+    preencherNascimento(dia, mes, ano);
+    await usuario.click(screen.getByRole("button", { name: /enviar/i }));
 
-    const agora = new Date();
-    const hoje = [
-      agora.getFullYear(),
-      String(agora.getMonth() + 1).padStart(2, "0"),
-      String(agora.getDate()).padStart(2, "0"),
-    ].join("-");
-    const campo = screen.getByLabelText(/data de nascimento/i);
-    expect(campo).toHaveAttribute("min", "1900-01-01");
-    expect(campo).toHaveAttribute("max", hoje);
+    expect(await screen.findByText(mensagem)).toBeInTheDocument();
+    expect(cadastrarVisitanteMock).not.toHaveBeenCalled();
+  });
+
+  it("monta a data com zeros à esquerda e só aceita números", async () => {
+    cadastrarVisitanteMock.mockResolvedValue({ ok: true, nome: "Maria Souza", recorrente: false });
+    const { usuario } = await renderComCamposObrigatorios();
+    preencherNascimento("5", "3x", "1962");
+    await usuario.click(screen.getByRole("button", { name: /enviar/i }));
+
+    await waitFor(() => expect(cadastrarVisitanteMock).toHaveBeenCalledTimes(1));
+    expect(cadastrarVisitanteMock).toHaveBeenCalledWith(
+      expect.objectContaining({ dataNascimento: "1962-03-05", aceitaMensagens: false })
+    );
   });
 });
 

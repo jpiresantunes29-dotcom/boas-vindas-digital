@@ -42,14 +42,13 @@ export const COMO_CONHECEU_ROTULOS: Record<(typeof COMO_CONHECEU_OPCOES)[number]
 
 /** Remove tudo que não é dígito e descarta o DDI 55 quando presente. */
 export function normalizarCelular(valor: string): string {
-  const somenteDigitos = valor.replace(/\D/g, "");
-  if (somenteDigitos.length >= 12 && somenteDigitos.startsWith("55")) {
-    return somenteDigitos.slice(2);
-  }
-  return somenteDigitos;
+  let digitos = valor.replace(/\D/g, "");
+  if (digitos.length >= 12 && digitos.startsWith("55")) digitos = digitos.slice(2);
+  // Nenhum DDD começa com zero: é o "0" de quem está acostumado a discar interurbano.
+  return digitos.replace(/^0+/, "");
 }
 
-const celularSchema = z
+export const celularSchema = z
   .string()
   .min(1, "Informe o seu celular.")
   .transform(normalizarCelular)
@@ -74,19 +73,28 @@ function enumOpcional<T extends readonly [string, ...string[]]>(opcoes: T) {
 
 const DATA_NASCIMENTO_MINIMA = "1900-01-01";
 
-const dataNascimentoSchema = z
+export const dataNascimentoSchema = z
   .string()
   .min(1, "Informe sua data de nascimento.")
-  .refine((v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)), {
-    message: "Data inválida.",
-  })
+  // O dia precisa existir no calendário: 31/02 não pode virar 03/03.
+  .refine(
+    (v) => {
+      const data = new Date(v);
+      return (
+        /^\d{4}-\d{2}-\d{2}$/.test(v) &&
+        !Number.isNaN(data.getTime()) &&
+        data.toISOString().startsWith(v)
+      );
+    },
+    { message: "Confira o dia, o mês e o ano com 4 números (ex.: 1954)." }
+  )
   .refine((v) => v >= DATA_NASCIMENTO_MINIMA, { message: "Confira o ano de nascimento." })
   .refine((v) => new Date(v).getTime() <= Date.now(), {
     message: "A data de nascimento não pode ser no futuro.",
   });
 
 /** Aceita "81000-000" ou "81000000"; devolve só os 8 dígitos (ou "" se vazio). */
-const cepSchema = z
+export const cepSchema = z
   .string()
   .trim()
   .refine((v) => v === "" || /^\d{8}$/.test(v.replace(/\D/g, "")), {
@@ -132,6 +140,8 @@ export const visitanteSchema = z
     pedidoOracao: z.string().trim().max(1000, "Pedido muito longo.").optional(),
     /** Opt-in: o visitante só recebe a confirmação por WhatsApp se marcar. */
     aceitaWhatsApp: z.boolean().default(false),
+    /** Opt-in: mensagens da igreja, como parabéns de aniversário. */
+    aceitaMensagens: z.boolean().default(false),
     /** LGPD: ciência e concordância com o aviso de privacidade (obrigatório). */
     aceitaPrivacidade: z.boolean().refine((v) => v === true, {
       message: "Para enviar, confirme que leu e concorda com o aviso de privacidade.",
