@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   confirmarEnvioManual,
@@ -21,6 +22,8 @@ import { diaAmigavel, hojeNaIgreja, somarDias } from "@/lib/equipe/datas";
 import { impedimento, montarParabens, type Textos } from "@/lib/equipe/mensagensAniversario";
 import { exigirResponsavel } from "@/lib/equipe/sessao";
 import { primeiroNome } from "@/lib/equipe/tipos";
+
+export const metadata: Metadata = { title: "Aniversários" };
 
 export const maxDuration = 60;
 

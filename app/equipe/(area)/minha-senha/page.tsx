@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { trocarMinhaFoto } from "@/app/actions/equipe/fotos";
 import { FotoDaFicha } from "@/components/equipe/EscolherFoto";
 import { FormularioTrocarSenha } from "@/components/equipe/acesso";
@@ -5,6 +6,8 @@ import { Secao, Titulo } from "@/components/equipe/layout";
 import { enderecoDaFoto } from "@/lib/equipe/fotos";
 import { exigirUsuario } from "@/lib/equipe/sessao";
 import { descreverPapel } from "@/lib/equipe/tipos";
+
+export const metadata: Metadata = { title: "Meu perfil" };
 
 export default async function PaginaMeuPerfil() {
   const usuario = await exigirUsuario();

@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { FormularioPrimeiroAcesso } from "@/components/equipe/acesso";
 import { BarraTopo } from "@/components/BarraTopo";
 import { Titulo } from "@/components/equipe/layout";
 import { PAGINAS_PUBLICAS } from "@/lib/navegacao";
 import { banco, dados } from "@/lib/equipe/banco";
+
+export const metadata: Metadata = { title: "Primeiro acesso" };
 
 export const dynamic = "force-dynamic";
 

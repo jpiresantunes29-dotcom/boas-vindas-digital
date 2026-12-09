@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { enviarTeste, ligarEnvioAutomatico, salvarTextos } from "@/app/actions/equipe/aniversarios";
 import { FormularioAcao } from "@/components/equipe/formularios";
 import { Abas, Cartao, Secao, Titulo } from "@/components/equipe/layout";
@@ -6,6 +7,8 @@ import { classeTextarea } from "@/components/ui/estilos";
 import { lerConfiguracoes } from "@/lib/equipe/aniversarios";
 import { exigirResponsavel } from "@/lib/equipe/sessao";
 import { ABAS_ANIVERSARIOS } from "@/lib/equipe/telas";
+
+export const metadata: Metadata = { title: "Mensagens de aniversário" };
 
 export const maxDuration = 60;
 

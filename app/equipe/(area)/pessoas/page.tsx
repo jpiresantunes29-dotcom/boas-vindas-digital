@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Secao, Titulo, Vazio } from "@/components/equipe/layout";
 import { CartaoPessoa } from "@/components/equipe/fichas";
@@ -7,6 +8,8 @@ import { classeBotao, classeInput } from "@/components/ui/estilos";
 import { filtrarPessoas, listarPessoas } from "@/lib/equipe/pessoas";
 import { exigirUsuario } from "@/lib/equipe/sessao";
 import { obterUrlSite } from "@/lib/seo/siteUrl";
+
+export const metadata: Metadata = { title: "Pessoas" };
 
 const LIMITE = 50;
 

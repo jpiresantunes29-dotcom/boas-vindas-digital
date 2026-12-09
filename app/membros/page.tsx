@@ -3,11 +3,9 @@ import { BarraTopo } from "@/components/BarraTopo";
 import { FormularioMembro } from "@/components/equipe/FormularioMembro";
 import { PAGINAS_PUBLICAS } from "@/lib/navegacao";
 import { IGREJA } from "@/lib/config/igreja";
+import { PARTE_MEMBROS } from "@/lib/seo/partes";
 
-export const metadata: Metadata = {
-  title: "Cadastro de membros",
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = PARTE_MEMBROS;
 
 export default function PaginaMembros() {
   return (
