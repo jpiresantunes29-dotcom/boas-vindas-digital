@@ -1,5 +1,4 @@
 import { BarraTopo } from "@/components/BarraTopo";
-import { Creditos } from "@/components/Creditos";
 import { exigirUsuario } from "@/lib/equipe/sessao";
 import { primeiroNome } from "@/lib/equipe/tipos";
 import { paginasDaEquipe } from "@/lib/navegacao";
@@ -17,10 +16,6 @@ export default async function LayoutArea({ children }: LayoutProps<"/equipe">) {
       </header>
 
       {children}
-
-      <footer className="nao-imprimir mt-auto border-t-2 border-navy/10 pt-2">
-        <Creditos />
-      </footer>
     </>
   );
 }

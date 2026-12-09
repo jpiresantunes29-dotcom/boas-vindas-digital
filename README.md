@@ -2,6 +2,8 @@
 
 Cadastro digital de visitantes por QR Code, substituindo a folha de papel que circulava na prancheta durante os cultos.
 
+Sistema criado e mantido por **João Pedro Pires Antunes**.
+
 ## 1. O que é este projeto
 
 Um formulário web, otimizado para celular, que o visitante preenche depois de escanear um QR Code exibido no telão da igreja. Os dados caem direto em um banco de dados e a equipe responsável pelo primeiro contato é avisada por e-mail (e, se configurado, por WhatsApp) assim que o cadastro é concluído.

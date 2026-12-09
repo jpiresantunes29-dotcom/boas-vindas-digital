@@ -36,6 +36,8 @@ export const metadata: Metadata = {
     `culto ${IGREJA.endereco.cidade}`,
   ],
   authors: [{ name: IGREJA.nome }],
+  // Quem criou e mantém o sistema: fica só no código da página, não aparece na tela.
+  creator: "João Pedro Pires Antunes",
   applicationName: IGREJA.nome,
   category: "religion",
   alternates: { canonical: "/" },

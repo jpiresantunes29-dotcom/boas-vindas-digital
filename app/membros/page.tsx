@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { BarraTopo } from "@/components/BarraTopo";
-import { Creditos } from "@/components/Creditos";
 import { FormularioMembro } from "@/components/equipe/FormularioMembro";
 import { PAGINAS_PUBLICAS } from "@/lib/navegacao";
 import { IGREJA } from "@/lib/config/igreja";
@@ -20,7 +19,6 @@ export default function PaginaMembros() {
         <p>Preencha uma vez só, para a igreja ter o seu contato certo.</p>
       </header>
       <FormularioMembro />
-      <Creditos />
     </main>
   );
 }
