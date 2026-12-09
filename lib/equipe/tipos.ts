@@ -8,6 +8,8 @@ export type MembroEquipe = {
   ativo: boolean;
   /** Mantém o sistema: acesso de responsável, mas fora das visitas e dos avisos. */
   criador: boolean;
+  /** Cargo de destaque, como "Pastor sênior"; nulo = só o papel. */
+  cargo: string | null;
   /** Quando a foto de perfil foi trocada; nulo = sem foto. */
   foto_em: string | null;
 };
@@ -73,6 +75,16 @@ export type Escalado = {
 };
 
 export type VisitaCompleta = Visita & { pessoa: Pessoa; equipe: Escalado[] };
+
+/** "Pastor sênior | Responsável", "Criador do sistema | Responsável" ou só o papel. */
+export function descreverPapel(m: Pick<MembroEquipe, "papel" | "criador" | "cargo">): string {
+  const papel = m.papel === "responsavel" ? "Responsável" : "Visitador";
+  const destaque = m.cargo || (m.criador ? "Criador do sistema" : null);
+  return destaque ? `${destaque} | ${papel}` : papel;
+}
+
+/** Criador e quem tem cargo só podem ter o acesso mudado por si mesmos. */
+export const protegido = (m: Pick<MembroEquipe, "criador" | "cargo">) => m.criador || Boolean(m.cargo);
 
 export type ResultadoRelato = "realizada" | "remarcar" | "nao_aconteceu";
 

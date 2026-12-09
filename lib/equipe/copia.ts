@@ -11,7 +11,7 @@ const PAGINA = 1000;
 const TABELAS = [
   ["visitantes", "*", ["id"]],
   ["pessoas", "*", ["id"]],
-  ["equipe", "id, nome, celular, papel, ativo, criador", ["id"]],
+  ["equipe", "id, nome, celular, papel, ativo, criador, cargo", ["id"]],
   ["visitas", "*", ["id"]],
   ["visita_responsaveis", "*", ["visita_id", "equipe_id"]],
   ["relatos", "*", ["id"]],
