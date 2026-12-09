@@ -266,6 +266,22 @@ describe("cadastrarVisitante", () => {
     expect(segundaGravacao).toHaveProperty("consentimento_privacidade_em");
   });
 
+  it("banco sem nenhuma coluna nova: insiste até gravar o essencial", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const faltando = (coluna: string) => ({
+      error: { code: "PGRST204", message: `Could not find the '${coluna}' column of 'visitantes'` },
+    });
+    mocks.insert
+      .mockResolvedValueOnce(faltando("aceita_mensagens"))
+      .mockResolvedValueOnce(faltando("cep"))
+      .mockResolvedValueOnce({ error: null });
+
+    const resultado = await cadastrarVisitante(DADOS_VALIDOS);
+
+    expect(resultado).toMatchObject({ ok: true });
+    expect(mocks.insert.mock.calls[2][0]).not.toHaveProperty("cep");
+  });
+
   it("sem a migration 0003 (PGRST204), grava sem as colunas novas e conclui o cadastro", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     mocks.insert
