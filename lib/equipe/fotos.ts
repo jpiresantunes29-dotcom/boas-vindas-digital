@@ -23,35 +23,47 @@ export async function lerFoto(formulario: FormData): Promise<Uint8Array | null |
 }
 
 // ---------------------------------------------------------------------------
-// Guardar, apagar e ler
+// Guardar, apagar e ler — de uma ficha (pessoa) ou de alguém da equipe
 // ---------------------------------------------------------------------------
 
-export async function guardarFoto(pessoaId: string, bytes: Uint8Array): Promise<void> {
+export type DonoDaFoto = "pessoa" | "equipe";
+
+const ONDE: Record<DonoDaFoto, { tabela: string; chave: string; dono: string }> = {
+  pessoa: { tabela: "fotos", chave: "pessoa_id", dono: "pessoas" },
+  equipe: { tabela: "fotos_equipe", chave: "equipe_id", dono: "equipe" },
+};
+
+export async function guardarFoto(dono: DonoDaFoto, id: string, bytes: Uint8Array): Promise<void> {
+  const { tabela, chave, dono: tabelaDono } = ONDE[dono];
   const agora = new Date().toISOString();
   dados(
     await banco()
-      .from("fotos")
-      .upsert(
-        { pessoa_id: pessoaId, imagem: Buffer.from(bytes).toString("base64"), atualizada_em: agora },
-        { onConflict: "pessoa_id" }
-      )
+      .from(tabela)
+      .upsert({ [chave]: id, imagem: Buffer.from(bytes).toString("base64"), atualizada_em: agora }, { onConflict: chave })
   );
-  dados(await banco().from("pessoas").update({ foto_em: agora }).eq("id", pessoaId));
+  dados(await banco().from(tabelaDono).update({ foto_em: agora }).eq("id", id));
 }
 
-export async function apagarFoto(pessoaId: string): Promise<void> {
-  dados(await banco().from("fotos").delete().eq("pessoa_id", pessoaId));
-  dados(await banco().from("pessoas").update({ foto_em: null }).eq("id", pessoaId));
+export async function apagarFoto(dono: DonoDaFoto, id: string): Promise<void> {
+  const { tabela, chave, dono: tabelaDono } = ONDE[dono];
+  dados(await banco().from(tabela).delete().eq(chave, id));
+  dados(await banco().from(tabelaDono).update({ foto_em: null }).eq("id", id));
 }
 
-export async function lerImagem(pessoaId: string): Promise<Buffer | null> {
+export async function lerImagem(dono: DonoDaFoto, id: string): Promise<Buffer | null> {
+  const { tabela, chave } = ONDE[dono];
   const linha = dados(
-    await banco().from("fotos").select("imagem").eq("pessoa_id", pessoaId).maybeSingle()
+    await banco().from(tabela).select("imagem").eq(chave, id).maybeSingle()
   ) as { imagem: string } | null;
   return linha ? Buffer.from(linha.imagem, "base64") : null;
 }
 
 /** Endereço da foto para a tela; muda quando a foto muda, para não mostrar a antiga. */
-export function enderecoDaFoto(pessoa: { id: string; foto_em: string | null }): string | null {
-  return pessoa.foto_em ? `/equipe/foto/${pessoa.id}?v=${Date.parse(pessoa.foto_em)}` : null;
+export function enderecoDaFoto(
+  alvo: { id: string; foto_em?: string | null },
+  dono: DonoDaFoto = "pessoa"
+): string | null {
+  if (!alvo.foto_em) return null;
+  const caminho = dono === "pessoa" ? "foto" : "foto-equipe";
+  return `/equipe/${caminho}/${alvo.id}?v=${Date.parse(alvo.foto_em)}`;
 }

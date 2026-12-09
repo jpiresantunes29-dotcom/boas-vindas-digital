@@ -9,7 +9,9 @@ import {
   responderVisita,
 } from "@/app/actions/equipe/visitas";
 import { Contatos, LinkMapa } from "@/components/equipe/contatos";
+import { Iniciais } from "@/components/equipe/fichas";
 import { FormularioAcao } from "@/components/equipe/formularios";
+import { enderecoDaFoto } from "@/lib/equipe/fotos";
 import { Cartao, Dado, Secao, Situacao, Titulo } from "@/components/equipe/layout";
 import { Campo } from "@/components/ui/Campo";
 import { classeBotao, classeTextarea } from "@/components/ui/estilos";
@@ -115,8 +117,15 @@ export default async function PaginaVisita({
       <Secao titulo="Quem vai">
         <ul className="flex flex-col gap-2">
           {visita.equipe.map((e) => (
-            <li key={e.equipe_id} className="rounded-xl bg-cream-2 px-4 py-2">
-              <strong>{e.nome}</strong> — {RESPOSTAS[e.resposta]}
+            <li key={e.equipe_id} className="flex items-center gap-3 rounded-xl bg-cream-2 px-3 py-2">
+              <Iniciais
+                pessoa={{ nome: e.nome, tipo: "membro" }}
+                foto={enderecoDaFoto({ id: e.equipe_id, foto_em: e.foto_em }, "equipe")}
+                pequena
+              />
+              <span>
+                <strong>{e.nome}</strong> — {RESPOSTAS[e.resposta]}
+              </span>
             </li>
           ))}
         </ul>

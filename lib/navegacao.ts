@@ -20,7 +20,7 @@ export function paginasDaEquipe(papel: Papel): ItemMenu[] {
       { href: "/equipe/visitas/nova", rotulo: "Marcar visita" },
       { href: "/equipe/agenda", rotulo: "Agenda" },
       { href: "/equipe/pessoas", rotulo: "Pessoas" },
-      { href: "/equipe/minha-senha", rotulo: "Trocar minha senha" },
+      { href: "/equipe/minha-senha", rotulo: "Meu perfil" },
     ];
   }
   return [
@@ -31,6 +31,6 @@ export function paginasDaEquipe(papel: Papel): ItemMenu[] {
     { href: "/equipe/aniversarios", rotulo: "Aniversariantes" },
     { href: "/equipe/aniversarios/mensagens", rotulo: "Mensagens de aniversário" },
     { href: "/equipe/voluntarios", rotulo: "Equipe" },
-    { href: "/equipe/minha-senha", rotulo: "Trocar minha senha" },
+    { href: "/equipe/minha-senha", rotulo: "Meu perfil" },
   ];
 }

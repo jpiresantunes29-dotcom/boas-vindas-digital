@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { trocarFoto } from "@/app/actions/equipe/fotos";
 import { Contatos, LinkMapa } from "@/components/equipe/contatos";
 import { FotoDaFicha } from "@/components/equipe/EscolherFoto";
 import { BlocoFicha, EtiquetasDaPessoa } from "@/components/equipe/fichas";
@@ -47,7 +48,13 @@ export default async function PaginaPessoa({
       )}
 
       <header className="flex items-start gap-4">
-        <FotoDaFicha pessoa={pessoa} foto={enderecoDaFoto(pessoa)} podeTrocar={responsavel} />
+        <FotoDaFicha
+          pessoa={pessoa}
+          foto={enderecoDaFoto(pessoa)}
+          podeTrocar={responsavel}
+          acao={trocarFoto}
+          ocultos={{ pessoaId: pessoa.id }}
+        />
         <div className="flex min-w-0 flex-col gap-2">
           <h1 className="font-display text-3xl font-semibold break-words text-navy">{pessoa.nome}</h1>
           <EtiquetasDaPessoa pessoa={pessoa} />

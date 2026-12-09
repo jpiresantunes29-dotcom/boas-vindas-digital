@@ -275,3 +275,16 @@ describe("FormularioVisitante — busca de CEP", () => {
     expect(cep).toHaveValue("80020-310");
   });
 });
+
+describe("FormularioVisitante: rascunho", () => {
+  it("devolve o que foi digitado se a página recarregar, sem o aceite de privacidade", async () => {
+    const { unmount } = render(<FormularioVisitante aoConcluir={vi.fn()} />);
+    await userEvent.type(screen.getByLabelText(/nome completo/i), "Maria da Silva");
+    await userEvent.click(screen.getByText(/li e concordo/i));
+    unmount();
+
+    render(<FormularioVisitante aoConcluir={vi.fn()} />);
+    expect(await screen.findByDisplayValue("Maria da Silva")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /li e concordo/i })).not.toBeChecked();
+  });
+});

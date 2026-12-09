@@ -56,7 +56,7 @@ export const obterUsuario = cache(async (): Promise<MembroEquipe | null> => {
   const usuario = dados(
     await banco()
       .from("equipe")
-      .select("id, nome, celular, papel, ativo, criador")
+      .select("id, nome, celular, papel, ativo, criador, foto_em")
       .eq("id", sessao.equipe_id)
       .maybeSingle()
   ) as MembroEquipe | null;

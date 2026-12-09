@@ -22,12 +22,14 @@ export function Iniciais({
   pessoa,
   foto,
   grande = false,
+  pequena = false,
 }: {
   pessoa: Pick<Pessoa, "nome" | "tipo">;
   foto?: string | null;
   grande?: boolean;
+  pequena?: boolean;
 }) {
-  const tamanho = grande ? "size-24 text-3xl" : "size-12 text-lg";
+  const tamanho = grande ? "size-24 text-3xl" : pequena ? "size-10 text-base" : "size-12 text-lg";
   if (foto) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- foto protegida por login, servida pelo próprio site

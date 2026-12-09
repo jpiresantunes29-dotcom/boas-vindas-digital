@@ -5,6 +5,8 @@ import { hojeNaIgreja, somarDias } from "@/lib/equipe/datas";
 import { mesmoSegredo } from "@/lib/equipe/senha";
 import { SITUACOES_ABERTAS } from "@/lib/equipe/tipos";
 import { listarVisitas } from "@/lib/equipe/visitas";
+import { montarCopia } from "@/lib/equipe/copia";
+import { enviarCopiaPorEmail } from "@/lib/notificacao/enviarEmail";
 import { acordarWhatsApp } from "@/lib/notificacao/enviarWhatsApp";
 import { limparFila, processarFila } from "@/lib/notificacao/filaWhatsApp";
 
@@ -56,12 +58,24 @@ export async function GET(pedido: Request) {
   await processarFila().catch((erro) => console.error("[Tarefa diária] Fila:", erro));
   await limparFila().catch((erro) => console.error("[Tarefa diária] Limpeza da fila:", erro));
 
+  // Domingo: cópia de segurança por e-mail, porque o banco gratuito não guarda cópias.
+  const domingo = new Date(`${hoje}T12:00:00Z`).getUTCDay() === 0;
+  const copia = domingo
+    ? await montarCopia()
+        .then((texto) => enviarCopiaPorEmail(texto, hoje))
+        .catch((erro) => {
+          console.error("[Tarefa diária] Cópia semanal:", erro);
+          return 0;
+        })
+    : null;
+
   const falhou = aniversarios.status === "rejected" || lembretes.status === "rejected";
   return Response.json(
     {
       hoje,
       aniversarios: aniversarios.status === "fulfilled" ? aniversarios.value : "erro",
       lembretes: lembretes.status === "fulfilled" ? lembretes.value : "erro",
+      ...(copia !== null && { copiaPorEmail: copia }),
     },
     { status: falhou ? 500 : 200 }
   );

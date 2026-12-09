@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { trocarFoto } from "@/app/actions/equipe/fotos";
+import type { Estado } from "@/app/actions/equipe/estado";
 import { Iniciais } from "@/components/equipe/fichas";
 import type { Pessoa } from "@/lib/equipe/tipos";
 
@@ -42,17 +42,22 @@ const classeLink =
   "focus:outline-none focus-visible:ring-4 focus-visible:ring-gold/60 disabled:opacity-50";
 
 // ---------------------------------------------------------------------------
-// Na ficha: troca na hora (responsável)
+// Na ficha ou no perfil: troca na hora
 // ---------------------------------------------------------------------------
 
 export function FotoDaFicha({
   pessoa,
   foto,
   podeTrocar,
+  acao,
+  ocultos = {},
 }: {
-  pessoa: Pick<Pessoa, "id" | "nome" | "tipo">;
+  pessoa: Pick<Pessoa, "nome" | "tipo">;
   foto: string | null;
   podeTrocar: boolean;
+  /** Ação do servidor que guarda (com `foto`) ou apaga (sem `foto`). */
+  acao: (anterior: Estado, formulario: FormData) => Promise<Estado>;
+  ocultos?: Record<string, string>;
 }) {
   const entrada = useRef<HTMLInputElement>(null);
   const [aviso, setAviso] = useState("");
@@ -63,9 +68,9 @@ export function FotoDaFicha({
     iniciar(async () => {
       try {
         const formulario = new FormData();
-        formulario.set("pessoaId", pessoa.id);
+        for (const [nome, valor] of Object.entries(ocultos)) formulario.set(nome, valor);
         if (arquivo) formulario.set("foto", await prepararFoto(arquivo));
-        const resposta = await trocarFoto({}, formulario);
+        const resposta = await acao({}, formulario);
         setAviso(resposta.erro ?? "");
       } catch {
         setAviso("Não deu para usar esta foto. Tente outra.");

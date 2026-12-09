@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useController, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -49,6 +49,45 @@ const VALORES_INICIAIS: VisitanteInput = {
   empresa: "",
 };
 
+// ---------------------------------------------------------------------------
+// Rascunho: o que foi digitado volta se a página recarregar
+// ---------------------------------------------------------------------------
+
+/**
+ * Fica só nesta aba do navegador (sessionStorage): some quando a aba fecha e
+ * quando o cadastro é enviado. O aceite do aviso de privacidade não é guardado,
+ * para a pessoa marcar de novo.
+ */
+const CHAVE_RASCUNHO = "rascunho-visitante";
+
+function lerRascunho(): Partial<VisitanteInput> | null {
+  try {
+    const texto = window.sessionStorage.getItem(CHAVE_RASCUNHO);
+    return texto ? (JSON.parse(texto) as Partial<VisitanteInput>) : null;
+  } catch {
+    return null;
+  }
+}
+
+function guardarRascunho(valores: Partial<VisitanteInput>) {
+  try {
+    const resto = { ...valores };
+    delete resto.aceitaPrivacidade;
+    delete resto.empresa;
+    window.sessionStorage.setItem(CHAVE_RASCUNHO, JSON.stringify(resto));
+  } catch {
+    // Navegador sem espaço ou em modo privado: segue sem rascunho.
+  }
+}
+
+function apagarRascunho() {
+  try {
+    window.sessionStorage.removeItem(CHAVE_RASCUNHO);
+  } catch {
+    // Nada a fazer.
+  }
+}
+
 /** Máscara leve: só dígitos, no máximo 8, com hífen depois do 5º ("81000-000"). */
 function mascararCEP(valor: string): string {
   const digitos = valor.replace(/\D/g, "").slice(0, 8);
@@ -73,6 +112,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
     setValue,
     setError,
     setFocus,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<VisitanteInput>({
     resolver: zodResolver(visitanteSchema),
@@ -80,6 +120,18 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
   });
 
   const comoConheceu = useWatch({ control, name: "comoConheceu" });
+  const valores = useWatch({ control });
+
+  // Devolve o rascunho ao abrir a página; depois, guarda a cada mudança.
+  const rascunhoLido = useRef(false);
+  useEffect(() => {
+    const rascunho = lerRascunho();
+    if (rascunho) reset({ ...VALORES_INICIAIS, ...rascunho });
+    rascunhoLido.current = true;
+  }, [reset]);
+  useEffect(() => {
+    if (rascunhoLido.current) guardarRascunho(valores);
+  }, [valores]);
   const { field: nascimento } = useController({ control, name: "dataNascimento" });
 
   // O CEP precisa de onChange (máscara) e onBlur (busca) próprios, sem perder
@@ -109,6 +161,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
     try {
       const resultado = await cadastrarVisitante(dados);
       if (resultado.ok) {
+        apagarRascunho();
         aoConcluir({ nome: resultado.nome, recorrente: resultado.recorrente });
         return;
       }

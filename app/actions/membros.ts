@@ -39,7 +39,7 @@ export async function cadastrarMembro(_anterior: Estado, formulario: FormData): 
       receber_mensagens: formulario.get("receber_mensagens") === "sim",
     });
     // Formulário público: só põe foto em quem ainda não tem, nunca troca a de alguém.
-    if (foto instanceof Uint8Array && !(await obterPessoa(id))?.foto_em) await guardarFoto(id, foto);
+    if (foto instanceof Uint8Array && !(await obterPessoa(id))?.foto_em) await guardarFoto("pessoa", id, foto);
   } catch (erro) {
     console.error("Falha ao cadastrar membro:", erro);
     return { erro: ERRO };
