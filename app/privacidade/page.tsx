@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { BarraTopo } from "@/components/BarraTopo";
+import { Creditos } from "@/components/Creditos";
 import { PAGINAS_PUBLICAS } from "@/lib/navegacao";
 import { IGREJA, enderecoCompleto, linkWhatsApp } from "@/lib/config/igreja";
 
@@ -190,6 +191,7 @@ export default function PaginaPrivacidade() {
           Voltar ao cadastro
         </Link>
       </footer>
+      <Creditos />
     </main>
   );
 }

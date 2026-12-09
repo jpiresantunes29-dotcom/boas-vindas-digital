@@ -24,7 +24,7 @@ export async function dadosParaMarcar(apenasPessoa?: Pessoa) {
       pediu: pediram.has(p.id) || Boolean(p.pediu_visita_em),
       menor: ehMenor(p.data_nascimento, hoje),
     })),
-    equipe: equipe.filter((m) => m.ativo).map((m) => ({ id: m.id, nome: m.nome })),
+    equipe: equipe.filter((m) => m.ativo && !m.criador).map((m) => ({ id: m.id, nome: m.nome })),
     ocupacao: abertas.flatMap((v) =>
       v.equipe.map((e) => ({ visitaId: v.id, equipeId: e.equipe_id, data: v.data, hora: v.hora }))
     ),

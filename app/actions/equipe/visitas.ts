@@ -61,7 +61,9 @@ export async function salvarVisita(_anterior: Estado, formulario: FormData): Pro
     return { erro: "Menor de 18 anos só é visitado com o responsável presente. Confirme isso." };
   }
 
-  const ativos = new Set((await listarEquipe()).filter((m) => m.ativo).map((m) => m.id));
+  const ativos = new Set(
+    (await listarEquipe()).filter((m) => m.ativo && !m.criador).map((m) => m.id)
+  );
   const escolhidos = [...new Set(visita.equipe)].filter((id) => ativos.has(id));
   if (escolhidos.length === 0) return { erro: "Escolha pelo menos uma pessoa para ir." };
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BarraTopo } from "@/components/BarraTopo";
+import { Creditos } from "@/components/Creditos";
 import { FormularioVisitante } from "@/components/formulario/FormularioVisitante";
 import { TelaSucesso } from "@/components/TelaSucesso";
 import { IGREJA } from "@/lib/config/igreja";
@@ -62,6 +63,7 @@ export function PaginaVisitante() {
           </footer>
         </>
       )}
+      <Creditos />
     </main>
   );
 }

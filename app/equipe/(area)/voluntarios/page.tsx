@@ -32,23 +32,31 @@ export default async function PaginaVoluntarios() {
               <p>
                 <strong>{m.nome}</strong>
                 <br />
-                {responsavel ? "Responsável" : "Visitador"}
+                {m.criador ? "Criador do sistema · responsável" : responsavel ? "Responsável" : "Visitador"}
                 {!m.ativo && " · desativado"}
                 <br />
                 <span className="text-base">{m.celular}</span>
               </p>
+              {m.criador && (
+                <p className="text-base text-ink-muted">
+                  Cuida da manutenção e das melhorias do sistema. Não aparece em “Quem vai” nem
+                  recebe os avisos das visitas.
+                </p>
+              )}
               <details>
                 <summary className="cursor-pointer py-3 underline underline-offset-4">
                   Mudar
                 </summary>
                 <div className="flex flex-col gap-3">
                   {m.ativo && operacao("senha", "Criar senha nova")}
-                  {responsavel
-                    ? operacao("tornarVisitador", "Passar para visitador")
-                    : operacao("tornarResponsavel", "Passar para responsável")}
-                  {m.ativo
-                    ? operacao("desativar", "Desativar o acesso", true)
-                    : operacao("reativar", "Reativar o acesso")}
+                  {!m.criador &&
+                    (responsavel
+                      ? operacao("tornarVisitador", "Passar para visitador")
+                      : operacao("tornarResponsavel", "Passar para responsável"))}
+                  {!m.criador &&
+                    (m.ativo
+                      ? operacao("desativar", "Desativar o acesso", true)
+                      : operacao("reativar", "Reativar o acesso"))}
                 </div>
               </details>
             </Cartao>
