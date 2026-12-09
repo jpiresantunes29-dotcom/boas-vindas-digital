@@ -138,6 +138,11 @@ export async function cadastrarVisitante(dados: VisitanteInput): Promise<Resulta
       delete registroLegado[coluna];
     }
     ({ error: erroInsercao } = await supabase.from("visitantes").insert(registroLegado));
+    // O PostgREST aponta uma coluna por vez: se ainda faltar outra, tira todas as novas.
+    if (erroInsercao?.code === "PGRST204") {
+      for (const coluna of COLUNAS_NOVAS) delete registroLegado[coluna];
+      ({ error: erroInsercao } = await supabase.from("visitantes").insert(registroLegado));
+    }
   }
 
   if (erroInsercao) {
