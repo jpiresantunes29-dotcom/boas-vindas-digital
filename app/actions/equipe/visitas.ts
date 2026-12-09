@@ -4,12 +4,17 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import type { Estado } from "@/app/actions/equipe/estado";
-import { avisarEscalados, avisarResponsaveis } from "@/lib/equipe/avisos";
+import {
+  avisarEscalados,
+  avisarResponsaveis,
+  TEXTOS_RESPONSAVEIS,
+  textoRespostaDoPedido,
+} from "@/lib/equipe/avisos";
 import { banco, dados, idValido, registrar } from "@/lib/equipe/banco";
-import { diaPorExtenso, ehMenor, hojeNaIgreja, horaCurta } from "@/lib/equipe/datas";
+import { ehMenor, hojeNaIgreja } from "@/lib/equipe/datas";
 import { obterPessoa } from "@/lib/equipe/pessoas";
 import { exigirResponsavel, exigirUsuario } from "@/lib/equipe/sessao";
-import { primeiroNome, SITUACOES_ABERTAS, type VisitaCompleta } from "@/lib/equipe/tipos";
+import { SITUACOES_ABERTAS } from "@/lib/equipe/tipos";
 import { errosPorCampo, lerFormulario, visitaSchema } from "@/lib/equipe/validacao";
 import { listarEquipe, obterVisita } from "@/lib/equipe/visitas";
 import { enviarOuGuardar } from "@/lib/notificacao/filaWhatsApp";
@@ -20,10 +25,6 @@ const agora = () => new Date().toISOString();
 
 function atualizarTelas() {
   revalidatePath("/equipe", "layout");
-}
-
-function resumo(visita: VisitaCompleta): string {
-  return `${visita.pessoa.nome} — ${diaPorExtenso(visita.data)}, às ${horaCurta(visita.hora)}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -159,7 +160,7 @@ export async function salvarVisita(_anterior: Estado, formulario: FormData): Pro
     // Visita marcada por um visitador: os responsáveis ficam sabendo.
     if (!anterior && !responsavel) {
       await avisarResponsaveis(
-        `📅 ${primeiroNome(usuario.nome)} marcou uma visita:\n${resumo(salva)}`,
+        TEXTOS_RESPONSAVEIS.visitadorMarcou(usuario.nome, salva),
         `/equipe/visitas/${id}`
       );
     }
@@ -244,7 +245,7 @@ export async function responderVisita(_anterior: Estado, formulario: FormData): 
   if (resposta === "nao_posso" && escala.resposta !== "nao_posso") {
     after(() =>
       avisarResponsaveis(
-        `⚠️ *${usuario.nome}* não pode ir à visita:\n${resumo(visita)}`,
+        TEXTOS_RESPONSAVEIS.naoPodeIr(usuario.nome, visita),
         `/equipe/visitas/${visita.id}`
       )
     );
@@ -292,7 +293,7 @@ export async function registrarRelato(_anterior: Estado, formulario: FormData): 
   await registrar(usuario.id, "relato registrado", visita.id);
   if (situacao === "remarcar") {
     after(() =>
-      avisarResponsaveis(`🔁 Visita para remarcar:\n${resumo(visita)}`, `/equipe/visitas/${visita.id}`)
+      avisarResponsaveis(TEXTOS_RESPONSAVEIS.remarcar(visita), `/equipe/visitas/${visita.id}`)
     );
   }
   atualizarTelas();
@@ -320,7 +321,7 @@ export async function pedirMudanca(_anterior: Estado, formulario: FormData): Pro
   await registrar(usuario.id, "pedido de mudança", visita.id);
   after(() =>
     avisarResponsaveis(
-      `✋ *${usuario.nome}* pediu uma mudança:\n${resumo(visita)}\n\n"${pedido}"`,
+      TEXTOS_RESPONSAVEIS.pedidoDeMudanca(usuario.nome, visita, pedido),
       `/equipe/visitas/${visita.id}`
     )
   );
@@ -352,7 +353,7 @@ export async function decidirMudanca(_anterior: Estado, formulario: FormData): P
     after(async () => {
       await enviarOuGuardar(
         autor.celular,
-        `Seu pedido de mudança foi ${decisao === "aprovado" ? "*aprovado*" : "*recusado*"}:\n${resumo(visita)}`
+        textoRespostaDoPedido(decisao, visita)
       );
     });
   }

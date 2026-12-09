@@ -40,6 +40,36 @@ export function textoDoAviso(
   return linhas.join("\n");
 }
 
+// ---------------------------------------------------------------------------
+// Textos dos avisos aos responsáveis e a quem pediu mudança
+// ---------------------------------------------------------------------------
+
+export function resumo(visita: VisitaCompleta): string {
+  return `${visita.pessoa.nome} — ${diaPorExtenso(visita.data)}, às ${horaCurta(visita.hora)}`;
+}
+
+export const TEXTOS_RESPONSAVEIS = {
+  visitadorMarcou: (autor: string, visita: VisitaCompleta) =>
+    `📅 ${primeiroNome(autor)} marcou uma visita:\n${resumo(visita)}`,
+  naoPodeIr: (autor: string, visita: VisitaCompleta) => `⚠️ *${autor}* não pode ir à visita:\n${resumo(visita)}`,
+  remarcar: (visita: VisitaCompleta) => `🔁 Visita para remarcar:\n${resumo(visita)}`,
+  pedidoDeMudanca: (autor: string, visita: VisitaCompleta, pedido: string) =>
+    `✋ *${autor}* pediu uma mudança:\n${resumo(visita)}\n\n"${pedido}"`,
+};
+
+export function textoRespostaDoPedido(decisao: "aprovado" | "recusado", visita: VisitaCompleta): string {
+  return `Seu pedido de mudança foi ${decisao === "aprovado" ? "*aprovado*" : "*recusado*"}:\n${resumo(visita)}`;
+}
+
+/** O aviso aos responsáveis sempre leva o link da tela onde resolver. */
+export function comLink(texto: string, caminho: string): string {
+  return `${texto}\n\n${obterUrlSite()}${caminho}`;
+}
+
+// ---------------------------------------------------------------------------
+// Envio
+// ---------------------------------------------------------------------------
+
 /** Avisa um por um; devolve quantos envios falharam. */
 export async function avisarEscalados(
   motivo: MotivoAviso,
@@ -58,6 +88,6 @@ export async function avisarEscalados(
 export async function avisarResponsaveis(texto: string, caminho: string): Promise<void> {
   const equipe = await listarEquipe();
   for (const membro of equipe.filter((m) => m.ativo && m.papel === "responsavel" && !m.criador)) {
-    await enviarOuGuardar(membro.celular, `${texto}\n\n${obterUrlSite()}${caminho}`);
+    await enviarOuGuardar(membro.celular, comLink(texto, caminho));
   }
 }
