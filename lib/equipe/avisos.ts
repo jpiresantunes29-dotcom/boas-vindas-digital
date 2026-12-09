@@ -1,5 +1,5 @@
 import "server-only";
-import { enviarMensagemWhatsApp } from "@/lib/notificacao/enviarWhatsApp";
+import { enviarOuGuardar } from "@/lib/notificacao/filaWhatsApp";
 import { obterUrlSite } from "@/lib/seo/siteUrl";
 import { diaPorExtenso, horaCurta } from "@/lib/equipe/datas";
 import { listarEquipe } from "@/lib/equipe/visitas";
@@ -49,11 +49,8 @@ export async function avisarEscalados(
   let falhas = 0;
   for (const pessoa of destinatarios) {
     if (!pessoa.celular) continue;
-    const { sucesso } = await enviarMensagemWhatsApp(
-      pessoa.celular,
-      textoDoAviso(motivo, visita, pessoa)
-    );
-    if (!sucesso) falhas++;
+    const resultado = await enviarOuGuardar(pessoa.celular, textoDoAviso(motivo, visita, pessoa));
+    if (resultado === "falhou") falhas++;
   }
   return falhas;
 }
@@ -61,6 +58,6 @@ export async function avisarEscalados(
 export async function avisarResponsaveis(texto: string, caminho: string): Promise<void> {
   const equipe = await listarEquipe();
   for (const membro of equipe.filter((m) => m.ativo && m.papel === "responsavel")) {
-    await enviarMensagemWhatsApp(membro.celular, `${texto}\n\n${obterUrlSite()}${caminho}`);
+    await enviarOuGuardar(membro.celular, `${texto}\n\n${obterUrlSite()}${caminho}`);
   }
 }

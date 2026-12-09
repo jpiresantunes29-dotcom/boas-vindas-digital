@@ -43,8 +43,7 @@ vi.mock("@/lib/seguranca/rateLimit", () => ({
 vi.mock("@/lib/notificacao/enviarEmail", () => ({
   notificarNovoVisitante: mocks.notificarNovoVisitante,
 }));
-vi.mock("@/lib/notificacao/enviarWhatsApp", async (importarOriginal) => ({
-  ...(await importarOriginal<typeof import("@/lib/notificacao/enviarWhatsApp")>()),
+vi.mock("@/lib/notificacao/filaWhatsApp", () => ({
   notificarVisitante: mocks.notificarVisitante,
   notificarResponsavel: mocks.notificarResponsavel,
 }));

@@ -6,6 +6,7 @@ import { mesmoSegredo } from "@/lib/equipe/senha";
 import { SITUACOES_ABERTAS } from "@/lib/equipe/tipos";
 import { listarVisitas } from "@/lib/equipe/visitas";
 import { acordarWhatsApp } from "@/lib/notificacao/enviarWhatsApp";
+import { limparFila, processarFila } from "@/lib/notificacao/filaWhatsApp";
 
 export const maxDuration = 300;
 
@@ -51,6 +52,9 @@ export async function GET(pedido: Request) {
     if (resultado.status === "rejected") console.error("[Tarefa diária]", resultado.reason);
   }
   dados(await banco().from("sessoes").delete().lt("expira_em", new Date().toISOString()));
+  // Reserva: se o agendador do Supabase falhar, a fila ainda anda uma vez por dia.
+  await processarFila().catch((erro) => console.error("[Tarefa diária] Fila:", erro));
+  await limparFila().catch((erro) => console.error("[Tarefa diária] Limpeza da fila:", erro));
 
   const falhou = aniversarios.status === "rejected" || lembretes.status === "rejected";
   return Response.json(

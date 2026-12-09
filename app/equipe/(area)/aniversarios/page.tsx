@@ -147,10 +147,12 @@ function CartaoAniversariante({
   const falhou = mensagem?.situacao === "falhou";
   // Envio que começou e não terminou: não dá para saber se chegou.
   const interrompida = mensagem?.situacao === "enviando";
-  const podeEnviar = dia === hoje && !motivo && !enviada;
+  const naFila = mensagem?.situacao === "na_fila";
+  const podeEnviar = dia === hoje && !motivo && !enviada && !naFila;
 
   let situacao: string;
   if (enviada) situacao = "✓ Mensagem enviada";
+  else if (naFila) situacao = "O WhatsApp estava desligado. A mensagem sai sozinha em alguns minutos.";
   else if (interrompida) situacao = "Confira no WhatsApp se chegou antes de enviar de novo.";
   else if (falhou) situacao = "A mensagem não saiu. Tente de novo ou ligue.";
   else if (motivo) situacao = `Não recebe mensagem: ${motivo.toLowerCase()}`;

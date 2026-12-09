@@ -14,11 +14,13 @@ import { impedimento, montarParabens } from "@/lib/equipe/mensagensAniversario";
 import { obterPessoa } from "@/lib/equipe/pessoas";
 import { exigirResponsavel } from "@/lib/equipe/sessao";
 import { lerFormulario } from "@/lib/equipe/validacao";
-import { enviarMensagemWhatsApp } from "@/lib/notificacao/enviarWhatsApp";
+import { enviarOuGuardar } from "@/lib/notificacao/filaWhatsApp";
 
 const atualizarTela = () => revalidatePath("/equipe", "layout");
 const anoAtual = () => Number(hojeNaIgreja().slice(0, 4));
-const SEM_ENVIO = "O WhatsApp não respondeu. Tente de novo daqui a um minuto ou envie pelo seu celular.";
+const SEM_ENVIO = "O WhatsApp recusou a mensagem. Confira o número ou envie pelo seu celular.";
+const NA_FILA =
+  "O WhatsApp estava desligado e já está ligando. A mensagem sai sozinha em alguns minutos, não precisa tentar de novo.";
 
 export async function ligarEnvioAutomatico(_anterior: Estado, formulario: FormData): Promise<Estado> {
   const usuario = await exigirResponsavel();
@@ -50,11 +52,12 @@ export async function salvarTextos(_anterior: Estado, formulario: FormData): Pro
 export async function enviarTeste(): Promise<Estado> {
   const usuario = await exigirResponsavel();
   const { textos } = await lerConfiguracoes();
-  const { sucesso } = await enviarMensagemWhatsApp(
+  const resultado = await enviarOuGuardar(
     usuario.celular,
     montarParabens(textos, { nome: usuario.nome, tipo: "membro" })
   );
-  return sucesso ? { ok: "Teste enviado. Confira o seu WhatsApp." } : { erro: SEM_ENVIO };
+  if (resultado === "falhou") return { erro: SEM_ENVIO };
+  return { ok: resultado === "enviada" ? "Teste enviado. Confira o seu WhatsApp." : NA_FILA };
 }
 
 export async function enviarAgora(_anterior: Estado, formulario: FormData): Promise<Estado> {
@@ -67,6 +70,7 @@ export async function enviarAgora(_anterior: Estado, formulario: FormData): Prom
   const situacao = await enviarParabens(pessoa, textos, anoAtual(), true);
   atualizarTela();
   if (situacao === "falhou") return { erro: SEM_ENVIO };
+  if (situacao === "na_fila") return { ok: NA_FILA };
   return { ok: situacao === "enviada" ? "Mensagem enviada." : "Essa mensagem já tinha sido enviada." };
 }
 

@@ -12,7 +12,7 @@ import { exigirResponsavel, exigirUsuario } from "@/lib/equipe/sessao";
 import { SITUACOES_ABERTAS, type VisitaCompleta } from "@/lib/equipe/tipos";
 import { errosPorCampo, lerFormulario, visitaSchema } from "@/lib/equipe/validacao";
 import { listarEquipe, obterVisita } from "@/lib/equipe/visitas";
-import { enviarMensagemWhatsApp } from "@/lib/notificacao/enviarWhatsApp";
+import { enviarOuGuardar } from "@/lib/notificacao/filaWhatsApp";
 
 const NAO_ENCONTRADA = "Esta visita não foi encontrada. Volte para a agenda.";
 
@@ -337,7 +337,7 @@ export async function decidirMudanca(_anterior: Estado, formulario: FormData): P
   const autor = (await listarEquipe()).find((m) => m.id === decididos[0].equipe_id);
   if (visita && autor) {
     after(async () => {
-      await enviarMensagemWhatsApp(
+      await enviarOuGuardar(
         autor.celular,
         `Seu pedido de mudança foi ${decisao === "aprovado" ? "*aprovado*" : "*recusado*"}:\n${resumo(visita)}`
       );

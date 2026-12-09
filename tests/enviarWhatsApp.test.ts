@@ -11,9 +11,8 @@ import {
   formatarNumeroParaEvolution,
   lerNumerosResponsaveis,
   montarMensagemResponsavel,
-  notificarResponsavel,
-  notificarVisitante,
 } from "@/lib/notificacao/enviarWhatsApp";
+import { notificarResponsavel, notificarVisitante } from "@/lib/notificacao/filaWhatsApp";
 
 const VISITANTE: VisitanteInput = {
   nome: "Maria da Silva",
@@ -159,7 +158,7 @@ describe("enviarMensagemWhatsApp", () => {
 
     const resultado = await enviarMensagemWhatsApp("41997479889", "Olá");
 
-    expect(resultado).toEqual({ sucesso: false, erro: "HTTP 400" });
+    expect(resultado).toEqual({ sucesso: false, erro: "HTTP 400", temporario: false });
     expect(console.error).toHaveBeenCalled();
     // O telefone ecoado pela API não vai para o log.
     expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("997479889");
@@ -170,7 +169,7 @@ describe("enviarMensagemWhatsApp", () => {
 
     const resultado = await enviarMensagemWhatsApp("41997479889", "Olá");
 
-    expect(resultado).toEqual({ sucesso: false, erro: "fetch failed" });
+    expect(resultado).toEqual({ sucesso: false, erro: "fetch failed", temporario: true });
   });
 
   it("não grava o telefone de destino no log de sucesso", async () => {
@@ -248,22 +247,21 @@ describe("mensagens", () => {
   });
 });
 
-describe("enviarMensagemWhatsApp: servidor acordando", () => {
-  it("tenta de novo quando a primeira tentativa estoura o tempo e entrega na segunda", async () => {
-    const tempo = Object.assign(new Error("timeout"), { name: "TimeoutError" });
-    fetchMock.mockRejectedValueOnce(tempo).mockResolvedValueOnce(
-      new Response(JSON.stringify({ ok: true }), { status: 201 })
-    );
+describe("enviarMensagemWhatsApp: falha passageira ou definitiva", () => {
+  it("marca como passageira quando o servidor não responde a tempo", async () => {
+    fetchMock.mockRejectedValue(Object.assign(new Error("timeout"), { name: "TimeoutError" }));
     const resultado = await enviarMensagemWhatsApp("41999990000", "oi");
-    expect(resultado).toEqual({ sucesso: true });
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(resultado).toMatchObject({ sucesso: false, temporario: true });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("desiste depois de duas tentativas sem resposta", async () => {
-    const tempo = Object.assign(new Error("timeout"), { name: "TimeoutError" });
-    fetchMock.mockRejectedValue(tempo);
-    const resultado = await enviarMensagemWhatsApp("41999990000", "oi");
-    expect(resultado.sucesso).toBe(false);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+  it("marca como passageira quando o servidor responde 5xx", async () => {
+    fetchMock.mockResolvedValue(new Response("acordando", { status: 503 }));
+    expect(await enviarMensagemWhatsApp("41999990000", "oi")).toMatchObject({ temporario: true });
+  });
+
+  it("não marca como passageira quando o pedido é recusado (4xx)", async () => {
+    fetchMock.mockResolvedValue(new Response("número inválido", { status: 400 }));
+    expect(await enviarMensagemWhatsApp("41999990000", "oi")).toMatchObject({ temporario: false });
   });
 });
