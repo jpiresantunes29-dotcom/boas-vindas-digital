@@ -21,7 +21,7 @@ import { Campo } from "@/components/ui/Campo";
 import { OpcaoToggle } from "@/components/ui/OpcaoToggle";
 import { Botao } from "@/components/ui/Botao";
 import { CampoData } from "@/components/ui/CampoData";
-import { classeGradeOpcoes, classeInput, classeTextarea } from "@/components/ui/estilos";
+import { classeGradeOpcoes, classeInput, classeTextarea, classePainel } from "@/components/ui/estilos";
 
 const VALORES_INICIAIS: VisitanteInput = {
   nome: "",
@@ -146,7 +146,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
         />
       </div>
 
-      <section className="flex flex-col gap-5">
+      <section className={classePainel}>
         <h2 className="font-display text-xl font-semibold text-navy">Seus dados</h2>
 
         <Campo id="nome" rotulo="Nome completo" obrigatorio erro={errors.nome?.message}>
@@ -189,7 +189,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
         </Campo>
       </section>
 
-      <section className="flex flex-col gap-5">
+      <section className={classePainel}>
         <h2 className="font-display text-xl font-semibold text-navy">Um pouco sobre você</h2>
 
         <fieldset className="flex flex-col gap-2">
@@ -225,7 +225,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
         />
       </section>
 
-      <section className="flex flex-col gap-5">
+      <section className={classePainel}>
         <h2 className="font-display text-xl font-semibold text-navy">Onde te encontrar</h2>
         <p className="-mt-3 text-base text-ink-muted">
           Usamos para organizar as visitas da nossa equipe.
@@ -330,7 +330,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
         </div>
       </section>
 
-      <section className="flex flex-col gap-5">
+      <section className={classePainel}>
         <h2 className="font-display text-xl font-semibold text-navy">Sobre sua visita</h2>
 
         <fieldset className="flex flex-col gap-2">
@@ -375,7 +375,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
         </Campo>
       </section>
 
-      <section className="flex flex-col gap-5">
+      <section className={classePainel}>
         <h2 className="font-display text-xl font-semibold text-navy">Como podemos te ajudar</h2>
 
         <fieldset className="flex flex-col gap-2">
@@ -404,7 +404,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
         </Campo>
       </section>
 
-      <section className="flex flex-col gap-5">
+      <section className={classePainel}>
         <h2 className="font-display text-xl font-semibold text-navy">Para finalizar</h2>
 
         <div className="flex flex-col gap-2">

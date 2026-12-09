@@ -22,6 +22,10 @@ export function classeBotao(variante: VarianteBotao = "primario"): string {
   return `${BASE_BOTAO} ${VARIANTES[variante]}`;
 }
 
+/** Caixa que separa uma parte do formulário das outras. */
+export const classePainel =
+  "flex flex-col gap-5 rounded-2xl border-2 border-navy/10 bg-white/70 p-5 shadow-sm";
+
 /** Colunas conforme couberem: com a letra do celular aumentada, vira uma só. */
 export const classeGradeOpcoes =
   "grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-3";

@@ -19,12 +19,70 @@ export function Titulo({ children, voltar }: { children: ReactNode; voltar?: str
   );
 }
 
-export function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
+/** Uma parte da tela, separada das outras por uma linha. */
+export function Secao({
+  titulo,
+  descricao,
+  children,
+}: {
+  titulo: string;
+  descricao?: string;
+  children: ReactNode;
+}) {
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="font-display text-2xl font-semibold text-navy">{titulo}</h2>
+    <section className="flex flex-col gap-3 border-t-2 border-navy/10 pt-6">
+      <div>
+        <h2 className="font-display text-2xl font-semibold text-navy">{titulo}</h2>
+        {descricao && <p className="text-base text-ink-muted">{descricao}</p>}
+      </div>
       {children}
     </section>
+  );
+}
+
+/** Divide um assunto em telas menores, com um botão para cada uma. */
+export function Abas({ itens, atual }: { itens: { href: string; rotulo: string }[]; atual: string }) {
+  return (
+    <nav aria-label="Partes desta tela" className="nao-imprimir grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2 rounded-2xl bg-cream-2 p-2">
+      {itens.map((item) => (
+        <Link
+          key={item.href}
+          href={item.href}
+          aria-current={item.href === atual ? "page" : undefined}
+          className={`flex min-h-[52px] items-center justify-center rounded-xl px-2 text-center font-semibold
+            focus:outline-none focus-visible:ring-4 focus-visible:ring-gold/60 ${
+              item.href === atual ? "bg-white text-navy shadow-sm" : "text-navy/70"
+            }`}
+        >
+          {item.rotulo}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** Número grande com legenda; leva à tela onde estão os detalhes. */
+export function Numero({
+  valor,
+  rotulo,
+  href,
+  destaque = false,
+}: {
+  valor: number;
+  rotulo: string;
+  href: string;
+  destaque?: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      className={`flex flex-col rounded-2xl border-2 p-4 focus:outline-none focus-visible:ring-4 focus-visible:ring-gold/60 ${
+        destaque ? "border-gold bg-gold-soft" : "border-navy/15 bg-white"
+      }`}
+    >
+      <span className="font-display text-4xl font-semibold text-navy">{valor}</span>
+      <span className="text-base text-navy">{rotulo}</span>
+    </Link>
   );
 }
 

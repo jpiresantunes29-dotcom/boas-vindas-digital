@@ -185,3 +185,12 @@ describe("processarFila", () => {
     expect(fila()[0].situacao).toBe("enviada");
   });
 });
+
+describe("enviarOuGuardar: botão apertado", () => {
+  it("tenta na hora mesmo logo depois de outra falha", async () => {
+    vi.setSystemTime(new Date("2026-12-11T12:00:00Z"));
+    fetchMock.mockImplementationOnce(semResposta).mockImplementation(enviou);
+    expect(await enviarOuGuardar("41999990001", "a")).toBe("na_fila");
+    expect(await enviarOuGuardar("41999990002", "b", undefined, { tentarAgora: true })).toBe("enviada");
+  });
+});
