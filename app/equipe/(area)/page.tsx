@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { dispensarPedido } from "@/app/actions/equipe/visitas";
 import { FormularioAcao } from "@/components/equipe/formularios";
@@ -8,6 +9,8 @@ import { diaPorExtenso, hojeNaIgreja, somarDias } from "@/lib/equipe/datas";
 import { exigirUsuario } from "@/lib/equipe/sessao";
 import { SITUACOES_ABERTAS, type MembroEquipe, type VisitaCompleta } from "@/lib/equipe/tipos";
 import { listarPedidosDeMudanca, listarPedidosNovos, listarVisitas } from "@/lib/equipe/visitas";
+
+export const metadata: Metadata = { title: "Início" };
 
 export default async function PaginaInicio() {
   const usuario = await exigirUsuario();

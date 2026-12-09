@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { Titulo } from "@/components/equipe/layout";
 import { MarcarVisita } from "@/components/equipe/MarcarVisita";
 import { exigirUsuario } from "@/lib/equipe/sessao";
 import { dadosParaMarcar } from "@/lib/equipe/telaMarcar";
+
+export const metadata: Metadata = { title: "Marcar visita" };
 
 export const maxDuration = 60;
 

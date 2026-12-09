@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
+import { PARTE_EQUIPE } from "@/lib/seo/partes";
 
-export const metadata: Metadata = {
-  title: "Equipe de visitas",
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = PARTE_EQUIPE;
 
 export default function LayoutEquipe({ children }: LayoutProps<"/equipe">) {
   return (

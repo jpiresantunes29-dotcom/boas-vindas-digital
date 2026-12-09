@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { adicionarVoluntario, alterarVoluntario } from "@/app/actions/equipe/voluntarios";
 import { FormularioAcao } from "@/components/equipe/formularios";
 import { Iniciais } from "@/components/equipe/fichas";
@@ -8,6 +9,8 @@ import { classeBotao, classeInput } from "@/components/ui/estilos";
 import { exigirResponsavel } from "@/lib/equipe/sessao";
 import { descreverPapel, protegido } from "@/lib/equipe/tipos";
 import { listarEquipe } from "@/lib/equipe/visitas";
+
+export const metadata: Metadata = { title: "Equipe" };
 
 export default async function PaginaVoluntarios() {
   await exigirResponsavel();

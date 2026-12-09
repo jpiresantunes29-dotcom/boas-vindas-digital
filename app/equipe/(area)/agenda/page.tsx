@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { BotaoImprimir } from "@/components/equipe/BotaoImprimir";
 import { CartaoVisita, Secao, Titulo, Vazio } from "@/components/equipe/layout";
@@ -5,6 +6,8 @@ import { classeBotao } from "@/components/ui/estilos";
 import { hojeNaIgreja, somarDias } from "@/lib/equipe/datas";
 import { exigirUsuario } from "@/lib/equipe/sessao";
 import { listarVisitas } from "@/lib/equipe/visitas";
+
+export const metadata: Metadata = { title: "Agenda" };
 
 export default async function PaginaAgenda() {
   const usuario = await exigirUsuario();
