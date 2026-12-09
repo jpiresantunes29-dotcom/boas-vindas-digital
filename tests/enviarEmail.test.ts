@@ -4,10 +4,14 @@ import { visitanteSchema, type VisitanteInput } from "@/lib/validacao/visitanteS
 
 const mocks = vi.hoisted(() => ({
   send: vi.fn(),
+  sendMail: vi.fn(),
 }));
 
 // "server-only" lança fora do bundle de servidor do Next; nos testes, vira no-op.
 vi.mock("server-only", () => ({}));
+vi.mock("nodemailer", () => ({
+  default: { createTransport: () => ({ sendMail: mocks.sendMail }) },
+}));
 vi.mock("resend", () => ({
   Resend: class {
     emails = { send: mocks.send };
@@ -76,7 +80,7 @@ describe("notificarNovoVisitante", () => {
 
     await notificarNovoVisitante(visitante(), false);
 
-    expect(mocks.send.mock.calls[0][0].from).toBe("onboarding@resend.dev");
+    expect(mocks.send.mock.calls[0][0].from).toBe("Aliança Cristã Curitiba <onboarding@resend.dev>");
   });
 
   it("envia um e-mail por destinatário: a recusa de um não impede o outro", async () => {
@@ -144,7 +148,7 @@ describe("notificarNovoVisitante", () => {
 
     const html = htmlEnviado();
     expect(html).not.toContain("<script>");
-    expect(html).not.toContain("<img");
+    expect(html).not.toContain("<img src=x");
     expect(html).toContain("&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;");
     expect(html).toContain("&lt;img src=x onerror=&#39;alert(1)&#39;&gt; &amp; mais");
   });
@@ -194,5 +198,29 @@ describe("lerEmails", () => {
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining("NOTIFICACAO_EMAIL_ADMIN"));
     expect(mocks.send).toHaveBeenCalledTimes(1);
     expect(mocks.send.mock.calls[0][0].to).toEqual(["pastor@exemplo.com"]);
+  });
+});
+
+describe("e-mail com a cara da igreja", () => {
+  it("leva a logo embutida e uma versão só texto", async () => {
+    await notificarNovoVisitante(visitante(), false);
+    const enviado = mocks.send.mock.calls[0][0];
+    expect(enviado.html).toContain('src="cid:logo-igreja"');
+    expect(enviado.attachments[0]).toMatchObject({ contentId: "logo-igreja" });
+    expect(enviado.text).toContain("Nome: Maria da Silva");
+  });
+
+  it("usa o Gmail da igreja quando configurado, sem passar pelo Resend", async () => {
+    vi.stubEnv("GMAIL_USUARIO", "igreja@gmail.com");
+    vi.stubEnv("GMAIL_SENHA_APP", "abcd efgh ijkl mnop");
+    mocks.sendMail.mockResolvedValue({ messageId: "1" });
+    await notificarNovoVisitante(visitante(), false);
+    expect(mocks.sendMail).toHaveBeenCalledTimes(1);
+    expect(mocks.sendMail.mock.calls[0][0]).toMatchObject({
+      from: { name: "Aliança Cristã Curitiba", address: "igreja@gmail.com" },
+      to: "pastor@exemplo.com",
+    });
+    expect(mocks.sendMail.mock.calls[0][0].attachments[0]).toMatchObject({ cid: "logo-igreja" });
+    expect(mocks.send).not.toHaveBeenCalled();
   });
 });
