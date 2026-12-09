@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { BarraTopo } from "@/components/BarraTopo";
+import { PAGINAS_PUBLICAS } from "@/lib/navegacao";
 import { IGREJA, enderecoCompleto, linkWhatsApp } from "@/lib/config/igreja";
 
 export const metadata: Metadata = {
@@ -29,6 +31,7 @@ function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
 export default function PaginaPrivacidade() {
   return (
     <main className="mx-auto flex min-h-screen max-w-lg flex-col gap-8 px-4 py-10 text-[1.125rem] leading-relaxed text-ink-muted sm:py-14">
+      <BarraTopo itens={PAGINAS_PUBLICAS} />
       <header className="flex flex-col gap-2">
         <p className="text-base font-semibold uppercase tracking-wide text-gold-text">{IGREJA.nome}</p>
         <h1 className="font-display text-3xl font-semibold text-navy">Aviso de privacidade</h1>

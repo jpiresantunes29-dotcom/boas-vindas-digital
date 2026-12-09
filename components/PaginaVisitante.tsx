@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import { BarraTopo } from "@/components/BarraTopo";
 import { FormularioVisitante } from "@/components/formulario/FormularioVisitante";
 import { TelaSucesso } from "@/components/TelaSucesso";
 import { IGREJA } from "@/lib/config/igreja";
+import { PAGINAS_PUBLICAS } from "@/lib/navegacao";
 
 type Resultado = { nome: string; recorrente: boolean };
 
@@ -21,15 +22,8 @@ export function PaginaVisitante() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-lg flex-col px-4 py-10 sm:py-14">
-      <header className="mb-8 flex flex-col items-center gap-4 text-center">
-        <Image
-          src="/logo-alianca-crista.png"
-          alt={IGREJA.nomeCurto}
-          width={220}
-          height={70}
-          priority
-          className="h-auto w-[200px]"
-        />
+      <BarraTopo itens={PAGINAS_PUBLICAS} />
+      <header className="mt-6 mb-8 flex flex-col items-center gap-4 text-center">
         {!resultado ? (
           <div className="flex flex-col gap-1.5">
             <h1 className="font-display text-3xl font-semibold text-navy">

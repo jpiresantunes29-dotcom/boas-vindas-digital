@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { sair } from "@/app/actions/equipe/acesso";
+import { BarraTopo } from "@/components/BarraTopo";
 import { Menu } from "@/components/equipe/Menu";
 import { classeBotao } from "@/components/ui/estilos";
 import { exigirUsuario } from "@/lib/equipe/sessao";
 import { primeiroNome } from "@/lib/equipe/tipos";
+import { paginasDaEquipe } from "@/lib/navegacao";
 
 export default async function LayoutArea({ children }: LayoutProps<"/equipe">) {
   const usuario = await exigirUsuario();
@@ -11,6 +13,7 @@ export default async function LayoutArea({ children }: LayoutProps<"/equipe">) {
   return (
     <>
       <header className="nao-imprimir flex flex-col gap-4">
+        <BarraTopo itens={paginasDaEquipe(usuario.papel)} inicio="/equipe" comSair />
         <p className="font-display text-xl font-semibold text-navy">
           Olá, {primeiroNome(usuario.nome)}
         </p>
