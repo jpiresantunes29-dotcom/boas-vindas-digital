@@ -9,6 +9,7 @@ export type ItemMenu = { href: string; rotulo: string };
 export const PAGINAS_PUBLICAS: ItemMenu[] = [
   { href: "/", rotulo: "Cadastro de visitante" },
   { href: "/membros", rotulo: "Cadastro de membro" },
+  { href: "/sistemas", rotulo: "Nossos sistemas" },
   { href: "/privacidade", rotulo: "Aviso de privacidade" },
   { href: "/equipe/entrar", rotulo: "Área da equipe" },
 ];
