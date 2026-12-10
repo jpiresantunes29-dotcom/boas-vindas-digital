@@ -70,7 +70,7 @@ export function CampoData({
   }
 
   return (
-    <Campo id={id} rotulo={rotulo} erro={erro} obrigatorio={obrigatorio} dica="Exemplo: 25/03/1960">
+    <Campo id={id} rotulo={rotulo} erro={erro} obrigatorio={obrigatorio}>
       <input
         id={id}
         type="text"
@@ -79,7 +79,7 @@ export function CampoData({
         placeholder="DD/MM/AAAA"
         value={texto}
         aria-invalid={Boolean(erro)}
-        aria-describedby={erro ? `${id}-dica ${id}-erro` : `${id}-dica`}
+        aria-describedby={erro ? `${id}-erro` : undefined}
         className={classeInput}
         onChange={(e) => {
           const novo = mascarar(e.target.value);
