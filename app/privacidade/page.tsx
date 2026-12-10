@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { BarraTopo } from "@/components/BarraTopo";
+import { Destaque } from "@/components/Destaque";
 import { PAGINAS_PUBLICAS } from "@/lib/navegacao";
 import { IGREJA, enderecoCompleto, linkWhatsApp } from "@/lib/config/igreja";
 
@@ -31,17 +32,13 @@ function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
  */
 export default function PaginaPrivacidade() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-lg flex-col gap-8 px-4 py-10 text-[1.125rem] leading-relaxed text-ink-muted sm:py-14">
+    <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-8 px-4 pt-0 pb-10 text-[1.125rem] leading-relaxed text-ink-muted">
       <BarraTopo itens={PAGINAS_PUBLICAS} />
-      <header className="flex flex-col gap-2">
-        <p className="text-base font-semibold uppercase tracking-wide text-accent-text">{IGREJA.nome}</p>
-        <h1 className="text-3xl font-semibold text-ink">Aviso de privacidade</h1>
-        <p>
-          Este aviso explica, em linguagem simples, como usamos os dados que você informa nos
-          cadastros de visitantes e de membros, de acordo com a Lei Geral de Proteção de Dados
-          (LGPD — Lei nº 13.709/2018).
-        </p>
-      </header>
+      <div className="-mt-8">
+        <Destaque titulo="Aviso de privacidade">
+          Como usamos os dados dos cadastros de visitantes e de membros, de acordo com a LGPD (Lei nº 13.709/2018).
+        </Destaque>
+      </div>
 
       <Secao titulo="Quem cuida dos seus dados">
         <p>

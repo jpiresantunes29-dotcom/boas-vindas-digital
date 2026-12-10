@@ -1,6 +1,7 @@
 import type { Papel } from "@/lib/equipe/tipos";
 
-export type ItemMenu = { href: string; rotulo: string };
+/** `curto` é o texto da barra de cima, quando o nome completo não cabe. */
+export type ItemMenu = { href: string; rotulo: string; curto?: string };
 
 // ---------------------------------------------------------------------------
 // Páginas que aparecem no menu (☰) do topo
@@ -21,7 +22,9 @@ export function paginasDaEquipe(papel: Papel): ItemMenu[] {
       { href: "/equipe/visitas/nova", rotulo: "Marcar visita" },
       { href: "/equipe/agenda", rotulo: "Agenda" },
       { href: "/equipe/pessoas", rotulo: "Pessoas" },
-      { href: "/equipe/minha-senha", rotulo: "Meu perfil" },
+      { href: "/sistemas", rotulo: "Nossos sistemas", curto: "Sistemas" },
+      { href: "/sistemas", rotulo: "Nossos sistemas", curto: "Sistemas" },
+    { href: "/equipe/minha-senha", rotulo: "Meu perfil" },
     ];
   }
   return [
@@ -29,9 +32,10 @@ export function paginasDaEquipe(papel: Papel): ItemMenu[] {
     { href: "/equipe/visitas/nova", rotulo: "Marcar visita" },
     { href: "/equipe/agenda", rotulo: "Agenda" },
     { href: "/equipe/pessoas", rotulo: "Pessoas" },
-    { href: "/equipe/aniversarios", rotulo: "Aniversariantes" },
-    { href: "/equipe/aniversarios/mensagens", rotulo: "Mensagens de aniversário" },
+    { href: "/equipe/aniversarios", rotulo: "Aniversariantes", curto: "Aniversários" },
+    { href: "/equipe/aniversarios/mensagens", rotulo: "Mensagens de aniversário", curto: "Mensagens" },
     { href: "/equipe/voluntarios", rotulo: "Equipe" },
+    { href: "/sistemas", rotulo: "Nossos sistemas", curto: "Sistemas" },
     { href: "/equipe/minha-senha", rotulo: "Meu perfil" },
   ];
 }

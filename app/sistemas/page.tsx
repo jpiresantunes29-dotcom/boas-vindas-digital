@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BarraTopo } from "@/components/BarraTopo";
 import { PAGINAS_PUBLICAS } from "@/lib/navegacao";
+import { Destaque } from "@/components/Destaque";
 import { IGREJA } from "@/lib/config/igreja";
 
 export const metadata: Metadata = {
@@ -38,20 +39,16 @@ const SISTEMAS: { titulo: string; href: string; para: string; icone: ReactNode }
   },
 ];
 
-/** Vitrine dos sistemas da igreja. Lista plana, sem menus aninhados, para ser fácil de usar. */
+/** Vitrine dos sistemas da igreja: lista simples, três cartões lado a lado no computador. */
 export default function PaginaSistemas() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-lg flex-col gap-8 px-4 py-10 text-[1.125rem] leading-relaxed sm:py-14">
+    <main className="mx-auto flex min-h-screen max-w-5xl flex-col gap-8 px-4 pt-0 pb-10 text-[1.125rem] leading-relaxed">
       <BarraTopo itens={PAGINAS_PUBLICAS} />
-      <header className="flex flex-col gap-2">
-        <p className="text-base font-semibold uppercase tracking-wide text-accent-text">{IGREJA.nome}</p>
-        <h1 className="text-3xl font-semibold text-ink">Nossos sistemas</h1>
-        <p>
-          Aqui ficam os sistemas digitais da igreja. Escolha o que você precisa.
-        </p>
-      </header>
+      <div className="-mt-8">
+        <Destaque titulo="Nossos sistemas">Aqui ficam os sistemas digitais da igreja. Escolha o que você precisa.</Destaque>
+      </div>
 
-      <ul className="flex flex-col gap-5">
+      <ul className="grid gap-5 md:grid-cols-3">
         {SISTEMAS.map((sistema) => (
           <li key={sistema.href} className="flex flex-col gap-4 rounded-2xl border border-border bg-white p-5 shadow-sm">
             <div className="flex items-center gap-4">
@@ -62,12 +59,12 @@ export default function PaginaSistemas() {
               </span>
               <h2 className="text-xl font-semibold text-ink">{sistema.titulo}</h2>
             </div>
-            <p>{sistema.para}</p>
+            <p className="flex-1 text-ink-muted">{sistema.para}</p>
             <Link
               href={sistema.href}
-              className="flex min-h-12 items-center justify-center rounded-xl bg-ink px-5 py-3 text-lg font-semibold text-white hover:bg-ink-muted"
+              className="flex min-h-12 items-center justify-center rounded-xl bg-ink px-5 py-3 text-center text-lg font-semibold text-white hover:bg-ink-muted"
             >
-              Abrir {sistema.titulo.toLowerCase()}
+              Abrir
             </Link>
           </li>
         ))}

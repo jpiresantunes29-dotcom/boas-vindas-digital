@@ -5,7 +5,7 @@ export const metadata: Metadata = PARTE_EQUIPE;
 
 export default function LayoutEquipe({ children }: LayoutProps<"/equipe">) {
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-6 px-4 py-6 text-[1.125rem] leading-relaxed">
+    <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-6 px-4 pt-0 pb-8 text-[1.125rem] leading-relaxed">
       {children}
     </main>
   );
