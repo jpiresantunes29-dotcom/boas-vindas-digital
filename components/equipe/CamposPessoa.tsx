@@ -78,14 +78,14 @@ export function CamposPessoa({ pessoa, erros = {}, propria, obrigatorios }: Camp
           {(["masculino", "feminino"] as const).map((sexo) => (
             <label
               key={sexo}
-              className="flex min-h-[56px] items-center gap-3 rounded-xl border-2 border-navy/30 bg-white px-4 capitalize has-[:checked]:border-navy has-[:checked]:bg-gold-soft"
+              className="flex min-h-[56px] items-center gap-3 rounded-md border-2 border-field bg-white px-4 capitalize has-[:checked]:border-ink has-[:checked]:bg-accent-soft"
             >
               <input
                 type="radio"
                 name="sexo"
                 value={sexo}
                 defaultChecked={pessoa?.sexo === sexo}
-                className="size-6 accent-navy"
+                className="size-6 accent-ink"
               />
               {sexo}
             </label>

@@ -49,11 +49,11 @@ export function BarraTopo({
   const atual = (href: string) => href === ativo;
 
   return (
-    <div className="nao-imprimir relative">
+    <div className="nao-imprimir relative border-b-4 border-accent pb-3">
       <div className="flex items-center justify-between gap-3">
         <Link
           href={inicio}
-          className="rounded-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-gold/60"
+          className="rounded-md focus:outline-none focus-visible:ring-4 focus-visible:ring-accent"
         >
           <Image
             src="/logo-alianca-crista.png"
@@ -70,13 +70,13 @@ export function BarraTopo({
           aria-expanded={aberto}
           aria-controls={idMenu}
           onClick={() => setAberto((v) => !v)}
-          className="flex min-h-[56px] min-w-[56px] flex-col items-center justify-center gap-1 rounded-xl border-2 border-navy/40 bg-white px-3 text-navy
-            focus:outline-none focus-visible:ring-4 focus-visible:ring-gold/60"
+          className="flex min-h-[56px] min-w-[56px] flex-col items-center justify-center gap-1 rounded-full border-2 border-ink bg-white px-3 text-ink
+            focus:outline-none focus-visible:ring-4 focus-visible:ring-accent"
         >
           <span aria-hidden="true" className="text-2xl leading-none">
             {aberto ? "✕" : "☰"}
           </span>
-          <span className="text-sm font-semibold">{aberto ? "Fechar" : "Menu"}</span>
+          <span className="text-xs font-bold tracking-wide uppercase">{aberto ? "Fechar" : "Menu"}</span>
         </button>
       </div>
 
@@ -87,12 +87,12 @@ export function BarraTopo({
             aria-label="Fechar o menu"
             tabIndex={-1}
             onClick={() => setAberto(false)}
-            className="fixed inset-0 z-10 cursor-default bg-navy/20"
+            className="fixed inset-0 z-10 cursor-default bg-transparent"
           />
           <nav
             id={idMenu}
             aria-label="Páginas"
-            className="absolute right-0 left-0 z-20 mt-2 flex flex-col gap-2 rounded-2xl border-2 border-navy/20 bg-white p-3 shadow-lg"
+            className="absolute right-0 left-0 z-20 mt-2 flex flex-col gap-2 rounded-md border border-border bg-white p-3 shadow-lg"
           >
             {itens.map((item) => (
               <Link
@@ -100,20 +100,20 @@ export function BarraTopo({
                 href={item.href}
                 aria-current={atual(item.href) ? "page" : undefined}
                 onClick={() => setAberto(false)}
-                className={`flex min-h-[56px] items-center rounded-xl px-4 text-[1.125rem] font-semibold
-                  focus:outline-none focus-visible:ring-4 focus-visible:ring-gold/60 ${
-                    atual(item.href) ? "bg-navy text-white" : "text-navy hover:bg-cream-2"
+                className={`flex min-h-[56px] items-center rounded-md px-4 text-base font-bold tracking-wide uppercase
+                  focus:outline-none focus-visible:ring-4 focus-visible:ring-accent ${
+                    atual(item.href) ? "bg-ink text-white" : "text-ink hover:bg-accent-soft"
                   }`}
               >
                 {item.rotulo}
               </Link>
             ))}
             {comSair && (
-              <form action={sair} className="flex flex-col border-t-2 border-navy/10 pt-2">
+              <form action={sair} className="flex flex-col border-t-2 border-border pt-2">
                 <button
                   type="submit"
-                  className="flex min-h-[56px] items-center rounded-xl px-4 text-left text-[1.125rem] font-semibold text-error hover:bg-error-soft
-                    focus:outline-none focus-visible:ring-4 focus-visible:ring-gold/60"
+                  className="flex min-h-[56px] items-center rounded-md px-4 text-left text-base font-bold tracking-wide uppercase text-error hover:bg-error-soft
+                    focus:outline-none focus-visible:ring-4 focus-visible:ring-accent"
                 >
                   Sair
                 </button>

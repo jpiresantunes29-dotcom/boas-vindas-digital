@@ -38,8 +38,8 @@ function IconeCamera({ className }: { className: string }) {
 }
 
 const classeLink =
-  "min-h-[44px] rounded-lg px-1 text-left font-semibold text-navy underline underline-offset-4 " +
-  "focus:outline-none focus-visible:ring-4 focus-visible:ring-gold/60 disabled:opacity-50";
+  "min-h-[44px] rounded-md px-1 text-left font-semibold text-ink underline underline-offset-4 " +
+  "focus:outline-none focus-visible:ring-4 focus-visible:ring-accent disabled:cursor-wait";
 
 // ---------------------------------------------------------------------------
 // Na ficha ou no perfil: troca na hora
@@ -88,12 +88,12 @@ export function FotoDaFicha({
           tabIndex={-1}
           disabled={enviando}
           onClick={() => entrada.current?.click()}
-          className="relative rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-gold/60 disabled:opacity-60"
+          className="relative rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-accent disabled:cursor-wait"
         >
           <Iniciais pessoa={pessoa} foto={foto} grande />
           <span
             aria-hidden="true"
-            className="absolute right-0 bottom-0 flex size-9 items-center justify-center rounded-full border-2 border-white bg-navy text-white"
+            className="absolute right-0 bottom-0 flex size-9 items-center justify-center rounded-full border-2 border-white bg-ink text-white"
           >
             <IconeCamera className="size-5" />
           </span>
@@ -174,12 +174,12 @@ export function FotoNoFormulario({ erro }: { erro?: string }) {
   }
 
   return (
-    <div className="flex items-center gap-4 rounded-xl border-2 border-navy/15 bg-white p-4">
+    <div className="flex items-center gap-4 rounded-md border-2 border-border bg-white p-4">
       {previa ? (
         // eslint-disable-next-line @next/next/no-img-element -- prévia local, antes de enviar
         <img src={previa} alt="" className="size-20 shrink-0 rounded-full object-cover" />
       ) : (
-        <span aria-hidden="true" className="flex size-20 shrink-0 items-center justify-center rounded-full bg-cream-2 text-navy/50">
+        <span aria-hidden="true" className="flex size-20 shrink-0 items-center justify-center rounded-full bg-white text-wood">
           <IconeCamera className="size-9" />
         </span>
       )}

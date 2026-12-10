@@ -19,10 +19,10 @@ export const OpcaoToggle = forwardRef<HTMLInputElement, OpcaoToggleProps>(functi
 ) {
   return (
     <label
-      className={`flex min-h-[56px] cursor-pointer items-center justify-center rounded-xl border-2 border-navy/30
-        bg-white px-4 text-center text-[1.125rem] font-medium text-navy transition-colors
-        has-[:checked]:border-navy has-[:checked]:bg-gold-soft has-[:focus-visible]:ring-2
-        has-[:focus-visible]:ring-gold/40 ${className ?? ""}`}
+      className={`flex min-h-[56px] cursor-pointer items-center justify-center rounded-full border-2 border-field
+        bg-white px-4 text-center text-[1.125rem] font-medium text-ink transition-colors
+        has-[:checked]:border-ink has-[:checked]:bg-accent-soft has-[:focus-visible]:ring-4
+        has-[:focus-visible]:ring-accent ${className ?? ""}`}
     >
       <input ref={ref} type={type} {...props} className="sr-only" />
       {rotulo}

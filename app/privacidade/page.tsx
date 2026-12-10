@@ -1,3 +1,4 @@
+import { classeBotao } from "@/components/ui/estilos";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -13,12 +14,12 @@ export const metadata: Metadata = {
 
 const DATA_ATUALIZACAO = "dezembro de 2026";
 
-const classeLink = "underline decoration-gold underline-offset-2 hover:text-gold-text";
+const classeLink = "underline decoration-accent underline-offset-2 hover:text-wood";
 
 function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-display text-lg font-semibold text-navy">{titulo}</h2>
+      <h2 className="text-lg font-semibold text-ink">{titulo}</h2>
       {children}
     </section>
   );
@@ -33,8 +34,8 @@ export default function PaginaPrivacidade() {
     <main className="mx-auto flex min-h-screen max-w-lg flex-col gap-8 px-4 py-10 text-[1.125rem] leading-relaxed text-ink-muted sm:py-14">
       <BarraTopo itens={PAGINAS_PUBLICAS} />
       <header className="flex flex-col gap-2">
-        <p className="text-base font-semibold uppercase tracking-wide text-gold-text">{IGREJA.nome}</p>
-        <h1 className="font-display text-3xl font-semibold text-navy">Aviso de privacidade</h1>
+        <p className="text-base font-semibold uppercase tracking-wide text-wood">{IGREJA.nome}</p>
+        <h1 className="text-3xl font-semibold text-ink">Aviso de privacidade</h1>
         <p>
           Este aviso explica, em linguagem simples, como usamos os dados que você informa nos
           cadastros de visitantes e de membros, de acordo com a Lei Geral de Proteção de Dados
@@ -44,7 +45,7 @@ export default function PaginaPrivacidade() {
 
       <Secao titulo="Quem cuida dos seus dados">
         <p>
-          A <strong className="text-navy">{IGREJA.nome}</strong>, localizada em{" "}
+          A <strong className="text-ink">{IGREJA.nome}</strong>, localizada em{" "}
           {enderecoCompleto()}, é a responsável (controladora) pelos dados do cadastro.
         </p>
       </Secao>
@@ -78,7 +79,7 @@ export default function PaginaPrivacidade() {
       <Secao titulo="Dados sobre fé são sensíveis">
         <p>
           Informações sobre sua fé — como a igreja que você frequenta e o desejo de se unir à
-          nossa — e o seu pedido de oração são <strong className="text-navy">dados pessoais
+          nossa — e o seu pedido de oração são <strong className="text-ink">dados pessoais
           sensíveis</strong> pela LGPD (art. 5º, II), por revelarem convicção religiosa.
         </p>
         <p>
@@ -97,7 +98,7 @@ export default function PaginaPrivacidade() {
           <li>Enviar a confirmação do cadastro pelo WhatsApp, se você pedir.</li>
         </ul>
         <p>
-          <strong className="text-navy">Nunca</strong> usamos seus dados para fins comerciais e
+          <strong className="text-ink">Nunca</strong> usamos seus dados para fins comerciais e
           nunca os vendemos.
         </p>
       </Secao>
@@ -122,22 +123,22 @@ export default function PaginaPrivacidade() {
         <p>Para o cadastro funcionar, contamos com estes serviços, que tratam os dados em nosso nome:</p>
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            <strong className="text-navy">Vercel</strong> — hospedagem do site.
+            <strong className="text-ink">Vercel</strong> — hospedagem do site.
           </li>
           <li>
-            <strong className="text-navy">Supabase</strong> — banco de dados onde o cadastro fica
+            <strong className="text-ink">Supabase</strong> — banco de dados onde o cadastro fica
             guardado.
           </li>
           <li>
-            <strong className="text-navy">Resend</strong> — envio do e-mail interno que avisa a
+            <strong className="text-ink">Resend</strong> — envio do e-mail interno que avisa a
             equipe sobre um novo cadastro.
           </li>
           <li>
-            <strong className="text-navy">Evolution API (WhatsApp)</strong> — envio de mensagens
+            <strong className="text-ink">Evolution API (WhatsApp)</strong> — envio de mensagens
             pelo WhatsApp.
           </li>
           <li>
-            <strong className="text-navy">ViaCEP</strong> — busca do endereço pelo CEP. Quando você
+            <strong className="text-ink">ViaCEP</strong> — busca do endereço pelo CEP. Quando você
             preenche o CEP, o seu navegador envia apenas o CEP ao ViaCEP.
           </li>
         </ul>
@@ -170,7 +171,7 @@ export default function PaginaPrivacidade() {
                 href={linkWhatsApp(contato.numero)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${classeLink} text-navy`}
+                className={`${classeLink} text-ink`}
               >
                 {contato.rotulo}
               </a>
@@ -187,9 +188,7 @@ export default function PaginaPrivacidade() {
         <p className="text-base">Atualizado em {DATA_ATUALIZACAO}.</p>
         <Link
           href="/"
-          className="inline-flex min-h-[52px] items-center justify-center rounded-xl border border-navy/20 px-6
-            text-[1rem] font-semibold text-navy transition-colors hover:bg-navy/5 focus:outline-none
-            focus:ring-2 focus:ring-gold/50"
+          className={classeBotao("secundario")}
         >
           Voltar ao cadastro
         </Link>

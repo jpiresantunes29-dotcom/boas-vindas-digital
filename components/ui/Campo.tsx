@@ -18,10 +18,10 @@ type CampoProps = {
 export function Campo({ id, rotulo, erro, obrigatorio, dica, children }: CampoProps) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[1.125rem] font-medium text-navy">
+      <label htmlFor={id} className="text-[1.125rem] font-medium text-ink">
         {rotulo}
         {obrigatorio && (
-          <span aria-hidden="true" className="text-gold-text">
+          <span aria-hidden="true" className="text-wood">
             {" "}
             *
           </span>

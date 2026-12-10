@@ -1,19 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Figtree } from "next/font/google";
 import "./globals.css";
 import { obterUrlSite } from "@/lib/seo/siteUrl";
 import { IGREJA } from "@/lib/config/igreja";
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const figtree = Figtree({
+  variable: "--font-figtree",
   subsets: ["latin"],
   style: ["normal", "italic"],
-  weight: ["500", "600"],
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
 
@@ -73,7 +67,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#16213e",
+  themeColor: "#543024",
 };
 
 /**
@@ -118,7 +112,7 @@ function serializarJsonLd(dados: unknown): string {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${fraunces.variable} ${inter.variable}`}>
+    <html lang="pt-BR" className={figtree.variable}>
       <body className="min-h-screen antialiased">
         <script
           type="application/ld+json"

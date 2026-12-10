@@ -133,11 +133,11 @@ export function MarcarVisita({
             />
           </Campo>
           {encontradas.slice(0, 30).map((p) => (
-            <label key={p.id} className="flex min-h-[56px] items-center gap-3 rounded-xl border-2 border-navy/30 bg-white px-4 py-2 has-[:checked]:border-navy has-[:checked]:bg-gold-soft">
+            <label key={p.id} className="flex min-h-[56px] items-center gap-3 rounded-md border-2 border-field bg-white px-4 py-2 has-[:checked]:border-ink has-[:checked]:bg-accent-soft">
               <input
                 type="radio"
                 name="escolha"
-                className="size-6 accent-navy"
+                className="size-6 accent-ink"
                 checked={p.id === pessoaId}
                 onChange={() => {
                   setPessoaId(p.id);
@@ -209,7 +209,7 @@ export function MarcarVisita({
           </Marcacao>
         ))}
         {conflitos.length > 0 && (
-          <p role="alert" className="rounded-xl border-2 border-error bg-error-soft p-3 text-error">
+          <p role="alert" className="rounded-md border-2 border-error bg-error-soft p-3 text-error">
             Atenção: {conflitos.map((m) => m.nome).join(", ")} já tem outra visita neste dia e
             horário.
           </p>
@@ -225,7 +225,7 @@ export function MarcarVisita({
       </fieldset>
 
       {aviso && (
-        <p role="alert" className="rounded-xl border-2 border-error bg-error-soft px-4 py-3 text-error">
+        <p role="alert" className="rounded-md border-2 border-error bg-error-soft px-4 py-3 text-error">
           {aviso}
         </p>
       )}
@@ -265,14 +265,14 @@ function Marcacao({
   children: React.ReactNode;
 }) {
   return (
-    <label className="flex min-h-[56px] items-center gap-3 rounded-xl border-2 border-navy/30 bg-white px-4 py-2 has-[:checked]:border-navy has-[:checked]:bg-gold-soft">
+    <label className="flex min-h-[56px] items-center gap-3 rounded-md border-2 border-field bg-white px-4 py-2 has-[:checked]:border-ink has-[:checked]:bg-accent-soft">
       <input
         type="checkbox"
         name={nome}
         value={valor}
         checked={marcado}
         onChange={(e) => aoMudar(e.target.checked)}
-        className="size-6 shrink-0 accent-navy"
+        className="size-6 shrink-0 accent-ink"
       />
       <span>{children}</span>
     </label>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BarraTopo } from "@/components/BarraTopo";
+import { Destaque } from "@/components/Destaque";
 import { FormularioVisitante } from "@/components/formulario/FormularioVisitante";
 import { TelaSucesso } from "@/components/TelaSucesso";
 import { IGREJA } from "@/lib/config/igreja";
@@ -21,22 +22,17 @@ export function PaginaVisitante() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-lg flex-col px-4 py-10 sm:py-14">
+    <main className="mx-auto flex min-h-screen max-w-lg flex-col px-4 pt-4 pb-10">
       <BarraTopo itens={PAGINAS_PUBLICAS} />
-      <header className="mt-6 mb-8 flex flex-col items-center gap-4 text-center">
-        {!resultado ? (
-          <div className="flex flex-col gap-1.5">
-            <h1 className="font-display text-3xl font-semibold text-navy">
-              Seja bem-vindo(a) à {IGREJA.nomeCurto}
-            </h1>
-            <p className="text-[1.125rem] text-ink-muted">
-              Leva menos de 2 minutos — é só para a gente te conhecer melhor.
-            </p>
-          </div>
+      <div className="mb-8">
+        {resultado ? (
+          <Destaque titulo="Cadastro concluído" />
         ) : (
-          <h1 className="font-display text-3xl font-semibold text-navy">Cadastro concluído</h1>
+          <Destaque titulo={`Seja bem-vindo(a) à ${IGREJA.nomeCurto}`}>
+            Leva menos de 2 minutos — é só para a gente te conhecer melhor.
+          </Destaque>
         )}
-      </header>
+      </div>
 
       {resultado ? (
         <TelaSucesso
@@ -54,7 +50,7 @@ export function PaginaVisitante() {
               href="/privacidade"
               target="_blank"
               rel="noopener"
-              className="underline underline-offset-2 hover:text-navy"
+              className="underline underline-offset-2 hover:text-ink"
             >
               Aviso de privacidade
               <span className="sr-only"> (abre em nova aba)</span>
