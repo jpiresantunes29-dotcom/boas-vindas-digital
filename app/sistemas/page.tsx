@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { BarraTopo } from "@/components/BarraTopo";
 import { PAGINAS_PUBLICAS } from "@/lib/navegacao";
-import { Destaque } from "@/components/Destaque";
 import { IGREJA } from "@/lib/config/igreja";
 
 export const metadata: Metadata = {
@@ -12,63 +10,71 @@ export const metadata: Metadata = {
   alternates: { canonical: "/sistemas" },
 };
 
-const SISTEMAS: { titulo: string; href: string; para: string; icone: ReactNode }[] = [
+const SISTEMAS = [
   {
+    numero: "01",
+    para: "Para quem nos visita",
     titulo: "Cadastro de visitante",
+    texto: "Leva menos de dois minutos. A igreja recebe o seu contato e entra em conversa.",
     href: "/",
-    para: "Para quem chega pela primeira vez. Leva menos de dois minutos e a igreja recebe o seu contato.",
-    icone: (
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6" />
-    ),
   },
   {
+    numero: "02",
+    para: "Para quem é da casa",
     titulo: "Cadastro de membro",
+    texto: "Preencha uma vez só, para a igreja ter o seu contato certo.",
     href: "/membros",
-    para: "Para quem já faz parte da igreja. Preencha uma vez só, para a igreja ter o seu contato certo.",
-    icone: (
-      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-    ),
   },
   {
+    numero: "03",
+    para: "Para quem serve",
     titulo: "Área da equipe",
+    texto: "Marque visitas, veja a agenda e acompanhe cada pessoa com cuidado.",
     href: "/equipe/entrar",
-    para: "Para os responsáveis e visitadores. Marque visitas, veja a agenda e acompanhe as pessoas.",
-    icone: (
-      <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8" />
-    ),
   },
 ];
 
-/** Vitrine dos sistemas da igreja: lista simples, três cartões lado a lado no computador. */
+/** Índice tipográfico: sem cartões nem ícones, só texto, linhas finas e espaço. */
 export default function PaginaSistemas() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-5xl flex-col gap-8 px-4 pt-0 pb-10 text-[1.125rem] leading-relaxed">
+    <main className="mx-auto flex min-h-screen max-w-5xl flex-col px-4 pt-0 pb-16 text-[1.125rem] leading-relaxed">
       <BarraTopo itens={PAGINAS_PUBLICAS} />
-      <div className="-mt-8">
-        <Destaque titulo="Nossos sistemas">Aqui ficam os sistemas digitais da igreja. Escolha o que você precisa.</Destaque>
-      </div>
 
-      <ul className="grid gap-5 md:grid-cols-3">
-        {SISTEMAS.map((sistema) => (
-          <li key={sistema.href} className="flex flex-col gap-4 rounded-2xl border border-border bg-white p-5 shadow-sm">
-            <div className="flex items-center gap-4">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent-soft text-ink">
-                <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  {sistema.icone}
+      <header className="max-w-2xl pt-12 pb-10 sm:pt-20 sm:pb-14">
+        <p className="text-base font-semibold tracking-[0.18em] text-accent-text uppercase">{IGREJA.nome}</p>
+        <h1 className="mt-4 text-4xl font-semibold tracking-tight text-ink text-balance sm:text-6xl">
+          Nossos sistemas
+        </h1>
+        <p className="mt-5 max-w-xl text-xl text-ink-muted text-pretty">
+          Três jeitos de estar perto da igreja. Escolha o que você precisa.
+        </p>
+      </header>
+
+      <ol className="border-t-2 border-ink">
+        {SISTEMAS.map((s) => (
+          <li key={s.href} className="border-b border-border">
+            <Link
+              href={s.href}
+              className="group grid gap-x-8 gap-y-2 px-1 py-8 transition-colors hover:bg-accent-soft/50 focus:outline-none focus-visible:ring-4 focus-visible:ring-accent sm:grid-cols-[5rem_1fr_auto] sm:items-center sm:px-4 sm:py-10"
+            >
+              <span className="text-3xl font-semibold text-accent sm:text-4xl" aria-hidden="true">
+                {s.numero}
+              </span>
+              <span className="flex flex-col gap-1">
+                <span className="text-sm font-semibold tracking-[0.14em] text-ink-muted uppercase">{s.para}</span>
+                <span className="text-2xl font-semibold text-ink sm:text-3xl">{s.titulo}</span>
+                <span className="mt-1 max-w-xl text-ink-muted">{s.texto}</span>
+              </span>
+              <span className="mt-3 flex items-center gap-3 text-base font-bold tracking-wide text-ink uppercase sm:mt-0">
+                Abrir
+                <svg viewBox="0 0 24 24" className="h-5 w-5 transition-transform group-hover:translate-x-1.5" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                  <path d="M3 12h17m-6-6 6 6-6 6" />
                 </svg>
               </span>
-              <h2 className="text-xl font-semibold text-ink">{sistema.titulo}</h2>
-            </div>
-            <p className="flex-1 text-ink-muted">{sistema.para}</p>
-            <Link
-              href={sistema.href}
-              className="flex min-h-12 items-center justify-center rounded-xl bg-ink px-5 py-3 text-center text-lg font-semibold text-white hover:bg-ink-muted"
-            >
-              Abrir
             </Link>
           </li>
         ))}
-      </ul>
+      </ol>
     </main>
   );
 }
