@@ -50,10 +50,10 @@ export function BarraTopo({
 
   return (
     <div className="nao-imprimir relative left-1/2 w-screen -translate-x-1/2 border-b border-border bg-white">
-      <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+      <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
         <Link
           href={inicio}
-          className="rounded-md focus:outline-none focus-visible:ring-4 focus-visible:ring-accent"
+          className="shrink-0 rounded-md focus:outline-none focus-visible:ring-4 focus-visible:ring-accent"
         >
           <Image
             src="/logo-alianca-crista.png"
@@ -61,26 +61,26 @@ export function BarraTopo({
             width={220}
             height={70}
             priority
-            className="h-auto w-[150px]"
+            className="h-auto w-[150px] shrink-0 md:w-[190px]"
           />
         </Link>
         <nav
           aria-label="Páginas do site"
-          className={`ml-auto hidden items-center gap-1 ${itens.length > 5 ? "xl:flex" : "lg:flex"}`}
+          className="ml-auto hidden items-center gap-0.5 xl:flex"
         >
           {itens.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={atual(item.href) ? "page" : undefined}
-              className={`flex min-h-11 items-center border-b-4 px-3 text-sm font-bold tracking-wide uppercase whitespace-nowrap
+              className={`flex min-h-11 items-center border-b-4 px-2.5 text-sm font-bold tracking-wide uppercase whitespace-nowrap
                 focus:outline-none focus-visible:ring-4 focus-visible:ring-accent ${
                   atual(item.href)
                     ? "border-accent text-ink"
                     : "border-transparent text-ink-muted hover:border-accent-soft hover:text-ink"
                 }`}
             >
-              {item.rotulo}
+              {item.curto ?? item.rotulo}
             </Link>
           ))}
         </nav>
@@ -101,7 +101,7 @@ export function BarraTopo({
       </div>
 
       {aberto && (
-        <div className="mx-auto max-w-6xl px-4">
+        <div className="mx-auto max-w-7xl px-4">
           <button
             type="button"
             aria-label="Fechar o menu"

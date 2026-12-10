@@ -22,7 +22,7 @@ export function PaginaVisitante() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-lg flex-col px-4 pt-4 pb-10">
+    <main className="mx-auto flex min-h-screen max-w-lg flex-col px-4 pt-0 pb-10">
       <BarraTopo itens={PAGINAS_PUBLICAS} />
       <div className="mb-8">
         {resultado ? (
