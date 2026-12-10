@@ -33,14 +33,14 @@ export function Iniciais({
   if (foto) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- foto protegida por login, servida pelo próprio site
-      <img src={foto} alt="" className={`${tamanho} shrink-0 rounded-full object-cover ring-2 ring-navy/10`} />
+      <img src={foto} alt="" className={`${tamanho} shrink-0 rounded-full object-cover ring-2 ring-wood`} />
     );
   }
   return (
     <span
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center rounded-full font-display font-semibold ${tamanho} ${
-        pessoa.tipo === "membro" ? "bg-navy text-white" : "bg-gold-soft text-navy ring-2 ring-gold/40"
+      className={`flex shrink-0 items-center justify-center rounded-full font-semibold ${tamanho} ${
+        pessoa.tipo === "membro" ? "bg-ink text-white" : "bg-accent-soft text-ink ring-2 ring-accent"
       }`}
     >
       {iniciais(pessoa.nome)}
@@ -52,7 +52,7 @@ export function Etiqueta({ children, destaque = false }: { children: ReactNode; 
   return (
     <span
       className={`inline-flex items-center rounded-full px-3 py-0.5 text-sm font-semibold ${
-        destaque ? "bg-gold-soft text-gold-text" : "bg-cream-2 text-navy"
+        destaque ? "bg-accent-soft text-wood" : "bg-white text-ink"
       }`}
     >
       {children}
@@ -75,16 +75,16 @@ export function CartaoPessoa({ pessoa, foto }: { pessoa: Pessoa; foto?: string |
   return (
     <Link
       href={`/equipe/pessoas/${pessoa.id}`}
-      className="flex items-center gap-4 rounded-2xl border-2 border-navy/10 bg-white p-4 shadow-sm transition-colors
-        hover:border-navy/30 focus:outline-none focus-visible:ring-4 focus-visible:ring-gold/60"
+      className="flex items-center gap-4 rounded-md border-2 border-border bg-white p-4 shadow-sm transition-colors
+        hover:border-field focus:outline-none focus-visible:ring-4 focus-visible:ring-accent"
     >
       <Iniciais pessoa={pessoa} foto={foto} />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="font-semibold break-words text-navy">{pessoa.nome}</span>
+        <span className="font-semibold break-words text-ink">{pessoa.nome}</span>
         {detalhe && <span className="text-base text-ink-muted">{detalhe}</span>}
         <EtiquetasDaPessoa pessoa={pessoa} />
       </span>
-      <span aria-hidden="true" className="text-3xl leading-none text-navy/40">
+      <span aria-hidden="true" className="text-3xl leading-none text-wood">
         ›
       </span>
     </Link>
@@ -94,7 +94,7 @@ export function CartaoPessoa({ pessoa, foto }: { pessoa: Pessoa; foto?: string |
 /** Bloco da ficha com título pequeno, para separar contato, endereço e igreja. */
 export function BlocoFicha({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border-2 border-navy/10 bg-white p-4">
+    <section className="flex flex-col gap-3 rounded-md border-2 border-border bg-white p-4">
       <h2 className="text-sm font-semibold tracking-wide text-ink-muted uppercase">{titulo}</h2>
       {children}
     </section>

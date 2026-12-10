@@ -200,7 +200,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
       </div>
 
       <section className={classePainel}>
-        <h2 className="font-display text-xl font-semibold text-navy">Seus dados</h2>
+        <h2 className="text-xl font-semibold text-ink">Seus dados</h2>
 
         <Campo id="nome" rotulo="Nome completo" obrigatorio erro={errors.nome?.message}>
           <input
@@ -243,10 +243,10 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
       </section>
 
       <section className={classePainel}>
-        <h2 className="font-display text-xl font-semibold text-navy">Um pouco sobre você</h2>
+        <h2 className="text-xl font-semibold text-ink">Um pouco sobre você</h2>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-[1.125rem] font-medium text-navy">Sexo</legend>
+          <legend className="text-[1.125rem] font-medium text-ink">Sexo</legend>
           <div className={classeGradeOpcoes}>
             <OpcaoToggle rotulo="Masculino" type="radio" value={SEXO_OPCOES[0]} {...register("sexo")} />
             <OpcaoToggle rotulo="Feminino" type="radio" value={SEXO_OPCOES[1]} {...register("sexo")} />
@@ -254,7 +254,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
         </fieldset>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-[1.125rem] font-medium text-navy">Estado civil</legend>
+          <legend className="text-[1.125rem] font-medium text-ink">Estado civil</legend>
           <div className={classeGradeOpcoes}>
             {ESTADO_CIVIL_OPCOES.map((opcao) => (
               <OpcaoToggle
@@ -279,7 +279,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
       </section>
 
       <section className={classePainel}>
-        <h2 className="font-display text-xl font-semibold text-navy">Onde te encontrar</h2>
+        <h2 className="text-xl font-semibold text-ink">Onde te encontrar</h2>
         <p className="-mt-3 text-base text-ink-muted">
           Usamos para organizar as visitas da nossa equipe.
         </p>
@@ -350,7 +350,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
         </div>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-[1.125rem] font-medium text-navy">Tipo de moradia (opcional)</legend>
+          <legend className="text-[1.125rem] font-medium text-ink">Tipo de moradia (opcional)</legend>
           <div className={classeGradeOpcoes}>
             {TIPO_MORADIA_OPCOES.map((opcao) => (
               <OpcaoToggle
@@ -384,10 +384,10 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
       </section>
 
       <section className={classePainel}>
-        <h2 className="font-display text-xl font-semibold text-navy">Sobre sua visita</h2>
+        <h2 className="text-xl font-semibold text-ink">Sobre sua visita</h2>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-[1.125rem] font-medium text-navy">Como conheceu a igreja?</legend>
+          <legend className="text-[1.125rem] font-medium text-ink">Como conheceu a igreja?</legend>
           <div className={classeGradeOpcoes}>
             {COMO_CONHECEU_OPCOES.map((opcao) => (
               <OpcaoToggle
@@ -429,11 +429,11 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
       </section>
 
       <section className={classePainel}>
-        <h2 className="font-display text-xl font-semibold text-navy">Como podemos te ajudar</h2>
+        <h2 className="text-xl font-semibold text-ink">Como podemos te ajudar</h2>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-[1.125rem] font-medium text-navy">
-            Gostaria de <span aria-hidden="true" className="text-gold-text">*</span>
+          <legend className="text-[1.125rem] font-medium text-ink">
+            Gostaria de <span aria-hidden="true" className="text-wood">*</span>
           </legend>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <OpcaoToggle rotulo="Me unir a essa igreja" {...register("desejaSeUnir")} />
@@ -458,7 +458,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
       </section>
 
       <section className={classePainel}>
-        <h2 className="font-display text-xl font-semibold text-navy">Para finalizar</h2>
+        <h2 className="text-xl font-semibold text-ink">Para finalizar</h2>
 
         <div className="flex flex-col gap-2">
           <OpcaoToggle
@@ -484,35 +484,35 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
         */}
         <div className="flex flex-col gap-1.5">
           <div
-            className="flex items-start gap-3 rounded-xl border border-border bg-white px-4 py-4
-              has-[:checked]:border-gold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold/40
+            className="flex items-start gap-3 rounded-md border border-border bg-white px-4 py-4
+              has-[:checked]:border-accent has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent
               has-[[aria-invalid=true]]:border-error"
           >
             <input
               id="aceitaPrivacidade"
               type="checkbox"
-              className="mt-0.5 size-5 shrink-0 cursor-pointer accent-gold-text"
+              className="mt-0.5 size-5 shrink-0 cursor-pointer accent-wood"
               aria-invalid={Boolean(errors.aceitaPrivacidade)}
               aria-describedby={errors.aceitaPrivacidade ? "aceitaPrivacidade-erro" : undefined}
               {...register("aceitaPrivacidade")}
             />
             <label
               htmlFor="aceitaPrivacidade"
-              className="flex-1 cursor-pointer text-[1.125rem] leading-snug text-navy"
+              className="flex-1 cursor-pointer text-[1.125rem] leading-snug text-ink"
             >
               Li e concordo com o{" "}
               <a
                 href="/privacidade"
                 target="_blank"
                 rel="noopener"
-                className="font-medium underline decoration-gold underline-offset-2 hover:text-gold-text"
+                className="font-medium underline decoration-accent underline-offset-2 hover:text-wood"
               >
                 aviso de privacidade
                 <span className="sr-only"> (abre em nova aba)</span>
               </a>
               . Autorizo a {IGREJA.nome} a usar meus dados — inclusive informações sobre fé e
               pedidos de oração — apenas para contato e acompanhamento pastoral.
-              <span aria-hidden="true" className="text-gold-text">
+              <span aria-hidden="true" className="text-wood">
                 {" "}
                 *
               </span>
@@ -532,12 +532,12 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
       </section>
 
       {erroEnvio && (
-        <p role="alert" className="rounded-xl border border-error bg-error-soft px-4 py-3 text-base text-error">
+        <p role="alert" className="rounded-md border border-error bg-error-soft px-4 py-3 text-base text-error">
           {erroEnvio}
         </p>
       )}
 
-      <div className="sticky bottom-0 -mx-4 border-t border-border bg-cream/95 px-4 py-4 backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0">
+      <div className="sticky bottom-0 -mx-4 border-t border-border bg-white px-4 py-4 backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0">
         <Botao type="submit" disabled={isSubmitting} className="w-full">
           {isSubmitting ? "Enviando…" : "Enviar"}
         </Botao>

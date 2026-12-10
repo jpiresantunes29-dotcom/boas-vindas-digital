@@ -42,7 +42,7 @@ export default async function PaginaPessoa({
         <span aria-hidden="true" className="text-xl leading-none">‹</span> Pessoas
       </Link>
       {aviso === "salva" && (
-        <p role="status" className="rounded-xl border-2 border-navy bg-gold-soft px-4 py-3">
+        <p role="status" className="rounded-md border-2 border-ink bg-accent-soft px-4 py-3">
           Ficha salva.
         </p>
       )}
@@ -56,7 +56,7 @@ export default async function PaginaPessoa({
           ocultos={{ pessoaId: pessoa.id }}
         />
         <div className="flex min-w-0 flex-col gap-2">
-          <h1 className="font-display text-3xl font-semibold break-words text-navy">{pessoa.nome}</h1>
+          <h1 className="text-3xl font-semibold break-words text-ink">{pessoa.nome}</h1>
           <EtiquetasDaPessoa pessoa={pessoa} />
           {nascimento && <p className="text-base text-ink-muted">Nascimento: {nascimento}</p>}
         </div>
@@ -74,7 +74,7 @@ export default async function PaginaPessoa({
       </div>
 
       <BlocoFicha titulo="Contato">
-        <p className="text-xl font-semibold text-navy">
+        <p className="text-xl font-semibold text-ink">
           {pessoa.celular ? formatarCelular(pessoa.celular) : "Celular não informado"}
         </p>
         {pessoa.email && <p className="break-words">{pessoa.email}</p>}
@@ -104,7 +104,7 @@ export default async function PaginaPessoa({
             {relatos
               .filter((r) => r.visita_id === visita.id && (r.texto || r.proximo_passo))
               .map((r) => (
-                <p key={r.id} className="whitespace-pre-line rounded-xl bg-cream-2 p-4 text-base">
+                <p key={r.id} className="whitespace-pre-line rounded-md bg-white p-4 text-base">
                   {[r.texto, r.proximo_passo && `Próximo passo: ${r.proximo_passo}`]
                     .filter(Boolean)
                     .join("\n")}

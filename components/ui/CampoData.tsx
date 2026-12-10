@@ -47,10 +47,10 @@ export function CampoData({
 
   return (
     <fieldset className="flex flex-col gap-2" aria-describedby={erro ? `${id}-erro` : undefined}>
-      <legend className="mb-1 text-[1.125rem] font-medium text-navy">
+      <legend className="mb-1 text-[1.125rem] font-medium text-ink">
         {rotulo}
         {obrigatorio && (
-          <span aria-hidden="true" className="text-gold-text">
+          <span aria-hidden="true" className="text-wood">
             {" "}
             *
           </span>

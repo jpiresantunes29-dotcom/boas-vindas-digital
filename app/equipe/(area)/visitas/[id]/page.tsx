@@ -72,7 +72,7 @@ export default async function PaginaVisita({
       <Titulo voltar="/equipe/agenda">Visita a {pessoa.nome}</Titulo>
 
       {typeof aviso === "string" && AVISOS[aviso] && (
-        <p role="status" className="rounded-xl border-2 border-navy bg-gold-soft px-4 py-3">
+        <p role="status" className="rounded-md border-2 border-ink bg-accent-soft px-4 py-3">
           {AVISOS[aviso]}
         </p>
       )}
@@ -117,7 +117,7 @@ export default async function PaginaVisita({
       <Secao titulo="Quem vai">
         <ul className="flex flex-col gap-2">
           {visita.equipe.map((e) => (
-            <li key={e.equipe_id} className="flex items-center gap-3 rounded-xl bg-cream-2 px-3 py-2">
+            <li key={e.equipe_id} className="flex items-center gap-3 rounded-md bg-white px-3 py-2">
               <Iniciais
                 pessoa={{ nome: e.nome, tipo: "membro" }}
                 foto={enderecoDaFoto({ id: e.equipe_id, foto_em: e.foto_em }, "equipe")}
@@ -206,7 +206,7 @@ export default async function PaginaVisita({
               ocultos={{ visitaId: visita.id }}
             >
               <label className="flex min-h-[56px] items-center gap-3">
-                <input type="checkbox" name="manterPedido" value="sim" className="size-6 accent-navy" />
+                <input type="checkbox" name="manterPedido" value="sim" className="size-6 accent-ink" />
                 Marcar de novo depois (fica na lista de pedidos)
               </label>
             </FormularioAcao>
@@ -262,9 +262,9 @@ function FormularioRelato({ visitaId }: { visitaId: string }) {
           {(Object.keys(RESULTADO_ROTULOS) as ResultadoRelato[]).map((resultado) => (
             <label
               key={resultado}
-              className="flex min-h-[56px] items-center gap-3 rounded-xl border-2 border-navy/30 bg-white px-4 has-[:checked]:border-navy has-[:checked]:bg-gold-soft"
+              className="flex min-h-[56px] items-center gap-3 rounded-md border-2 border-field bg-white px-4 has-[:checked]:border-ink has-[:checked]:bg-accent-soft"
             >
-              <input type="radio" name="resultado" value={resultado} className="size-6 accent-navy" />
+              <input type="radio" name="resultado" value={resultado} className="size-6 accent-ink" />
               {RESULTADO_ROTULOS[resultado]}
             </label>
           ))}

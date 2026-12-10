@@ -9,7 +9,7 @@ type TelaSucessoProps = {
   aoVoltar: () => void;
 };
 
-const CLASSE_LINK = "underline decoration-gold underline-offset-2 hover:text-gold-text";
+const CLASSE_LINK = "underline decoration-accent underline-offset-2 hover:text-wood";
 
 /**
  * Absorve o antigo QR "Saiba Mais" do cartão físico: depois do envio, o
@@ -23,12 +23,12 @@ export function TelaSucesso({ nome, recorrente, aoVoltar }: TelaSucessoProps) {
   return (
     <div className="mx-auto flex w-full max-w-md flex-col items-center gap-8 text-center">
       <div className="flex flex-col items-center gap-3">
-        <p className="font-display text-2xl italic text-navy">
+        <p className="text-2xl italic text-ink">
           Que alegria ter você aqui, {chamado}!
         </p>
-        <blockquote className="mx-auto max-w-sm font-display italic text-ink-muted">
+        <blockquote className="mx-auto max-w-sm italic text-ink-muted">
           &ldquo;{IGREJA.versiculoTema.texto}&rdquo;
-          <footer className="mt-2 text-base not-italic text-gold-text">
+          <footer className="mt-2 text-base not-italic text-wood">
             {IGREJA.versiculoTema.referencia}
           </footer>
         </blockquote>
@@ -38,12 +38,12 @@ export function TelaSucesso({ nome, recorrente, aoVoltar }: TelaSucessoProps) {
       </div>
 
       <div className="flex w-full flex-col gap-4">
-        <div className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-white px-6 py-5">
-          <p className="text-base font-semibold uppercase tracking-wide text-gold-text">
+        <div className="flex flex-col items-center gap-2 rounded-md bg-white px-6 py-5">
+          <p className="text-base font-semibold uppercase tracking-wide text-wood">
             Nossos cultos
           </p>
           {IGREJA.cultos.map((culto) => (
-            <p key={culto.diaSchemaOrg} className="text-[1.125rem] text-navy">
+            <p key={culto.diaSchemaOrg} className="text-[1.125rem] text-ink">
               <strong>
                 {culto.dia}, {culto.rotuloHorario}
               </strong>{" "}
@@ -52,11 +52,11 @@ export function TelaSucesso({ nome, recorrente, aoVoltar }: TelaSucessoProps) {
           ))}
         </div>
 
-        <div className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-white px-6 py-5">
-          <p className="text-base font-semibold uppercase tracking-wide text-gold-text">
+        <div className="flex flex-col items-center gap-2 rounded-md bg-white px-6 py-5">
+          <p className="text-base font-semibold uppercase tracking-wide text-wood">
             Fale com a gente
           </p>
-          <p className="text-[1.125rem] text-navy">
+          <p className="text-[1.125rem] text-ink">
             WhatsApp:{" "}
             {IGREJA.whatsapp.map((contato, indice) => (
               <span key={contato.numero}>
@@ -72,8 +72,8 @@ export function TelaSucesso({ nome, recorrente, aoVoltar }: TelaSucessoProps) {
               </span>
             ))}
           </p>
-          <p className="text-[1.125rem] text-navy">{enderecoCompleto()}</p>
-          <p className="text-[1.125rem] text-navy">
+          <p className="text-[1.125rem] text-ink">{enderecoCompleto()}</p>
+          <p className="text-[1.125rem] text-ink">
             Instagram{" "}
             <a
               href={IGREJA.instagram.url}
@@ -92,7 +92,7 @@ export function TelaSucesso({ nome, recorrente, aoVoltar }: TelaSucessoProps) {
       </Botao>
 
       <p className="text-base text-ink-muted">
-        <Link href="/privacidade" className="underline underline-offset-2 hover:text-navy">
+        <Link href="/privacidade" className="underline underline-offset-2 hover:text-ink">
           Aviso de privacidade
         </Link>
       </p>

@@ -8,8 +8,8 @@ import { diaAmigavel, horaCurta } from "@/lib/equipe/datas";
 // ---------------------------------------------------------------------------
 
 const classeCampo =
-  "min-h-[56px] w-full cursor-pointer rounded-xl border-2 border-navy/30 bg-white px-4 text-[1.125rem] text-navy " +
-  "focus:border-navy focus:outline-none focus:ring-4 focus:ring-gold/50";
+  "min-h-[56px] w-full cursor-pointer rounded-md border-2 border-field bg-white px-4 text-[1.125rem] text-ink " +
+  "focus:border-ink focus:outline-none focus:ring-4 focus:ring-accent";
 
 /** Abre o seletor do sistema ao tocar em qualquer parte do campo, não só no ícone. */
 function abrirSeletor(campo: HTMLInputElement | null) {
@@ -21,7 +21,7 @@ function abrirSeletor(campo: HTMLInputElement | null) {
 }
 
 function Escolhido({ texto }: { texto: string }) {
-  return <p className="rounded-xl bg-cream-2 px-4 py-3 font-semibold">{texto}</p>;
+  return <p className="rounded-md bg-white px-4 py-3 font-semibold">{texto}</p>;
 }
 
 export function CampoDia({

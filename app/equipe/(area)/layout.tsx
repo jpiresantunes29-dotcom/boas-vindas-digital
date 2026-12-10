@@ -15,10 +15,10 @@ export default async function LayoutArea({ children }: LayoutProps<"/equipe">) {
         <BarraTopo itens={paginasDaEquipe(usuario.papel)} inicio="/equipe" comSair />
         <Link
           href="/equipe/minha-senha"
-          className="flex items-center gap-3 self-start rounded-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-gold/60"
+          className="flex items-center gap-3 self-start rounded-md focus:outline-none focus-visible:ring-4 focus-visible:ring-accent"
         >
           <Iniciais pessoa={{ nome: usuario.nome, tipo: "membro" }} foto={enderecoDaFoto(usuario, "equipe")} pequena />
-          <span className="font-display text-xl font-semibold text-navy">Olá, {primeiroNome(usuario.nome)}</span>
+          <span className="text-xl font-semibold text-ink">Olá, {primeiroNome(usuario.nome)}</span>
         </Link>
       </header>
 

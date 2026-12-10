@@ -1,20 +1,16 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-display: var(--font-fraunces);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-figtree);
 
-  --color-cream: #faf7f0;
-  --color-cream-2: #f3eee1;
-  --color-navy: #16213e;
-  --color-navy-2: #223058;
-  --color-ink-muted: #3f4759;
-  --color-gold: #c99a2e;
-  --color-gold-text: #6b4e05;
-  --color-gold-soft: #f3e3b0;
-  --color-gold-button: #dcae45;
-  --color-wood: #6b4226;
-  --color-border: #e4dfd0;
+  --color-paper: #ffffff;
+  --color-ink: #0c183c;
+  --color-ink-muted: #333a55;
+  --color-wood: #543024;
+  --color-accent: #f2b71f;
+  --color-accent-soft: #ffd35c;
+  --color-border: #b9a79f;
+  --color-field: #6e5a53;
   --color-error: #8c1d17;
   --color-error-soft: #fbebea;
 }
@@ -24,8 +20,10 @@
 }
 
 body {
-  background: var(--color-cream);
-  color: var(--color-navy);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  /* As faixas escuras vão até a borda sem criar rolagem lateral. */
+  overflow-x: clip;
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 

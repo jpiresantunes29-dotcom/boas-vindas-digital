@@ -44,12 +44,12 @@ export function Mensagem({ estado }: { estado: Estado }) {
   return (
     <>
       {estado.erro && (
-        <p role="alert" className="rounded-xl border-2 border-error bg-error-soft px-4 py-3 text-error">
+        <p role="alert" className="rounded-md border-2 border-error bg-error-soft px-4 py-3 text-error">
           {estado.erro}
         </p>
       )}
       {estado.ok && (
-        <p role="status" className="rounded-xl border-2 border-navy bg-gold-soft px-4 py-3 text-navy">
+        <p role="status" className="rounded-md border-2 border-ink bg-accent-soft px-4 py-3 text-ink">
           {estado.ok}
         </p>
       )}
@@ -61,7 +61,7 @@ export function Mensagem({ estado }: { estado: Estado }) {
 function AcessoNovo({ nome, celular, senha }: NonNullable<Estado["acesso"]>) {
   const texto = `Olá, ${primeiroNome(nome)}! Seu acesso à área da equipe de visitas:\n${window.location.origin}/equipe\nCelular: ${celular}\nSenha: ${senha}`;
   return (
-    <div className="flex flex-col gap-3 rounded-xl border-2 border-navy bg-white p-4">
+    <div className="flex flex-col gap-3 rounded-md border-2 border-ink bg-white p-4">
       <p>
         Senha de <strong>{nome}</strong>: <strong className="text-2xl tracking-widest">{senha}</strong>
       </p>

@@ -28,7 +28,7 @@ export default async function PaginaMeuPerfil() {
           acao={trocarMinhaFoto}
         />
         <div className="flex min-w-0 flex-col gap-1">
-          <p className="font-display text-2xl font-semibold break-words text-navy">{usuario.nome}</p>
+          <p className="text-2xl font-semibold break-words text-ink">{usuario.nome}</p>
           <p className="text-base text-ink-muted">
             {descreverPapel(usuario)}
           </p>

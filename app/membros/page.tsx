@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
 import { BarraTopo } from "@/components/BarraTopo";
+import { Destaque } from "@/components/Destaque";
 import { FormularioMembro } from "@/components/equipe/FormularioMembro";
 import { PAGINAS_PUBLICAS } from "@/lib/navegacao";
-import { IGREJA } from "@/lib/config/igreja";
 import { PARTE_MEMBROS } from "@/lib/seo/partes";
 
 export const metadata: Metadata = PARTE_MEMBROS;
 
 export default function PaginaMembros() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-lg flex-col gap-6 px-4 py-8 text-[1.125rem] leading-relaxed">
+    <main className="mx-auto flex min-h-screen max-w-lg flex-col gap-6 px-4 py-4 text-[1.125rem] leading-relaxed">
       <BarraTopo itens={PAGINAS_PUBLICAS} />
-      <header className="flex flex-col gap-2">
-        <p className="font-semibold text-gold-text">{IGREJA.nome}</p>
-        <h1 className="font-display text-3xl font-semibold text-navy">Cadastro de membros</h1>
-        <p>Preencha uma vez só, para a igreja ter o seu contato certo.</p>
-      </header>
+      <div className="-mt-6">
+        <Destaque titulo="Cadastro de membros">
+          Preencha uma vez só, para a igreja ter o seu contato certo.
+        </Destaque>
+      </div>
       <FormularioMembro />
     </main>
   );

@@ -8,13 +8,13 @@ import { SITUACAO_ROTULOS, type SituacaoVisita, type VisitaCompleta } from "@/li
 
 export function Titulo({ children, voltar }: { children: ReactNode; voltar?: string }) {
   return (
-    <div className="flex flex-col items-start gap-1">
+    <div className="flex flex-col gap-1">
       {voltar && (
         <Link href={voltar} className={classeVoltar}>
           <span aria-hidden="true" className="text-xl leading-none">‹</span> Voltar
         </Link>
       )}
-      <h1 className="font-display text-3xl font-semibold text-navy">{children}</h1>
+      <h1 className="text-center text-3xl font-bold text-ink">{children}</h1>
     </div>
   );
 }
@@ -30,9 +30,9 @@ export function Secao({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-3 border-t-2 border-navy/10 pt-6">
-      <div>
-        <h2 className="font-display text-2xl font-semibold text-navy">{titulo}</h2>
+    <section className="flex flex-col gap-3 border-t border-border pt-8">
+      <div className="text-center">
+        <h2 className="text-2xl font-semibold text-ink">{titulo}</h2>
         {descricao && <p className="text-base text-ink-muted">{descricao}</p>}
       </div>
       {children}
@@ -43,15 +43,15 @@ export function Secao({
 /** Divide um assunto em telas menores, com um botão para cada uma. */
 export function Abas({ itens, atual }: { itens: { href: string; rotulo: string }[]; atual: string }) {
   return (
-    <nav aria-label="Partes desta tela" className="nao-imprimir grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2 rounded-2xl bg-cream-2 p-2">
+    <nav aria-label="Partes desta tela" className="nao-imprimir grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2 border-b border-border">
       {itens.map((item) => (
         <Link
           key={item.href}
           href={item.href}
           aria-current={item.href === atual ? "page" : undefined}
-          className={`flex min-h-[52px] items-center justify-center rounded-xl px-2 text-center font-semibold
-            focus:outline-none focus-visible:ring-4 focus-visible:ring-gold/60 ${
-              item.href === atual ? "bg-white text-navy shadow-sm" : "text-navy/70"
+          className={`flex min-h-[52px] items-center justify-center border-b-4 px-2 text-center font-bold tracking-wide uppercase
+            focus:outline-none focus-visible:ring-4 focus-visible:ring-accent ${
+              item.href === atual ? "border-ink text-ink" : "border-transparent text-ink-muted"
             }`}
         >
           {item.rotulo}
@@ -76,26 +76,26 @@ export function Numero({
   return (
     <Link
       href={href}
-      className={`flex flex-col rounded-2xl border-2 p-4 focus:outline-none focus-visible:ring-4 focus-visible:ring-gold/60 ${
-        destaque ? "border-gold bg-gold-soft" : "border-navy/15 bg-white"
+      className={`flex flex-col items-center rounded-md border-2 p-4 text-center focus:outline-none focus-visible:ring-4 focus-visible:ring-accent ${
+        destaque ? "border-accent bg-accent text-ink" : "border-wood bg-wood text-white"
       }`}
     >
-      <span className="font-display text-4xl font-semibold text-navy">{valor}</span>
-      <span className="text-base text-navy">{rotulo}</span>
+      <span className="text-4xl font-semibold">{valor}</span>
+      <span className="text-base">{rotulo}</span>
     </Link>
   );
 }
 
 export function Cartao({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border-2 border-navy/20 bg-white p-4">
+    <div className="flex flex-col gap-3 rounded-md border-2 border-l-8 border-wood bg-white p-4">
       {children}
     </div>
   );
 }
 
 export function Vazio({ children }: { children: ReactNode }) {
-  return <p className="rounded-2xl bg-cream-2 p-4 text-ink-muted">{children}</p>;
+  return <p className="rounded-md border-2 border-dashed border-wood bg-white p-4 text-center text-ink">{children}</p>;
 }
 
 export function Dado({ rotulo, children }: { rotulo: string; children: ReactNode }) {
@@ -109,16 +109,16 @@ export function Dado({ rotulo, children }: { rotulo: string; children: ReactNode
 }
 
 const CORES_SITUACAO: Record<SituacaoVisita, string> = {
-  marcada: "bg-gold-soft",
-  confirmada: "bg-green-100",
-  realizada: "bg-cream-2",
-  remarcar: "bg-orange-100",
-  cancelada: "bg-error-soft",
+  marcada: "bg-accent text-ink",
+  confirmada: "bg-[#14603a] text-white",
+  realizada: "bg-ink text-white",
+  remarcar: "bg-[#a34508] text-white",
+  cancelada: "bg-error text-white",
 };
 
 export function Situacao({ situacao }: { situacao: SituacaoVisita }) {
   return (
-    <span className={`self-start rounded-lg px-3 py-1 text-base font-semibold ${CORES_SITUACAO[situacao]}`}>
+    <span className={`self-start rounded-full px-4 py-1 text-base font-semibold ${CORES_SITUACAO[situacao]}`}>
       {SITUACAO_ROTULOS[situacao]}
     </span>
   );

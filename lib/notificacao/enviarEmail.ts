@@ -98,17 +98,17 @@ function escapeHtml(valor: string): string {
 /** Mesmo visual em todo e-mail. `conteudo` já vem escapado. */
 function moldura(titulo: string, conteudo: string): string {
   return `<!DOCTYPE html>
-<html lang="pt-BR"><body style="margin:0;padding:0;background:#faf7f0">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf7f0">
+<html lang="pt-BR"><body style="margin:0;padding:0;background:#ffffff">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff">
 <tr><td align="center" style="padding:24px 12px">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;border:1px solid #e8e2d2">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;border:1px solid #b9a79f">
     <tr><td align="center" style="padding:28px 24px 8px">
       <img src="cid:${ID_LOGO}" width="${LOGO_EMAIL.largura}" height="${LOGO_EMAIL.altura}" alt="${escapeHtml(IGREJA.nome)}" style="display:block;border:0">
     </td></tr>
-    <tr><td style="padding:8px 28px 4px;font-family:Georgia,'Times New Roman',serif;font-size:22px;color:#16213e;font-weight:bold">
+    <tr><td style="padding:8px 28px 4px;font-family:Arial,Helvetica,sans-serif;font-size:22px;color:#0c183c;font-weight:bold">
       ${escapeHtml(titulo)}
     </td></tr>
-    <tr><td style="padding:8px 28px 24px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#16213e">
+    <tr><td style="padding:8px 28px 24px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#0c183c">
       ${conteudo}
     </td></tr>
   </table>
@@ -229,17 +229,17 @@ function fichaHtml(dados: VisitanteValidado, recorrente: boolean): string {
   const linhas = montarFichaVisitante(dados).map(({ rotulo, valor: bruto, link }) => {
     const valor = rotulo === "Celular" ? formatarCelular(bruto) : bruto;
     const conteudo = link
-      ? `<a href="${escapeHtml(link)}" style="color:#16213e">${escapeHtml(valor)}</a>`
+      ? `<a href="${escapeHtml(link)}" style="color:#0c183c">${escapeHtml(valor)}</a>`
       : escapeHtml(valor);
     return `<p style="margin:0 0 8px"><strong>${escapeHtml(rotulo)}:</strong> ${conteudo}</p>`;
   });
   if (recorrente) {
     linhas.push(
-      `<p style="margin:12px 0 0;padding:10px 12px;background:#f3e3b0;border-radius:8px;color:#6b4e05"><strong>⟳ ${AVISO_RECORRENTE}</strong></p>`
+      `<p style="margin:12px 0 0;padding:10px 12px;background:#ffd35c;border-radius:8px;color:#543024"><strong>⟳ ${AVISO_RECORRENTE}</strong></p>`
     );
   }
   const botao = `<p style="margin:20px 0 0"><a href="${escapeHtml(linkWhatsAppVisitante(dados.celular))}"
-    style="display:inline-block;padding:12px 20px;background:#dcae45;color:#16213e;border-radius:10px;font-weight:bold;text-decoration:none">
+    style="display:inline-block;padding:12px 20px;background:#f2b71f;color:#0c183c;border-radius:999px;font-weight:bold;text-decoration:none">
     Falar com ${escapeHtml(dados.nome.split(/\s+/)[0])} no WhatsApp</a></p>`;
   return moldura(recorrente ? "Visitante voltou" : "Novo visitante", linhas.join("\n") + botao);
 }
