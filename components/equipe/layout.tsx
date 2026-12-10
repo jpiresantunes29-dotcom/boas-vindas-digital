@@ -77,7 +77,7 @@ export function Numero({
     <Link
       href={href}
       className={`flex flex-col items-center rounded-md border-2 p-4 text-center focus:outline-none focus-visible:ring-4 focus-visible:ring-accent ${
-        destaque ? "border-accent bg-accent text-ink" : "border-wood bg-wood text-white"
+        destaque ? "border-ink bg-ink text-white" : "border-border bg-white text-ink"
       }`}
     >
       <span className="text-4xl font-semibold">{valor}</span>
@@ -88,14 +88,14 @@ export function Numero({
 
 export function Cartao({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 rounded-md border-2 border-l-8 border-wood bg-white p-4">
+    <div className="flex flex-col gap-3 rounded-lg border border-border bg-white p-4">
       {children}
     </div>
   );
 }
 
 export function Vazio({ children }: { children: ReactNode }) {
-  return <p className="rounded-md border-2 border-dashed border-wood bg-white p-4 text-center text-ink">{children}</p>;
+  return <p className="rounded-md border border-border bg-white p-4 text-center text-ink">{children}</p>;
 }
 
 export function Dado({ rotulo, children }: { rotulo: string; children: ReactNode }) {
@@ -109,7 +109,7 @@ export function Dado({ rotulo, children }: { rotulo: string; children: ReactNode
 }
 
 const CORES_SITUACAO: Record<SituacaoVisita, string> = {
-  marcada: "bg-accent text-ink",
+  marcada: "bg-accent-soft text-ink",
   confirmada: "bg-[#14603a] text-white",
   realizada: "bg-ink text-white",
   remarcar: "bg-[#a34508] text-white",

@@ -179,7 +179,7 @@ export function FotoNoFormulario({ erro }: { erro?: string }) {
         // eslint-disable-next-line @next/next/no-img-element -- prévia local, antes de enviar
         <img src={previa} alt="" className="size-20 shrink-0 rounded-full object-cover" />
       ) : (
-        <span aria-hidden="true" className="flex size-20 shrink-0 items-center justify-center rounded-full bg-white text-wood">
+        <span aria-hidden="true" className="flex size-20 shrink-0 items-center justify-center rounded-full bg-white text-accent-text">
           <IconeCamera className="size-9" />
         </span>
       )}

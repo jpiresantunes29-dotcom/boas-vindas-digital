@@ -21,7 +21,7 @@ export function Campo({ id, rotulo, erro, obrigatorio, dica, children }: CampoPr
       <label htmlFor={id} className="text-[1.125rem] font-medium text-ink">
         {rotulo}
         {obrigatorio && (
-          <span aria-hidden="true" className="text-wood">
+          <span aria-hidden="true" className="text-accent-text">
             {" "}
             *
           </span>

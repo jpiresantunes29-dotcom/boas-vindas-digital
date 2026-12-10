@@ -21,10 +21,12 @@ function campoWhatsApp() {
   return screen.getByRole("checkbox", { name: /confirmação do cadastro no whatsapp/i });
 }
 
+function campoNascimento() {
+  return screen.getByRole("textbox", { name: /data de nascimento/i });
+}
+
 function preencherNascimento(dia: string, mes: string, ano: string) {
-  for (const [rotulo, valor] of [["Dia", dia], ["Mês", mes], ["Ano", ano]]) {
-    fireEvent.change(screen.getByRole("textbox", { name: rotulo }), { target: { value: valor } });
-  }
+  fireEvent.change(campoNascimento(), { target: { value: `${dia}${mes}${ano}` } });
 }
 
 /** Resposta JSON real (Response do fetch) para simular o ViaCEP. */
@@ -184,7 +186,7 @@ describe("FormularioVisitante", () => {
   it("monta a data com zeros à esquerda e só aceita números", async () => {
     cadastrarVisitanteMock.mockResolvedValue({ ok: true, nome: "Maria Souza", recorrente: false });
     const { usuario } = await renderComCamposObrigatorios();
-    preencherNascimento("5", "3x", "1962");
+    fireEvent.change(campoNascimento(), { target: { value: "5/3/1962x" } });
     await usuario.click(screen.getByRole("button", { name: /enviar/i }));
 
     await waitFor(() => expect(cadastrarVisitanteMock).toHaveBeenCalledTimes(1));
@@ -287,4 +289,15 @@ describe("FormularioVisitante: rascunho", () => {
     expect(await screen.findByDisplayValue("Maria da Silva")).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: /li e concordo/i })).not.toBeChecked();
   });
+
+  it.each([
+    ["25031960", "25/03/1960"],
+    ["5/3/1980", "05/03/1980"],
+    ["1960-03-25", "25/03/1960"],
+  ])("coloca as barras da data digitada como %s", async (digitado, mostrado) => {
+    await renderComCamposObrigatorios();
+    fireEvent.change(campoNascimento(), { target: { value: digitado } });
+    expect(campoNascimento()).toHaveValue(mostrado);
+  });
+
 });

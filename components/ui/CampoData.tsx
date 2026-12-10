@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Campo } from "@/components/ui/Campo";
 import { classeInput } from "@/components/ui/estilos";
 
 type CampoDataProps = {
@@ -16,15 +17,38 @@ type CampoDataProps = {
   propria?: boolean;
 };
 
-function juntar(dia: string, mes: string, ano: string): string {
-  if (!dia && !mes && !ano) return "";
-  if (!dia || !mes || ano.length !== 4) return "incompleta";
-  return `${ano}-${mes.padStart(2, "0")}-${dia.padStart(2, "0")}`;
+// ---------------------------------------------------------------------------
+// Conversão entre o que se digita (DD/MM/AAAA) e o que se envia (AAAA-MM-DD)
+// ---------------------------------------------------------------------------
+
+function paraTela(valor?: string | null): string {
+  const [, ano, mes, dia] = valor?.match(/^(\d{4})-(\d{2})-(\d{2})$/) ?? [];
+  return dia ? `${dia}/${mes}/${ano}` : "";
 }
 
+function mascarar(texto: string): string {
+  // Preenchimento automático do navegador pode vir no formato do envio.
+  const digitos = (paraTela(texto) || texto)
+    // Quem digita a barra depois de um número só ("5/") quer dizer "05".
+    .replace(/(^|\/)(\d)(?=\/)/g, "$10$2")
+    .replace(/\D/g, "")
+    .slice(0, 8);
+  return [digitos.slice(0, 2), digitos.slice(2, 4), digitos.slice(4)].filter(Boolean).join("/");
+}
+
+function paraEnvio(texto: string): string {
+  if (!texto) return "";
+  const [, dia, mes, ano] = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})$/) ?? [];
+  return ano ? `${ano}-${mes}-${dia}` : "incompleta";
+}
+
+// ---------------------------------------------------------------------------
+// Campo
+// ---------------------------------------------------------------------------
+
 /**
- * Data em três caixas digitadas. O calendário do celular obriga a voltar
- * década por década, o que é difícil para quem tem mais idade.
+ * Data num campo só, com as barras colocadas sozinhas. O calendário do celular
+ * obriga a voltar década por década, o que é difícil para quem tem mais idade.
  */
 export function CampoData({
   id,
@@ -36,55 +60,34 @@ export function CampoData({
   obrigatorio,
   propria,
 }: CampoDataProps) {
-  const [inicialAno = "", inicialMes = "", inicialDia = ""] = valorInicial?.split("-") ?? [];
-  const [partes, setPartes] = useState({ dia: inicialDia, mes: inicialMes, ano: inicialAno });
+  const [texto, setTexto] = useState(() => paraTela(valorInicial));
 
-  const caixas = [
-    { chave: "dia", rotulo: "Dia", tamanho: 2, auto: "bday-day", largura: "w-[4.5rem]" },
-    { chave: "mes", rotulo: "Mês", tamanho: 2, auto: "bday-month", largura: "w-[4.5rem]" },
-    { chave: "ano", rotulo: "Ano", tamanho: 4, auto: "bday-year", largura: "w-24" },
-  ] as const;
+  // O rascunho do formulário só chega depois que o campo já está na tela.
+  const [anterior, setAnterior] = useState(valorInicial);
+  if (valorInicial !== anterior) {
+    setAnterior(valorInicial);
+    if (paraTela(valorInicial)) setTexto(paraTela(valorInicial));
+  }
 
   return (
-    <fieldset className="flex flex-col gap-2" aria-describedby={erro ? `${id}-erro` : undefined}>
-      <legend className="mb-1 text-[1.125rem] font-medium text-ink">
-        {rotulo}
-        {obrigatorio && (
-          <span aria-hidden="true" className="text-wood">
-            {" "}
-            *
-          </span>
-        )}
-      </legend>
-      <div className="flex flex-wrap gap-3">
-        {caixas.map((caixa) => (
-          <label key={caixa.chave} className={`flex flex-col gap-1 text-base ${caixa.largura}`}>
-            {caixa.rotulo}
-            <input
-              id={`${id}-${caixa.chave}`}
-              type="text"
-              inputMode="numeric"
-              autoComplete={propria ? caixa.auto : "off"}
-              maxLength={caixa.tamanho}
-              value={partes[caixa.chave]}
-              aria-invalid={Boolean(erro)}
-              className={classeInput}
-              onChange={(e) => {
-                const novas = { ...partes, [caixa.chave]: e.target.value.replace(/\D/g, "") };
-                setPartes(novas);
-                aoMudar?.(juntar(novas.dia, novas.mes, novas.ano));
-              }}
-            />
-          </label>
-        ))}
-      </div>
-      {name && <input type="hidden" name={name} value={juntar(partes.dia, partes.mes, partes.ano)} />}
-      {erro && (
-        <p id={`${id}-erro`} role="alert" className="text-base text-error">
-          <span aria-hidden="true">⚠ </span>
-          {erro}
-        </p>
-      )}
-    </fieldset>
+    <Campo id={id} rotulo={rotulo} erro={erro} obrigatorio={obrigatorio} dica="Exemplo: 25/03/1960">
+      <input
+        id={id}
+        type="text"
+        inputMode="numeric"
+        autoComplete={propria ? "bday" : "off"}
+        placeholder="DD/MM/AAAA"
+        value={texto}
+        aria-invalid={Boolean(erro)}
+        aria-describedby={erro ? `${id}-dica ${id}-erro` : `${id}-dica`}
+        className={classeInput}
+        onChange={(e) => {
+          const novo = mascarar(e.target.value);
+          setTexto(novo);
+          aoMudar?.(paraEnvio(novo));
+        }}
+      />
+      {name && <input type="hidden" name={name} value={paraEnvio(texto)} />}
+    </Campo>
   );
 }

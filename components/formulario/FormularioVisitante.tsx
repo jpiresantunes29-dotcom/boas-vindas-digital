@@ -273,6 +273,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
           rotulo="Data de nascimento"
           obrigatorio
           propria
+          valorInicial={nascimento.value}
           aoMudar={nascimento.onChange}
           erro={errors.dataNascimento?.message}
         />
@@ -433,7 +434,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
 
         <fieldset className="flex flex-col gap-2">
           <legend className="text-[1.125rem] font-medium text-ink">
-            Gostaria de <span aria-hidden="true" className="text-wood">*</span>
+            Gostaria de <span aria-hidden="true" className="text-accent-text">*</span>
           </legend>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <OpcaoToggle rotulo="Me unir a essa igreja" {...register("desejaSeUnir")} />
@@ -491,7 +492,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
             <input
               id="aceitaPrivacidade"
               type="checkbox"
-              className="mt-0.5 size-5 shrink-0 cursor-pointer accent-wood"
+              className="mt-0.5 size-5 shrink-0 cursor-pointer accent-ink"
               aria-invalid={Boolean(errors.aceitaPrivacidade)}
               aria-describedby={errors.aceitaPrivacidade ? "aceitaPrivacidade-erro" : undefined}
               {...register("aceitaPrivacidade")}
@@ -505,14 +506,14 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
                 href="/privacidade"
                 target="_blank"
                 rel="noopener"
-                className="font-medium underline decoration-accent underline-offset-2 hover:text-wood"
+                className="font-medium underline decoration-accent underline-offset-2 hover:text-accent-text"
               >
                 aviso de privacidade
                 <span className="sr-only"> (abre em nova aba)</span>
               </a>
               . Autorizo a {IGREJA.nome} a usar meus dados — inclusive informações sobre fé e
               pedidos de oração — apenas para contato e acompanhamento pastoral.
-              <span aria-hidden="true" className="text-wood">
+              <span aria-hidden="true" className="text-accent-text">
                 {" "}
                 *
               </span>
