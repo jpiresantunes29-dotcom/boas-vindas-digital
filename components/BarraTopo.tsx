@@ -49,8 +49,8 @@ export function BarraTopo({
   const atual = (href: string) => href === ativo;
 
   return (
-    <div className="nao-imprimir relative border-b border-border pb-3">
-      <div className="flex items-center justify-between gap-3">
+    <div className="nao-imprimir relative left-1/2 w-screen -translate-x-1/2 border-b border-border bg-white">
+      <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
         <Link
           href={inicio}
           className="rounded-md focus:outline-none focus-visible:ring-4 focus-visible:ring-accent"
@@ -64,6 +64,26 @@ export function BarraTopo({
             className="h-auto w-[150px]"
           />
         </Link>
+        <nav
+          aria-label="Páginas do site"
+          className={`ml-auto hidden items-center gap-1 ${itens.length > 5 ? "xl:flex" : "lg:flex"}`}
+        >
+          {itens.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={atual(item.href) ? "page" : undefined}
+              className={`flex min-h-11 items-center border-b-4 px-3 text-sm font-bold tracking-wide uppercase whitespace-nowrap
+                focus:outline-none focus-visible:ring-4 focus-visible:ring-accent ${
+                  atual(item.href)
+                    ? "border-accent text-ink"
+                    : "border-transparent text-ink-muted hover:border-accent-soft hover:text-ink"
+                }`}
+            >
+              {item.rotulo}
+            </Link>
+          ))}
+        </nav>
         <button
           ref={botao}
           type="button"
@@ -81,7 +101,7 @@ export function BarraTopo({
       </div>
 
       {aberto && (
-        <>
+        <div className="mx-auto max-w-6xl px-4">
           <button
             type="button"
             aria-label="Fechar o menu"
@@ -92,7 +112,7 @@ export function BarraTopo({
           <nav
             id={idMenu}
             aria-label="Páginas"
-            className="absolute right-0 left-0 z-20 mt-2 flex flex-col gap-2 rounded-md border border-border bg-white p-3 shadow-lg"
+            className="absolute right-4 left-4 z-20 flex flex-col gap-2 rounded-md border border-border bg-white p-3 shadow-lg sm:left-auto sm:w-80"
           >
             {itens.map((item) => (
               <Link
@@ -120,7 +140,7 @@ export function BarraTopo({
               </form>
             )}
           </nav>
-        </>
+        </div>
       )}
     </div>
   );
