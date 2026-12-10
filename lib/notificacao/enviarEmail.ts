@@ -101,7 +101,7 @@ function moldura(titulo: string, conteudo: string): string {
 <html lang="pt-BR"><body style="margin:0;padding:0;background:#ffffff">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff">
 <tr><td align="center" style="padding:24px 12px">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;border:1px solid #b9a79f">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;border:1px solid #d6d8e0">
     <tr><td align="center" style="padding:28px 24px 8px">
       <img src="cid:${ID_LOGO}" width="${LOGO_EMAIL.largura}" height="${LOGO_EMAIL.altura}" alt="${escapeHtml(IGREJA.nome)}" style="display:block;border:0">
     </td></tr>
@@ -235,11 +235,11 @@ function fichaHtml(dados: VisitanteValidado, recorrente: boolean): string {
   });
   if (recorrente) {
     linhas.push(
-      `<p style="margin:12px 0 0;padding:10px 12px;background:#ffd35c;border-radius:8px;color:#543024"><strong>⟳ ${AVISO_RECORRENTE}</strong></p>`
+      `<p style="margin:12px 0 0;padding:10px 12px;background:#f4ead2;border-radius:8px;color:#75592a"><strong>⟳ ${AVISO_RECORRENTE}</strong></p>`
     );
   }
   const botao = `<p style="margin:20px 0 0"><a href="${escapeHtml(linkWhatsAppVisitante(dados.celular))}"
-    style="display:inline-block;padding:12px 20px;background:#f2b71f;color:#0c183c;border-radius:999px;font-weight:bold;text-decoration:none">
+    style="display:inline-block;padding:12px 20px;background:#0c183c;color:#ffffff;border-radius:999px;font-weight:bold;text-decoration:none">
     Falar com ${escapeHtml(dados.nome.split(/\s+/)[0])} no WhatsApp</a></p>`;
   return moldura(recorrente ? "Visitante voltou" : "Novo visitante", linhas.join("\n") + botao);
 }

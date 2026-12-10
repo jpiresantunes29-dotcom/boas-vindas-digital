@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 const DATA_ATUALIZACAO = "dezembro de 2026";
 
-const classeLink = "underline decoration-accent underline-offset-2 hover:text-wood";
+const classeLink = "underline decoration-accent underline-offset-2 hover:text-accent-text";
 
 function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
@@ -34,7 +34,7 @@ export default function PaginaPrivacidade() {
     <main className="mx-auto flex min-h-screen max-w-lg flex-col gap-8 px-4 py-10 text-[1.125rem] leading-relaxed text-ink-muted sm:py-14">
       <BarraTopo itens={PAGINAS_PUBLICAS} />
       <header className="flex flex-col gap-2">
-        <p className="text-base font-semibold uppercase tracking-wide text-wood">{IGREJA.nome}</p>
+        <p className="text-base font-semibold uppercase tracking-wide text-accent-text">{IGREJA.nome}</p>
         <h1 className="text-3xl font-semibold text-ink">Aviso de privacidade</h1>
         <p>
           Este aviso explica, em linguagem simples, como usamos os dados que você informa nos

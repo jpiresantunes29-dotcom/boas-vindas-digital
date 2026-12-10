@@ -33,7 +33,7 @@ export function Iniciais({
   if (foto) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- foto protegida por login, servida pelo próprio site
-      <img src={foto} alt="" className={`${tamanho} shrink-0 rounded-full object-cover ring-2 ring-wood`} />
+      <img src={foto} alt="" className={`${tamanho} shrink-0 rounded-full object-cover ring-2 ring-border`} />
     );
   }
   return (
@@ -52,7 +52,7 @@ export function Etiqueta({ children, destaque = false }: { children: ReactNode; 
   return (
     <span
       className={`inline-flex items-center rounded-full px-3 py-0.5 text-sm font-semibold ${
-        destaque ? "bg-accent-soft text-wood" : "bg-white text-ink"
+        destaque ? "bg-accent-soft text-accent-text" : "bg-white text-ink"
       }`}
     >
       {children}
@@ -84,7 +84,7 @@ export function CartaoPessoa({ pessoa, foto }: { pessoa: Pessoa; foto?: string |
         {detalhe && <span className="text-base text-ink-muted">{detalhe}</span>}
         <EtiquetasDaPessoa pessoa={pessoa} />
       </span>
-      <span aria-hidden="true" className="text-3xl leading-none text-wood">
+      <span aria-hidden="true" className="text-3xl leading-none text-accent-text">
         ›
       </span>
     </Link>

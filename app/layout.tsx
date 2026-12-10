@@ -1,14 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { obterUrlSite } from "@/lib/seo/siteUrl";
 import { IGREJA } from "@/lib/config/igreja";
 
-const figtree = Figtree({
-  variable: "--font-figtree",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  weight: ["400", "500", "600", "700"],
+const metropolis = localFont({
+  variable: "--font-metropolis",
+  src: [
+    { path: "./fonts/metropolis-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/metropolis-latin-400-italic.woff2", weight: "400", style: "italic" },
+    { path: "./fonts/metropolis-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/metropolis-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/metropolis-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
 });
 
 const TITULO = `Seja bem-vindo(a) | ${IGREJA.nome}`;
@@ -67,7 +71,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#543024",
+  themeColor: "#0c183c",
 };
 
 /**
@@ -112,7 +116,7 @@ function serializarJsonLd(dados: unknown): string {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={figtree.variable}>
+    <html lang="pt-BR" className={metropolis.variable}>
       <body className="min-h-screen antialiased">
         <script
           type="application/ld+json"

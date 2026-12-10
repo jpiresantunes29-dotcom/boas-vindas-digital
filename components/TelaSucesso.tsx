@@ -9,7 +9,7 @@ type TelaSucessoProps = {
   aoVoltar: () => void;
 };
 
-const CLASSE_LINK = "underline decoration-accent underline-offset-2 hover:text-wood";
+const CLASSE_LINK = "underline decoration-accent underline-offset-2 hover:text-accent-text";
 
 /**
  * Absorve o antigo QR "Saiba Mais" do cartão físico: depois do envio, o
@@ -28,7 +28,7 @@ export function TelaSucesso({ nome, recorrente, aoVoltar }: TelaSucessoProps) {
         </p>
         <blockquote className="mx-auto max-w-sm italic text-ink-muted">
           &ldquo;{IGREJA.versiculoTema.texto}&rdquo;
-          <footer className="mt-2 text-base not-italic text-wood">
+          <footer className="mt-2 text-base not-italic text-accent-text">
             {IGREJA.versiculoTema.referencia}
           </footer>
         </blockquote>
@@ -39,7 +39,7 @@ export function TelaSucesso({ nome, recorrente, aoVoltar }: TelaSucessoProps) {
 
       <div className="flex w-full flex-col gap-4">
         <div className="flex flex-col items-center gap-2 rounded-md bg-white px-6 py-5">
-          <p className="text-base font-semibold uppercase tracking-wide text-wood">
+          <p className="text-base font-semibold uppercase tracking-wide text-accent-text">
             Nossos cultos
           </p>
           {IGREJA.cultos.map((culto) => (
@@ -53,7 +53,7 @@ export function TelaSucesso({ nome, recorrente, aoVoltar }: TelaSucessoProps) {
         </div>
 
         <div className="flex flex-col items-center gap-2 rounded-md bg-white px-6 py-5">
-          <p className="text-base font-semibold uppercase tracking-wide text-wood">
+          <p className="text-base font-semibold uppercase tracking-wide text-accent-text">
             Fale com a gente
           </p>
           <p className="text-[1.125rem] text-ink">

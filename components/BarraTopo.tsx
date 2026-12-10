@@ -49,7 +49,7 @@ export function BarraTopo({
   const atual = (href: string) => href === ativo;
 
   return (
-    <div className="nao-imprimir relative border-b-4 border-accent pb-3">
+    <div className="nao-imprimir relative border-b border-border pb-3">
       <div className="flex items-center justify-between gap-3">
         <Link
           href={inicio}
