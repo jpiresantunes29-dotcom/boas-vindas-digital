@@ -13,6 +13,8 @@ const BASE_VALIDA = {
   desejaSeUnir: true,
   desejaReceberVisita: false,
   pedidoOracao: "",
+  aceitaWhatsApp: true,
+  aceitaMensagens: false,
   aceitaPrivacidade: true,
   empresa: "",
 };
@@ -134,20 +136,42 @@ describe("visitanteSchema", () => {
     expect(visitanteSchema.safeParse(semCampo).success).toBe(false);
   });
 
-  it("deixa aceitaWhatsApp como false quando não é informado (opt-in)", () => {
-    const resultado = visitanteSchema.safeParse(BASE_VALIDA);
-    expect(resultado.success).toBe(true);
-    if (resultado.success) {
-      expect(resultado.data.aceitaWhatsApp).toBe(false);
+  it("exige responder Sim ou Não nas duas perguntas de mensagens", () => {
+    const semResposta: Record<string, unknown> = { ...BASE_VALIDA };
+    delete semResposta.aceitaWhatsApp;
+    delete semResposta.aceitaMensagens;
+    expect(mensagensPorCampo(semResposta)).toEqual({
+      aceitaWhatsApp: ["Escolha Sim ou Não para receber a confirmação no WhatsApp."],
+      aceitaMensagens: ["Escolha Sim ou Não para receber mensagens da igreja."],
+    });
+    expect(mensagensPorCampo({ ...BASE_VALIDA, aceitaWhatsApp: "" }).aceitaWhatsApp).toBeDefined();
+  });
+
+  it('entende "sim" e "nao" do formulário e também true e false', () => {
+    const sim = visitanteSchema.safeParse({ ...BASE_VALIDA, aceitaWhatsApp: "sim", aceitaMensagens: "nao" });
+    expect(sim.success).toBe(true);
+    if (sim.success) {
+      expect(sim.data.aceitaWhatsApp).toBe(true);
+      expect(sim.data.aceitaMensagens).toBe(false);
+    }
+    const bool = visitanteSchema.safeParse({ ...BASE_VALIDA, aceitaWhatsApp: false, aceitaMensagens: true });
+    expect(bool.success).toBe(true);
+    if (bool.success) {
+      expect(bool.data.aceitaWhatsApp).toBe(false);
+      expect(bool.data.aceitaMensagens).toBe(true);
     }
   });
 
-  it("mantém aceitaWhatsApp como true quando o visitante marca a opção", () => {
-    const resultado = visitanteSchema.safeParse({ ...BASE_VALIDA, aceitaWhatsApp: true });
-    expect(resultado.success).toBe(true);
-    if (resultado.success) {
-      expect(resultado.data.aceitaWhatsApp).toBe(true);
-    }
+  it('exige o texto quando "Outro" é marcado em como conheceu a igreja', () => {
+    expect(mensagensPorCampo({ ...BASE_VALIDA, comoConheceu: "outro", comoConheceuOutro: "  " })).toEqual({
+      comoConheceuOutro: ["Escreva como você conheceu a igreja."],
+    });
+    const ok = visitanteSchema.safeParse({
+      ...BASE_VALIDA,
+      comoConheceu: "outro",
+      comoConheceuOutro: "Moro perto da igreja",
+    });
+    expect(ok.success).toBe(true);
   });
 
   it("normaliza o CEP com hífen para só os 8 dígitos", () => {

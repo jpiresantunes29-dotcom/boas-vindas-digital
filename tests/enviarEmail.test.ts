@@ -34,6 +34,7 @@ const ENTRADA_BASE: VisitanteInput = {
   desejaSeUnir: true,
   desejaReceberVisita: false,
   aceitaWhatsApp: false,
+  aceitaMensagens: false,
   aceitaPrivacidade: true,
   empresa: "",
 };
