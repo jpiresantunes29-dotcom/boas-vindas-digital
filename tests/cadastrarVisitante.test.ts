@@ -68,6 +68,7 @@ const DADOS_VALIDOS: VisitanteInput = {
   desejaReceberVisita: false,
   pedidoOracao: "",
   aceitaWhatsApp: false,
+  aceitaMensagens: false,
   aceitaPrivacidade: true,
   empresa: "",
 };
@@ -111,6 +112,18 @@ describe("cadastrarVisitante", () => {
         consentimento_privacidade_em: "2026-03-01T22:00:00.000Z",
         recorrente: false,
       })
+    );
+  });
+
+  it('grava o texto de "Outro" em como_conheceu_outro, e só nessa resposta', async () => {
+    await cadastrarVisitante({ ...DADOS_VALIDOS, comoConheceu: "outro", comoConheceuOutro: "Moro perto da igreja" });
+    expect(mocks.insert).toHaveBeenLastCalledWith(
+      expect.objectContaining({ como_conheceu: "outro", como_conheceu_outro: "Moro perto da igreja" })
+    );
+
+    await cadastrarVisitante({ ...DADOS_VALIDOS, comoConheceu: "internet", comoConheceuOutro: "texto antigo" });
+    expect(mocks.insert).toHaveBeenLastCalledWith(
+      expect.objectContaining({ como_conheceu: "internet", como_conheceu_outro: null })
     );
   });
 

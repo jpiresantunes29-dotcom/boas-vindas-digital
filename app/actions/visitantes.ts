@@ -20,12 +20,13 @@ export type ResultadoCadastro =
       camposInvalidos?: Partial<Record<string, string>>;
     };
 
-/** Colunas das migrations 0003 e 0004, que podem ainda não existir no banco. */
+/** Colunas das migrations 0003, 0004 e 0011, que podem ainda não existir no banco. */
 const COLUNAS_NOVAS = [
   "cep",
   "aceita_whatsapp",
   "consentimento_privacidade_em",
   "aceita_mensagens",
+  "como_conheceu_outro",
 ] as const;
 
 const MENSAGEM_ERRO_GENERICA =
@@ -107,6 +108,8 @@ export async function cadastrarVisitante(dados: VisitanteInput): Promise<Resulta
     bairro: visitante.bairro || null,
     cidade: visitante.cidade || null,
     como_conheceu: visitante.comoConheceu ?? null,
+    como_conheceu_outro:
+      visitante.comoConheceu === "outro" ? visitante.comoConheceuOutro || null : null,
     convidado_por: visitante.convidadoPor || null,
     outra_igreja: visitante.outraIgreja || null,
     deseja_se_unir: visitante.desejaSeUnir,
@@ -131,9 +134,11 @@ export async function cadastrarVisitante(dados: VisitanteInput): Promise<Resulta
       erroInsercao.message
     );
     const registroLegado: Record<string, unknown> = { ...registro };
-    // Se só falta a coluna da 0004, as da 0003 (consentimento) continuam sendo gravadas.
-    const soFaltaAceite = erroInsercao.message.includes("aceita_mensagens");
-    for (const coluna of soFaltaAceite ? ["aceita_mensagens"] : COLUNAS_NOVAS) {
+    // Se só falta uma coluna das migrations 0004 ou 0011, as da 0003 (consentimento) continuam sendo gravadas.
+    const colunaIsolada = (["aceita_mensagens", "como_conheceu_outro"] as const).find((coluna) =>
+      erroInsercao?.message.includes(coluna)
+    );
+    for (const coluna of colunaIsolada ? [colunaIsolada] : COLUNAS_NOVAS) {
       delete registroLegado[coluna];
     }
     ({ error: erroInsercao } = await supabase.from("visitantes").insert(registroLegado));

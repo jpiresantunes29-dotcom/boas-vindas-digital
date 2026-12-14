@@ -72,13 +72,20 @@ export function montarFichaVisitante(dados: VisitanteValidado): ItemFicha[] {
   adicionar("Nome", dados.nome);
   adicionar("Celular", dados.celular, linkWhatsAppVisitante(dados.celular));
   adicionar("Aceita receber WhatsApp", dados.aceitaWhatsApp ? "Sim" : "Não");
+  adicionar("Aceita mensagens da igreja (aniversário)", dados.aceitaMensagens ? "Sim" : "Não");
   adicionar("E-mail", dados.email);
   adicionar("Sexo", dados.sexo && SEXO_ROTULOS[dados.sexo]);
   adicionar("Estado civil", dados.estadoCivil && ESTADO_CIVIL_ROTULOS[dados.estadoCivil]);
   adicionar("Data de nascimento", dados.dataNascimento && formatarData(dados.dataNascimento));
   adicionar("Endereço", enderecoCompletoVisitante(dados));
   adicionar("Tipo de moradia", dados.tipoMoradia && TIPO_MORADIA_ROTULOS[dados.tipoMoradia]);
-  adicionar("Como conheceu a igreja", dados.comoConheceu && COMO_CONHECEU_ROTULOS[dados.comoConheceu]);
+  adicionar(
+    "Como conheceu a igreja",
+    dados.comoConheceu &&
+      (dados.comoConheceu === "outro" && dados.comoConheceuOutro
+        ? `Outro — ${dados.comoConheceuOutro}`
+        : COMO_CONHECEU_ROTULOS[dados.comoConheceu])
+  );
   adicionar("Convidado por", dados.convidadoPor);
   adicionar("Pertence a outra igreja", dados.outraIgreja);
   adicionar(

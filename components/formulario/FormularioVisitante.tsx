@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useController, useForm, useWatch } from "react-hook-form";
+import { useController, useForm, useWatch, type UseFormRegisterReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   visitanteSchema,
@@ -38,13 +38,15 @@ const VALORES_INICIAIS: VisitanteInput = {
   bairro: "",
   cidade: "Curitiba",
   comoConheceu: undefined,
+  comoConheceuOutro: "",
   convidadoPor: "",
   outraIgreja: "",
   desejaSeUnir: false,
   desejaReceberVisita: false,
   pedidoOracao: "",
-  aceitaWhatsApp: false,
-  aceitaMensagens: false,
+  // Sem resposta de início: a pessoa precisa escolher Sim ou Não.
+  aceitaWhatsApp: undefined,
+  aceitaMensagens: undefined,
   aceitaPrivacidade: false,
   empresa: "",
 };
@@ -92,6 +94,43 @@ function apagarRascunho() {
 function mascararCEP(valor: string): string {
   const digitos = valor.replace(/\D/g, "").slice(0, 8);
   return digitos.length > 5 ? `${digitos.slice(0, 5)}-${digitos.slice(5)}` : digitos;
+}
+
+type PerguntaSimNaoProps = {
+  id: string;
+  pergunta: string;
+  dica?: string;
+  erro?: string;
+  registro: UseFormRegisterReturn;
+};
+
+/** Pergunta obrigatória com dois botões grandes: Sim e Não, sem nenhum marcado de início. */
+function PerguntaSimNao({ id, pergunta, dica, erro, registro }: PerguntaSimNaoProps) {
+  return (
+    <fieldset
+      className="flex flex-col gap-2"
+      aria-describedby={[dica ? `${id}-dica` : null, erro ? `${id}-erro` : null].filter(Boolean).join(" ") || undefined}
+    >
+      <legend className="text-[1.125rem] font-medium text-ink">
+        {pergunta} <span aria-hidden="true" className="text-accent-text">*</span>
+      </legend>
+      {dica && (
+        <p id={`${id}-dica`} className="text-base text-ink-muted">
+          {dica}
+        </p>
+      )}
+      <div className="grid grid-cols-2 gap-3">
+        <OpcaoToggle rotulo="Sim" type="radio" value="sim" {...registro} />
+        <OpcaoToggle rotulo="Não" type="radio" value="nao" {...registro} />
+      </div>
+      {erro && (
+        <p id={`${id}-erro`} role="alert" className="flex items-start gap-1.5 text-base text-error">
+          <span aria-hidden="true">⚠</span>
+          <span>{erro}</span>
+        </p>
+      )}
+    </fieldset>
+  );
 }
 
 type FormularioVisitanteProps = {
@@ -420,6 +459,24 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
           </Campo>
         )}
 
+        {comoConheceu === "outro" && (
+          <Campo
+            id="comoConheceuOutro"
+            rotulo="Conte como você conheceu a igreja"
+            obrigatorio
+            erro={errors.comoConheceuOutro?.message}
+          >
+            <input
+              id="comoConheceuOutro"
+              type="text"
+              className={classeInput}
+              aria-invalid={Boolean(errors.comoConheceuOutro)}
+              aria-describedby={errors.comoConheceuOutro ? "comoConheceuOutro-erro" : undefined}
+              {...register("comoConheceuOutro")}
+            />
+          </Campo>
+        )}
+
         <Campo
           id="outraIgreja"
           rotulo="Pertence a alguma igreja? Qual? (opcional)"
@@ -461,22 +518,19 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
       <section className={classePainel}>
         <h2 className="text-xl font-semibold text-ink">Para finalizar</h2>
 
-        <div className="flex flex-col gap-2">
-          <OpcaoToggle
-            rotulo="Quero receber a confirmação do cadastro no WhatsApp"
-            className="py-3"
-            aria-describedby="aceitaWhatsApp-dica"
-            {...register("aceitaWhatsApp")}
-          />
-          <p id="aceitaWhatsApp-dica" className="text-base text-ink-muted">
-            Opcional — a mensagem vai para o celular informado acima.
-          </p>
-        </div>
+        <PerguntaSimNao
+          id="aceitaWhatsApp"
+          pergunta="Quer receber a confirmação do seu cadastro no WhatsApp?"
+          dica="A mensagem vai para o celular informado acima."
+          erro={errors.aceitaWhatsApp?.message}
+          registro={register("aceitaWhatsApp")}
+        />
 
-        <OpcaoToggle
-          rotulo="Quero receber mensagens da igreja, como parabéns de aniversário"
-          className="py-3"
-          {...register("aceitaMensagens")}
+        <PerguntaSimNao
+          id="aceitaMensagens"
+          pergunta="Quer receber mensagens da igreja, como parabéns de aniversário?"
+          erro={errors.aceitaMensagens?.message}
+          registro={register("aceitaMensagens")}
         />
 
         {/*

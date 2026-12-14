@@ -71,6 +71,18 @@ function enumOpcional<T extends readonly [string, ...string[]]>(opcoes: T) {
   );
 }
 
+/**
+ * Pergunta de Sim ou Não obrigatória. O formulário manda "sim"/"nao" (botões de
+ * rádio); aceita também true/false. Sem resposta, o cadastro não segue — assim
+ * "não respondeu" nunca vira "não aceito".
+ */
+function simOuNao(mensagem: string) {
+  return z.preprocess(
+    (valor) => (valor === "sim" || valor === true ? true : valor === "nao" || valor === false ? false : undefined),
+    z.boolean({ error: mensagem })
+  );
+}
+
 const DATA_NASCIMENTO_MINIMA = "1900-01-01";
 
 export const dataNascimentoSchema = z
@@ -133,15 +145,17 @@ export const visitanteSchema = z
     bairro: z.string().trim().max(120).optional(),
     cidade: z.string().trim().max(120).optional(),
     comoConheceu: enumOpcional(COMO_CONHECEU_OPCOES),
+    /** Texto livre de quem marcou "Outro" em "Como conheceu a igreja?". */
+    comoConheceuOutro: z.string().trim().max(200, "Texto muito longo.").optional(),
     convidadoPor: z.string().trim().max(160).optional(),
     outraIgreja: z.string().trim().max(160).optional(),
     desejaSeUnir: z.boolean().default(false),
     desejaReceberVisita: z.boolean().default(false),
     pedidoOracao: z.string().trim().max(1000, "Pedido muito longo.").optional(),
-    /** Opt-in: o visitante só recebe a confirmação por WhatsApp se marcar. */
-    aceitaWhatsApp: z.boolean().default(false),
-    /** Opt-in: mensagens da igreja, como parabéns de aniversário. */
-    aceitaMensagens: z.boolean().default(false),
+    /** Sim ou Não obrigatório: a confirmação por WhatsApp só vai a quem responde Sim. */
+    aceitaWhatsApp: simOuNao("Escolha Sim ou Não para receber a confirmação no WhatsApp."),
+    /** Sim ou Não obrigatório: mensagens da igreja, como parabéns de aniversário. */
+    aceitaMensagens: simOuNao("Escolha Sim ou Não para receber mensagens da igreja."),
     /** LGPD: ciência e concordância com o aviso de privacidade (obrigatório). */
     aceitaPrivacidade: z.boolean().refine((v) => v === true, {
       message: "Para enviar, confirme que leu e concorda com o aviso de privacidade.",
@@ -152,6 +166,10 @@ export const visitanteSchema = z
   .refine((dados) => dados.desejaSeUnir || dados.desejaReceberVisita, {
     message: "Marque pelo menos uma opção.",
     path: ["desejaSeUnir"],
+  })
+  .refine((dados) => dados.comoConheceu !== "outro" || !!dados.comoConheceuOutro?.trim(), {
+    message: "Escreva como você conheceu a igreja.",
+    path: ["comoConheceuOutro"],
   })
   .refine((dados) => dados.comoConheceu !== "convite" || !!dados.convidadoPor?.trim(), {
     message: "Informe quem te convidou.",

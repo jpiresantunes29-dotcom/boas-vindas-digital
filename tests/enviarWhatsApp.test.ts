@@ -35,6 +35,7 @@ const VISITANTE: VisitanteInput = {
   desejaReceberVisita: true,
   pedidoOracao: "Pela saúde da minha mãe.",
   aceitaWhatsApp: true,
+  aceitaMensagens: true,
   aceitaPrivacidade: true,
   empresa: "",
 };
@@ -263,5 +264,26 @@ describe("enviarMensagemWhatsApp: falha passageira ou definitiva", () => {
   it("não marca como passageira quando o pedido é recusado (4xx)", async () => {
     fetchMock.mockResolvedValue(new Response("número inválido", { status: 400 }));
     expect(await enviarMensagemWhatsApp("41999990000", "oi")).toMatchObject({ temporario: false });
+  });
+});
+
+
+describe("montarMensagemResponsavel — respostas do formulário", () => {
+  it("mostra Sim ou Não das duas perguntas de mensagens", () => {
+    const sim = montarMensagemResponsavel(visitante({ aceitaWhatsApp: true, aceitaMensagens: true }), false);
+    expect(sim).toContain("*Aceita receber WhatsApp:* Sim");
+    expect(sim).toContain("*Aceita mensagens da igreja (aniversário):* Sim");
+
+    const nao = montarMensagemResponsavel(visitante({ aceitaWhatsApp: false, aceitaMensagens: false }), false);
+    expect(nao).toContain("*Aceita receber WhatsApp:* Não");
+    expect(nao).toContain("*Aceita mensagens da igreja (aniversário):* Não");
+  });
+
+  it('mostra o que a pessoa escreveu quando marcou "Outro" em como conheceu a igreja', () => {
+    const texto = montarMensagemResponsavel(
+      visitante({ comoConheceu: "outro", comoConheceuOutro: "Moro perto da igreja" }),
+      false
+    );
+    expect(texto).toContain("*Como conheceu a igreja:* Outro — Moro perto da igreja");
   });
 });
