@@ -26,7 +26,7 @@ export const OpcaoToggle = forwardRef<HTMLInputElement, OpcaoToggleProps>(functi
 
   return (
     <label
-      className={`group flex min-h-[64px] cursor-pointer select-none items-center gap-2.5 rounded-lg border-2
+      className={`group flex min-h-[64px] min-w-0 cursor-pointer select-none items-center gap-2.5 rounded-lg border-2
         border-field bg-white px-3 py-2 text-left text-[1.125rem] leading-tight font-semibold text-ink
         shadow-[0_3px_0_0_var(--color-field)] transition-all
         hover:border-ink hover:shadow-[0_3px_0_0_var(--color-ink)]
@@ -46,7 +46,7 @@ export const OpcaoToggle = forwardRef<HTMLInputElement, OpcaoToggleProps>(functi
           <path d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
       </span>
-      <span className="flex-1">{rotulo}</span>
+      <span className="min-w-0 flex-1 break-words">{rotulo}</span>
     </label>
   );
 });

@@ -32,4 +32,4 @@ export const classePainel = "flex flex-col gap-5 rounded-lg border border-border
 
 /** Colunas conforme couberem: com a letra do celular aumentada, vira uma só. */
 export const classeGradeOpcoes =
-  "grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-3";
+  "grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3";
