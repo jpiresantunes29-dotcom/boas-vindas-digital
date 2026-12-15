@@ -546,7 +546,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
             <input
               id="aceitaPrivacidade"
               type="checkbox"
-              className="mt-0.5 size-5 shrink-0 cursor-pointer accent-ink"
+              className="mt-0.5 size-7 shrink-0 cursor-pointer accent-ink"
               aria-invalid={Boolean(errors.aceitaPrivacidade)}
               aria-describedby={errors.aceitaPrivacidade ? "aceitaPrivacidade-erro" : undefined}
               {...register("aceitaPrivacidade")}
