@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  confirmarEnvioManual,
-  enviarAgora,
-  pararMensagens,
-} from "@/app/actions/equipe/aniversarios";
+import { confirmarEnvioManual, enviarAgora } from "@/app/actions/equipe/aniversarios";
 import { Contatos } from "@/components/equipe/contatos";
 import { FormularioAcao } from "@/components/equipe/formularios";
 import { Abas, Cartao, Secao, Titulo, Vazio } from "@/components/equipe/layout";
-import { ABAS_ANIVERSARIOS } from "@/lib/equipe/telas";
+import { ABAS_MENSAGENS } from "@/lib/equipe/telas";
 import { classeBotao } from "@/components/ui/estilos";
 import { linkWhatsApp } from "@/lib/config/igreja";
 import {
@@ -66,9 +62,9 @@ export default async function PaginaAniversarios() {
 
   return (
     <>
-      <Titulo>Aniversários</Titulo>
+      <Titulo>Mensagens</Titulo>
 
-      <Abas itens={ABAS_ANIVERSARIOS} atual="/equipe/aniversarios" />
+      <Abas itens={ABAS_MENSAGENS} atual="/equipe/aniversarios" />
 
       <p className="text-base">
         Envio automático: <strong>{automatico ? "ligado" : "desligado"}</strong>.{" "}
@@ -119,7 +115,7 @@ function CartaoAniversariante({
   else if (naFila) situacao = "O WhatsApp estava desligado. A mensagem sai sozinha em alguns minutos.";
   else if (interrompida) situacao = "Confira no WhatsApp se chegou antes de enviar de novo.";
   else if (falhou) situacao = "A mensagem não saiu. Tente de novo ou ligue.";
-  else if (motivo) situacao = `Não recebe mensagem: ${motivo.toLowerCase()}`;
+  else if (motivo) situacao = motivo;
   else if (dia === hoje) situacao = "Ainda não enviada";
   else situacao = automatico ? "Será enviada no dia" : "Envio automático desligado";
 
@@ -162,19 +158,6 @@ function CartaoAniversariante({
         <Contatos celular={pessoa.celular} nome={primeiroNome(pessoa.nome)} />
       )}
 
-      {!motivo && (
-        <details>
-          <summary className="cursor-pointer py-3 underline underline-offset-4">
-            Pediu para não receber?
-          </summary>
-          <FormularioAcao
-            acao={pararMensagens}
-            botao={`Parar de enviar para ${primeiroNome(pessoa.nome)}`}
-            variante="perigo"
-            ocultos={{ pessoaId: pessoa.id }}
-          />
-        </details>
-      )}
     </Cartao>
   );
 }

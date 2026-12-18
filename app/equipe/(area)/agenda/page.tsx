@@ -5,6 +5,7 @@ import { CartaoVisita, Secao, Titulo, Vazio } from "@/components/equipe/layout";
 import { classeBotao } from "@/components/ui/estilos";
 import { hojeNaIgreja, somarDias } from "@/lib/equipe/datas";
 import { exigirUsuario } from "@/lib/equipe/sessao";
+import { temDia } from "@/lib/equipe/tipos";
 import { listarVisitas } from "@/lib/equipe/visitas";
 
 export const metadata: Metadata = { title: "Agenda" };
@@ -13,10 +14,9 @@ export default async function PaginaAgenda() {
   const usuario = await exigirUsuario();
   const hoje = hojeNaIgreja();
   const fimDaSemana = somarDias(hoje, 6);
-  const visitas = await listarVisitas({
-    de: hoje,
-    situacoes: ["marcada", "confirmada", "realizada"],
-  });
+  const visitas = (
+    await listarVisitas({ de: hoje, situacoes: ["marcada", "confirmada", "realizada"] })
+  ).filter(temDia);
 
   const grupos = [
     { titulo: "Hoje", visitas: visitas.filter((v) => v.data === hoje) },
@@ -30,7 +30,7 @@ export default async function PaginaAgenda() {
       <Titulo>Agenda</Titulo>
       {usuario.papel === "responsavel" && (
         <Link href="/equipe/visitas/nova" className={`${classeBotao()} nao-imprimir`}>
-          Marcar visita
+          Pedir visita
         </Link>
       )}
       <BotaoImprimir />

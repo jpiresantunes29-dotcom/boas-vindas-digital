@@ -31,14 +31,44 @@ export const pessoaSchema = z.object({
   cidade: texto(120),
 });
 
-export const visitaSchema = z.object({
+const enderecoDaVisita = z.string().trim().min(3, "Informe o endereço.").max(300, "Endereço muito longo.");
+
+/** Pedido de visita: sem dia e sem quem vai. */
+export const pedidoSchema = z.object({
   pessoaId: z.uuid("Escolha quem será visitado."),
-  data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Escolha o dia."),
-  hora: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d/, "Escolha o horário."),
-  endereco: z.string().trim().min(3, "Informe o endereço.").max(300, "Endereço muito longo."),
+  endereco: enderecoDaVisita,
   observacao: texto(500),
-  equipe: z.array(z.uuid()).min(1, "Escolha pelo menos uma pessoa para ir."),
 });
+
+const diaOuVazio = z
+  .string()
+  .refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v), "Escolha o dia.")
+  .transform((v) => v || null);
+const horaOuVazia = z
+  .string()
+  .refine((v) => v === "" || /^([01]\d|2[0-3]):[0-5]\d/.test(v), "Escolha o horário.")
+  .transform((v) => (v ? v.slice(0, 5) : null));
+
+/** Dia e hora vão juntos: os dois preenchidos ou os dois vazios. */
+export const diaEHoraSchema = z
+  .object({ data: diaOuVazio, hora: horaOuVazia })
+  .refine((v) => Boolean(v.data) === Boolean(v.hora), {
+    message: "Escolha o dia e o horário.",
+    path: ["hora"],
+  });
+
+export const mudancaSchema = z
+  .object({
+    data: diaOuVazio,
+    hora: horaOuVazia,
+    endereco: enderecoDaVisita,
+    observacao: texto(500),
+    casalId: z.string().transform((v) => v || null),
+  })
+  .refine((v) => Boolean(v.data) === Boolean(v.hora), {
+    message: "Escolha o dia e o horário.",
+    path: ["hora"],
+  });
 
 export const senhaSchema = z.string().regex(/^\d{6}$/, "A senha tem 6 números.");
 

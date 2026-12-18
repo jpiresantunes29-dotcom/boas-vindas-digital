@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { diaAmigavel, horaCurta, idade, nascimentoNoAno, proximoAniversario, somarDias, hojeNaIgreja } from "@/lib/equipe/datas";
 import { impedimento, montarParabens, TEXTOS_PADRAO } from "@/lib/equipe/mensagensAniversario";
 import { enderecoDaPessoa, podeTestarMensagens, primeiroNome, type Pessoa } from "@/lib/equipe/tipos";
-import { errosPorCampo, pessoaSchema, visitaSchema, celularDeAcesso } from "@/lib/equipe/validacao";
+import { errosPorCampo, pessoaSchema, pedidoSchema, diaEHoraSchema, mudancaSchema, celularDeAcesso } from "@/lib/equipe/validacao";
 
 const PESSOA: Pessoa = {
   id: "1",
@@ -66,8 +66,8 @@ describe("quem recebe parabéns", () => {
   });
 
   it("respeita o pedido de parar, a falta de aceite e a falta de celular", () => {
-    expect(impedimento({ ...PESSOA, parou_mensagens_em: "2026-01-01" }, hoje)).toMatch(/não receber/);
-    expect(impedimento({ ...PESSOA, receber_mensagens: false }, hoje)).toMatch(/Não marcou/);
+    expect(impedimento({ ...PESSOA, parou_mensagens_em: "2026-01-01" }, hoje)).toBe("Não recebe mensagens automáticas");
+    expect(impedimento({ ...PESSOA, receber_mensagens: false }, hoje)).toBe("Não recebe mensagens automáticas");
     expect(impedimento({ ...PESSOA, celular: "" }, hoje)).toMatch(/Sem WhatsApp/);
   });
 
@@ -119,16 +119,24 @@ describe("validação das fichas e visitas", () => {
     });
   });
 
-  it("exige pelo menos uma pessoa para ir", () => {
-    const lido = visitaSchema.safeParse({
+  it("o pedido de visita não pede dia nem quem vai", () => {
+    const lido = pedidoSchema.safeParse({
       pessoaId: "3f1c2b1a-9d4e-4c6b-8a2f-1b2c3d4e5f60",
-      data: "2026-12-12",
-      hora: "19:00",
       endereco: "Rua A, 10",
       observacao: "",
-      equipe: [],
     });
-    expect(errosPorCampo(lido.error!).equipe).toMatch(/pelo menos uma/);
+    expect(lido.success).toBe(true);
+    expect(errosPorCampo(pedidoSchema.safeParse({ pessoaId: "x", endereco: "", observacao: "" }).error!)).toMatchObject({
+      pessoaId: "Escolha quem será visitado.",
+      endereco: "Informe o endereço.",
+    });
+  });
+
+  it("dia e hora vão juntos: os dois ou nenhum", () => {
+    expect(diaEHoraSchema.safeParse({ data: "", hora: "" }).success).toBe(true);
+    expect(diaEHoraSchema.safeParse({ data: "2026-12-20", hora: "19:30" }).data).toEqual({ data: "2026-12-20", hora: "19:30" });
+    expect(errosPorCampo(diaEHoraSchema.safeParse({ data: "2026-12-20", hora: "" }).error!).hora).toBe("Escolha o dia e o horário.");
+    expect(mudancaSchema.safeParse({ data: "", hora: "", endereco: "Rua A", observacao: "", casalId: "" }).data?.casalId).toBeNull();
   });
 
   it("monta o endereço sem vírgulas sobrando", () => {

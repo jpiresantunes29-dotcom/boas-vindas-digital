@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { classeBotao, classeVoltar } from "@/components/ui/estilos";
 import { diaAmigavel, horaCurta } from "@/lib/equipe/datas";
-import { SITUACAO_ROTULOS, type SituacaoVisita, type VisitaCompleta } from "@/lib/equipe/tipos";
+import { nomeDoCasal, SITUACAO_ROTULOS, type SituacaoVisita, type VisitaCompleta } from "@/lib/equipe/tipos";
 
 // Peças visuais repetidas nas telas da equipe.
 
@@ -109,6 +109,8 @@ export function Dado({ rotulo, children }: { rotulo: string; children: ReactNode
 }
 
 const CORES_SITUACAO: Record<SituacaoVisita, string> = {
+  aguardando: "bg-[#a34508] text-white",
+  em_contato: "bg-white text-ink ring-2 ring-ink",
   marcada: "bg-accent-soft text-ink",
   confirmada: "bg-[#14603a] text-white",
   realizada: "bg-ink text-white",
@@ -129,7 +131,9 @@ export function CartaoVisita({ visita, hoje }: { visita: VisitaCompleta; hoje: s
     <Cartao>
       <Situacao situacao={visita.situacao} />
       <p className="text-xl font-semibold">
-        {diaAmigavel(visita.data, hoje)}, às {horaCurta(visita.hora)}
+        {visita.data && visita.hora
+          ? `${diaAmigavel(visita.data, hoje)}, às ${horaCurta(visita.hora)}`
+          : "Dia ainda não marcado"}
       </p>
       <p>
         <strong>{visita.pessoa.nome}</strong>
@@ -138,11 +142,11 @@ export function CartaoVisita({ visita, hoje }: { visita: VisitaCompleta; hoje: s
       </p>
       <p className="text-base">
         Quem vai:{" "}
-        {visita.equipe.length
-          ? visita.equipe
-              .map((e) => (e.resposta === "nao_posso" ? `${e.nome} (não pode)` : e.nome))
-              .join(", ")
-          : "ninguém escalado"}
+        {visita.casal
+          ? nomeDoCasal(visita.casal)
+          : visita.equipe.length
+            ? visita.equipe.map((e) => e.nome).join(", ")
+            : "esperando um casal assumir"}
       </p>
       <Link href={`/equipe/visitas/${visita.id}`} className={`${classeBotao("secundario")} nao-imprimir`}>
         Ver detalhes

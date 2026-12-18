@@ -63,9 +63,11 @@ export default async function PaginaPessoa({
       </header>
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3">
-        <Link href={`/equipe/visitas/nova?pessoa=${pessoa.id}`} className={classeBotao()}>
-          Marcar visita
-        </Link>
+        {responsavel && (
+          <Link href={`/equipe/visitas/nova?pessoa=${pessoa.id}`} className={classeBotao()}>
+            Pedir visita
+          </Link>
+        )}
         {responsavel && (
           <Link href={`/equipe/pessoas/${pessoa.id}/editar`} className={classeBotao("secundario")}>
             Editar ficha

@@ -1,4 +1,6 @@
 import { enviarAniversariosDoDia, esperar } from "@/lib/equipe/aniversarios";
+import { cuidarDosConvites } from "@/lib/equipe/cultos";
+import { cuidarDosPrazos } from "@/lib/equipe/pedidos";
 import { avisarEscalados } from "@/lib/equipe/avisos";
 import { banco, dados } from "@/lib/equipe/banco";
 import { hojeNaIgreja, somarDias } from "@/lib/equipe/datas";
@@ -53,6 +55,9 @@ export async function GET(pedido: Request) {
   for (const resultado of [aniversarios, lembretes]) {
     if (resultado.status === "rejected") console.error("[Tarefa diária]", resultado.reason);
   }
+  // Reserva do agendador de 15 em 15 minutos: se ele falhar, convites e prazos andam uma vez por dia.
+  await cuidarDosConvites().catch((erro) => console.error("[Tarefa diária] Convites:", erro));
+  await cuidarDosPrazos().catch((erro) => console.error("[Tarefa diária] Prazos:", erro));
   dados(await banco().from("sessoes").delete().lt("expira_em", new Date().toISOString()));
   // Reserva: se o agendador do Supabase falhar, a fila ainda anda uma vez por dia.
   await processarFila().catch((erro) => console.error("[Tarefa diária] Fila:", erro));
