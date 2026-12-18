@@ -67,8 +67,6 @@ const DADOS_VALIDOS: VisitanteInput = {
   desejaSeUnir: true,
   desejaReceberVisita: false,
   pedidoOracao: "",
-  aceitaWhatsApp: false,
-  aceitaMensagens: false,
   aceitaPrivacidade: true,
   empresa: "",
 };
@@ -96,7 +94,7 @@ afterEach(() => {
 });
 
 describe("cadastrarVisitante", () => {
-  it("grava cep, aceita_whatsapp e o momento do consentimento de privacidade", async () => {
+  it("grava cep, o contato sempre liberado e o momento do consentimento de privacidade", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-03-01T22:00:00Z"));
 
@@ -108,7 +106,8 @@ describe("cadastrarVisitante", () => {
       expect.objectContaining({
         celular: "41997479889",
         cep: "81000000",
-        aceita_whatsapp: false,
+        aceita_whatsapp: true,
+        aceita_mensagens: true,
         consentimento_privacidade_em: "2026-03-01T22:00:00.000Z",
         recorrente: false,
       })
@@ -147,27 +146,17 @@ describe("cadastrarVisitante", () => {
     );
   });
 
-  it("não envia WhatsApp ao visitante quando aceitaWhatsApp=false", async () => {
-    await cadastrarVisitante({ ...DADOS_VALIDOS, aceitaWhatsApp: false });
+  it("sempre envia a confirmação no WhatsApp ao visitante, além da ficha aos responsáveis", async () => {
+    await cadastrarVisitante(DADOS_VALIDOS);
     await executarTarefasAfter();
 
-    expect(mocks.notificarVisitante).not.toHaveBeenCalled();
+    expect(mocks.notificarVisitante).toHaveBeenCalledWith("Maria da Silva", "41997479889");
     expect(mocks.notificarNovoVisitante).toHaveBeenCalledTimes(1);
     expect(mocks.notificarResponsavel).toHaveBeenCalledWith(
       expect.objectContaining({ nome: "Maria da Silva", celular: "41997479889" }),
       false,
       "5541988887777"
     );
-  });
-
-  it("envia WhatsApp ao visitante quando aceitaWhatsApp=true", async () => {
-    await cadastrarVisitante({ ...DADOS_VALIDOS, aceitaWhatsApp: true });
-    await executarTarefasAfter();
-
-    expect(mocks.insert).toHaveBeenCalledWith(
-      expect.objectContaining({ aceita_whatsapp: true })
-    );
-    expect(mocks.notificarVisitante).toHaveBeenCalledWith("Maria da Silva", "41997479889");
   });
 
   it("não notifica o responsável quando NOTIFICACAO_WHATSAPP_NUMERO não está definido", async () => {
@@ -213,7 +202,7 @@ describe("cadastrarVisitante", () => {
   it("uma notificação que falha não impede as outras nem quebra o cadastro", async () => {
     mocks.notificarNovoVisitante.mockRejectedValueOnce(new Error("Resend fora do ar"));
 
-    const resultado = await cadastrarVisitante({ ...DADOS_VALIDOS, aceitaWhatsApp: true });
+    const resultado = await cadastrarVisitante(DADOS_VALIDOS);
     await expect(executarTarefasAfter()).resolves.toBeUndefined();
 
     expect(resultado.ok).toBe(true);

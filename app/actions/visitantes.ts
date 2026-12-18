@@ -116,8 +116,10 @@ export async function cadastrarVisitante(dados: VisitanteInput): Promise<Resulta
     deseja_receber_visita: visitante.desejaReceberVisita,
     pedido_oracao: visitante.pedidoOracao || null,
     cep: visitante.cep || null,
-    aceita_whatsapp: visitante.aceitaWhatsApp,
-    aceita_mensagens: visitante.aceitaMensagens,
+    // Não é pergunta do formulário: a igreja sempre entra em contato. Quem não
+    // quiser receber avisa a equipe, que registra isso na ficha.
+    aceita_whatsapp: true,
+    aceita_mensagens: true,
     // O schema só aceita o envio com o aviso de privacidade marcado: registra
     // quando o consentimento foi dado (LGPD).
     consentimento_privacidade_em: new Date().toISOString(),
@@ -165,10 +167,7 @@ export async function cadastrarVisitante(dados: VisitanteInput): Promise<Resulta
   after(async () => {
     const envios: Promise<void>[] = [notificarNovoVisitante(visitante, recorrente)];
 
-    // WhatsApp ao visitante só com opt-in explícito no formulário.
-    if (visitante.aceitaWhatsApp) {
-      envios.push(notificarVisitante(visitante.nome, visitante.celular));
-    }
+    envios.push(notificarVisitante(visitante.nome, visitante.celular));
 
     // Cada responsável recebe a própria mensagem, em envios independentes.
     for (const numeroResponsavel of lerNumerosResponsaveis(

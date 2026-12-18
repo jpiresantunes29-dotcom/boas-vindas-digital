@@ -71,8 +71,6 @@ export function montarFichaVisitante(dados: VisitanteValidado): ItemFicha[] {
 
   adicionar("Nome", dados.nome);
   adicionar("Celular", dados.celular, linkWhatsAppVisitante(dados.celular));
-  adicionar("Aceita receber WhatsApp", dados.aceitaWhatsApp ? "Sim" : "Não");
-  adicionar("Aceita mensagens da igreja (aniversário)", dados.aceitaMensagens ? "Sim" : "Não");
   adicionar("E-mail", dados.email);
   adicionar("Sexo", dados.sexo && SEXO_ROTULOS[dados.sexo]);
   adicionar("Estado civil", dados.estadoCivil && ESTADO_CIVIL_ROTULOS[dados.estadoCivil]);

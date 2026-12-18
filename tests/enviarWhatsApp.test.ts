@@ -34,8 +34,6 @@ const VISITANTE: VisitanteInput = {
   desejaSeUnir: true,
   desejaReceberVisita: true,
   pedidoOracao: "Pela saúde da minha mãe.",
-  aceitaWhatsApp: true,
-  aceitaMensagens: true,
   aceitaPrivacidade: true,
   empresa: "",
 };
@@ -215,7 +213,6 @@ describe("mensagens", () => {
       "📋 *Novo visitante* — 01/03/2026 às 19:00",
       "*Nome:* Maria da Silva",
       "*Celular:* (41) 99747-9889",
-      "*Aceita receber WhatsApp:* Sim",
       "*E-mail:* maria@exemplo.com",
       "*Sexo:* Feminino",
       "*Estado civil:* Casado(a)",
@@ -269,14 +266,10 @@ describe("enviarMensagemWhatsApp: falha passageira ou definitiva", () => {
 
 
 describe("montarMensagemResponsavel — respostas do formulário", () => {
-  it("mostra Sim ou Não das duas perguntas de mensagens", () => {
-    const sim = montarMensagemResponsavel(visitante({ aceitaWhatsApp: true, aceitaMensagens: true }), false);
-    expect(sim).toContain("*Aceita receber WhatsApp:* Sim");
-    expect(sim).toContain("*Aceita mensagens da igreja (aniversário):* Sim");
-
-    const nao = montarMensagemResponsavel(visitante({ aceitaWhatsApp: false, aceitaMensagens: false }), false);
-    expect(nao).toContain("*Aceita receber WhatsApp:* Não");
-    expect(nao).toContain("*Aceita mensagens da igreja (aniversário):* Não");
+  it("não mostra mais perguntas de aceite de mensagens na ficha", () => {
+    const texto = montarMensagemResponsavel(visitante(), false);
+    expect(texto).not.toContain("Aceita receber WhatsApp");
+    expect(texto).not.toContain("Aceita mensagens da igreja");
   });
 
   it('mostra o que a pessoa escreveu quando marcou "Outro" em como conheceu a igreja', () => {

@@ -24,7 +24,8 @@ export async function salvarPessoa(_anterior: Estado, formulario: FormData): Pro
     return { erro: `Já existe uma ficha de ${repetida.nome} com este celular e nascimento.` };
   }
 
-  const querMensagens = formulario.get("receber_mensagens") === "sim";
+  // Todos recebem, a não ser quem pediu para parar falando com alguém da equipe.
+  const querMensagens = formulario.get("nao_quer_mensagens") !== "sim";
   const pediuVisita = formulario.get("pediu_visita") === "sim";
   const registro = {
     ...lido.data,

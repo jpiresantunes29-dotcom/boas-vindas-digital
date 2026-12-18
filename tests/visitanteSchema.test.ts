@@ -13,8 +13,6 @@ const BASE_VALIDA = {
   desejaSeUnir: true,
   desejaReceberVisita: false,
   pedidoOracao: "",
-  aceitaWhatsApp: true,
-  aceitaMensagens: false,
   aceitaPrivacidade: true,
   empresa: "",
 };
@@ -136,30 +134,10 @@ describe("visitanteSchema", () => {
     expect(visitanteSchema.safeParse(semCampo).success).toBe(false);
   });
 
-  it("exige responder Sim ou Não nas duas perguntas de mensagens", () => {
-    const semResposta: Record<string, unknown> = { ...BASE_VALIDA };
-    delete semResposta.aceitaWhatsApp;
-    delete semResposta.aceitaMensagens;
-    expect(mensagensPorCampo(semResposta)).toEqual({
-      aceitaWhatsApp: ["Escolha Sim ou Não para receber a confirmação no WhatsApp."],
-      aceitaMensagens: ["Escolha Sim ou Não para receber mensagens da igreja."],
-    });
-    expect(mensagensPorCampo({ ...BASE_VALIDA, aceitaWhatsApp: "" }).aceitaWhatsApp).toBeDefined();
-  });
-
-  it('entende "sim" e "nao" do formulário e também true e false', () => {
-    const sim = visitanteSchema.safeParse({ ...BASE_VALIDA, aceitaWhatsApp: "sim", aceitaMensagens: "nao" });
-    expect(sim.success).toBe(true);
-    if (sim.success) {
-      expect(sim.data.aceitaWhatsApp).toBe(true);
-      expect(sim.data.aceitaMensagens).toBe(false);
-    }
-    const bool = visitanteSchema.safeParse({ ...BASE_VALIDA, aceitaWhatsApp: false, aceitaMensagens: true });
-    expect(bool.success).toBe(true);
-    if (bool.success) {
-      expect(bool.data.aceitaWhatsApp).toBe(false);
-      expect(bool.data.aceitaMensagens).toBe(true);
-    }
+  it("não tem perguntas de Sim ou Não sobre receber mensagens", () => {
+    const lido = visitanteSchema.safeParse(BASE_VALIDA);
+    expect(lido.success).toBe(true);
+    if (lido.success) expect(lido.data).not.toHaveProperty("aceitaWhatsApp");
   });
 
   it('exige o texto quando "Outro" é marcado em como conheceu a igreja', () => {

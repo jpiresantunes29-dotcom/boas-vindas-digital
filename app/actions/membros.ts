@@ -36,7 +36,8 @@ export async function cadastrarMembro(_anterior: Estado, formulario: FormData): 
   try {
     const id = await salvarMembro({
       ...lido.data,
-      receber_mensagens: formulario.get("receber_mensagens") === "sim",
+      // Não é pergunta do formulário: quem não quiser receber avisa a equipe.
+      receber_mensagens: true,
     });
     // Formulário público: só põe foto em quem ainda não tem, nunca troca a de alguém.
     if (foto instanceof Uint8Array && !(await obterPessoa(id))?.foto_em) await guardarFoto("pessoa", id, foto);

@@ -92,7 +92,7 @@ export default function PaginaPrivacidade() {
           <li>Acompanhamento pastoral, incluindo oração por você e sua família.</li>
           <li>Organizar as visitas da nossa equipe.</li>
           <li>Enviar parabéns no seu aniversário pelo WhatsApp.</li>
-          <li>Enviar a confirmação do cadastro pelo WhatsApp, se você pedir.</li>
+          <li>Enviar a confirmação do cadastro pelo WhatsApp.</li>
         </ul>
         <p>
           <strong className="text-ink">Nunca</strong> usamos seus dados para fins comerciais e
@@ -110,9 +110,10 @@ export default function PaginaPrivacidade() {
 
       <Secao titulo="Mensagens de aniversário">
         <p>
-          Quem já tinha cadastro recebe os parabéns no dia do aniversário. Nos cadastros novos, só
-          recebe quem marcar a opção de receber mensagens. Para parar de receber, basta avisar a
-          igreja pelo WhatsApp. Menores de 18 anos só recebem com autorização do responsável.
+          Quem tem cadastro recebe os parabéns no dia do aniversário e pode ser procurado pela
+          igreja para uma visita, um café ou um discipulado. Para parar de receber, basta avisar a
+          igreja pelo WhatsApp ou por ligação. Menores de 18 anos só recebem com autorização do
+          responsável.
         </p>
       </Secao>
 

@@ -27,7 +27,7 @@ Fechar o ciclo entre "a pessoa visitou" e "alguém da igreja falou com ela", com
 - Botão de envio desabilitado enquanto o cadastro está sendo enviado, evitando o toque duplo acidental.
 - Reconhecimento silencioso de visitante recorrente (celular já cadastrado antes).
 - Notificação automática por e-mail aos responsáveis configurados a cada novo cadastro.
-- Notificação por WhatsApp (Evolution API, opcional): ficha completa do visitante para o responsável e confirmação ao visitante — esta **só se ele marcar** que quer receber (opt-in).
+- Notificação por WhatsApp (Evolution API, opcional): ficha completa do visitante para o responsável e confirmação ao visitante, sempre enviada.
 - Tela de sucesso que já mostra cultos, contato e Instagram — substituindo o QR "Saiba Mais" do cartão físico.
 
 - **Área da equipe (`/equipe`)**: entrada com celular e senha de 6 números, perfis Responsável e Visitador, agenda e marcação de visitas, fichas, relatos e avisos por WhatsApp.
@@ -185,7 +185,7 @@ A cada cadastro, `NOTIFICACAO_EMAIL_PRINCIPAL` (e `NOTIFICACAO_EMAIL_ADMIN`, se 
 Após o cadastro bem-sucedido, o sistema envia até **duas** mensagens de WhatsApp:
 
 1. **Para os responsáveis** (`NOTIFICACAO_WHATSAPP_NUMERO`, um ou vários números): a ficha completa do novo visitante — os mesmos dados do e-mail (contato, dados pessoais, endereço, como conheceu, o que gostaria, pedido de oração, recorrência) — e um link `wa.me` para abrir a conversa com ele. E-mail e WhatsApp montam a ficha a partir do mesmo módulo (`lib/notificacao/fichaVisitante.ts`), então nunca divergem.
-2. **Para o visitante**: confirmação de que o cadastro foi recebido — **somente se ele respondeu Sim** à pergunta do formulário sobre receber a confirmação no WhatsApp (pergunta obrigatória de Sim ou Não, gravada em `aceita_whatsapp`).
+2. **Para o visitante**: confirmação de que o cadastro foi recebido, sempre enviada. O formulário não pergunta se a pessoa quer receber mensagens: a igreja sempre entra em contato.
 
 Detalhes que já estão tratados no código:
 
@@ -266,7 +266,7 @@ O QR deve apontar para um **domínio estável**, não para a URL temporária `*.
 - **Finalidade**: os dados são coletados apenas para o primeiro contato pastoral e organização de visitas — nunca para fins comerciais ou compartilhamento com terceiros.
 - **Consentimento explícito**: o formulário só é enviado com a caixa "li e concordo com o aviso de privacidade" marcada — o servidor também recusa o cadastro sem ela. A data e a hora do aceite são geradas pelo servidor e gravadas em `consentimento_privacidade_em` (cadastros anteriores ao aviso ficam com esse campo vazio).
 - **Dados sensíveis**: o próprio cadastro numa igreja, a pergunta sobre outra igreja e o pedido de oração revelam convicção religiosa — e, às vezes, informações de saúde —, que a LGPD trata como dado pessoal sensível (art. 5º, II). Por isso o consentimento é específico e destacado (art. 11, I), o pedido de oração é opcional e o acesso aos dados é restrito.
-- **WhatsApp só com opt-in**: o visitante recebe mensagem no WhatsApp apenas se responder Sim (pergunta obrigatória, sem resposta marcada de início; gravada em `aceita_whatsapp`). O mesmo vale para as mensagens da igreja, como parabéns de aniversário (`aceita_mensagens`). Quem marca "Outro" em "Como conheceu a igreja?" escreve a resposta, gravada em `como_conheceu_outro`.
+- **Contato sem pergunta de Sim ou Não**: visitantes e membros não escolhem se querem receber mensagens; a igreja sempre entra em contato (confirmação, aniversário, visita, café, discipulado). Novos cadastros gravam `aceita_whatsapp` e `aceita_mensagens` como verdadeiros. Quem pedir para não receber fala com alguém da equipe, que marca isso na ficha ("Pediu para não receber mensagens automáticas"). Quem marca "Outro" em "Como conheceu a igreja?" escreve a resposta, gravada em `como_conheceu_outro`.
 - **Transparência**: a página [`/privacidade`](app/privacidade/page.tsx) explica em linguagem simples quais dados são coletados e como são usados. Ela é acessível pelo formulário (caixa de consentimento e rodapé, abrindo em nova aba para não perder o que já foi digitado) e pela tela de sucesso. Revise o texto com a liderança sempre que a forma de uso dos dados mudar.
 - **Minimização**: só nome e celular são estritamente necessários para o objetivo central; os demais campos existem porque a própria igreja confirmou seu uso (endereço para visitas, data de nascimento para acompanhamento pastoral).
 - **Acesso**: restrito às contas autorizadas no Supabase — sem endpoint público de leitura.
