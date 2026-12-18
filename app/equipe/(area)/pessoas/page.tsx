@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Secao, Titulo, Vazio } from "@/components/equipe/layout";
+import { Abas, Secao, Titulo, Vazio } from "@/components/equipe/layout";
+import { ABAS_PESSOAS } from "@/lib/equipe/telas";
 import { CartaoPessoa } from "@/components/equipe/fichas";
 import { enderecoDaFoto } from "@/lib/equipe/fotos";
 import { Campo } from "@/components/ui/Campo";
@@ -23,6 +24,7 @@ export default async function PaginaPessoas({ searchParams }: PageProps<"/equipe
   return (
     <>
       <Titulo>Pessoas</Titulo>
+      {usuario.papel === "responsavel" && <Abas itens={ABAS_PESSOAS} atual="/equipe/pessoas" />}
       <p className="text-base text-ink-muted">Fichas de visitantes e membros da igreja.</p>
 
       <form className="flex flex-col gap-3">

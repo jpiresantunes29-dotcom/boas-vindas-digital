@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -8,23 +8,30 @@ import { sair } from "@/app/actions/equipe/acesso";
 import { IGREJA } from "@/lib/config/igreja";
 import type { ItemMenu } from "@/lib/navegacao";
 
+/** Quem entrou na área da equipe: aparece no botão do canto direito. */
+export type Conta = { nome: string; avatar: ReactNode; itens: ItemMenu[] };
+
 /**
- * Topo de todas as telas: logo da igreja e o menu (☰) com as páginas, para
- * quem se perdeu achar o caminho. `comSair` mostra o botão de sair da equipe.
+ * Topo de todas as telas: logo da igreja e as páginas. No computador elas ficam
+ * na barra; no celular, no menu (☰). Com `conta`, o canto direito do computador
+ * mostra a pessoa, com o perfil, os sistemas e o botão de sair.
  */
 export function BarraTopo({
   itens,
   inicio = "/",
-  comSair = false,
+  conta,
 }: {
   itens: ItemMenu[];
   inicio?: string;
-  comSair?: boolean;
+  conta?: Conta;
 }) {
-  const [aberto, setAberto] = useState(false);
+  const [aberto, setAberto] = useState<"menu" | "conta" | null>(null);
   const caminho = usePathname();
   const idMenu = useId();
+  const idConta = useId();
   const botao = useRef<HTMLButtonElement>(null);
+  const botaoConta = useRef<HTMLButtonElement>(null);
+  const todos = [...itens, ...(conta?.itens ?? [])];
 
   // ---------------------------------------------------------------------------
   // Fechar: escolhendo uma página, com Esc ou tocando fora
@@ -34,19 +41,22 @@ export function BarraTopo({
     if (!aberto) return;
     const aoTeclar = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setAberto(false);
-        botao.current?.focus();
+        (aberto === "conta" ? botaoConta : botao).current?.focus();
+        setAberto(null);
       }
     };
     document.addEventListener("keydown", aoTeclar);
     return () => document.removeEventListener("keydown", aoTeclar);
   }, [aberto]);
 
-  // A página atual é o item mais específico que bate com o endereço.
-  const ativo = itens
-    .filter((i) => caminho === i.href || (i.href !== "/" && caminho.startsWith(`${i.href}/`)))
-    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  // A página atual é o item mais específico que bate com o endereço,
+  // contando também as abas de cada item (`inclui`).
+  const bate = (href: string) => caminho === href || (href !== "/" && caminho.startsWith(`${href}/`));
+  const ativo = todos
+    .flatMap((i) => [i.href, ...(i.inclui ?? [])].filter(bate).map((h) => ({ item: i.href, tamanho: h.length })))
+    .sort((a, b) => b.tamanho - a.tamanho)[0]?.item;
   const atual = (href: string) => href === ativo;
+  const fechar = () => setAberto(null);
 
   return (
     <div className="nao-imprimir relative left-1/2 w-screen -translate-x-1/2 border-b border-border bg-white">
@@ -84,19 +94,40 @@ export function BarraTopo({
             </Link>
           ))}
         </nav>
+        {conta && (
+          <button
+            ref={botaoConta}
+            type="button"
+            aria-expanded={aberto === "conta"}
+            aria-controls={idConta}
+            onClick={() => setAberto((v) => (v === "conta" ? null : "conta"))}
+            className={`hidden min-h-[56px] items-center gap-3 rounded-full border-2 py-1 pr-4 pl-1 xl:flex
+              focus:outline-none focus-visible:ring-4 focus-visible:ring-accent ${
+                aberto === "conta" || conta.itens.some((i) => atual(i.href))
+                  ? "border-ink bg-white text-ink"
+                  : "border-border bg-white text-ink hover:border-ink"
+              }`}
+          >
+            {conta.avatar}
+            <span className="text-base font-bold">{conta.nome}</span>
+            <span aria-hidden="true" className="text-sm leading-none">
+              {aberto === "conta" ? "▲" : "▼"}
+            </span>
+          </button>
+        )}
         <button
           ref={botao}
           type="button"
-          aria-expanded={aberto}
+          aria-expanded={aberto === "menu"}
           aria-controls={idMenu}
-          onClick={() => setAberto((v) => !v)}
-          className="flex min-h-[56px] min-w-[56px] flex-col items-center justify-center gap-1 rounded-full border-2 border-ink bg-white px-3 text-ink
+          onClick={() => setAberto((v) => (v === "menu" ? null : "menu"))}
+          className="flex min-h-[56px] min-w-[56px] flex-col items-center justify-center gap-1 rounded-full border-2 border-ink bg-white px-3 text-ink xl:hidden
             focus:outline-none focus-visible:ring-4 focus-visible:ring-accent"
         >
           <span aria-hidden="true" className="text-2xl leading-none">
-            {aberto ? "✕" : "☰"}
+            {aberto === "menu" ? "✕" : "☰"}
           </span>
-          <span className="text-xs font-bold tracking-wide uppercase">{aberto ? "Fechar" : "Menu"}</span>
+          <span className="text-xs font-bold tracking-wide uppercase">{aberto === "menu" ? "Fechar" : "Menu"}</span>
         </button>
       </div>
 
@@ -106,29 +137,32 @@ export function BarraTopo({
             type="button"
             aria-label="Fechar o menu"
             tabIndex={-1}
-            onClick={() => setAberto(false)}
+            onClick={fechar}
             className="fixed inset-0 z-10 cursor-default bg-transparent"
           />
           <nav
-            id={idMenu}
-            aria-label="Páginas"
-            className="absolute right-4 left-4 z-20 flex flex-col gap-2 rounded-md border border-border bg-white p-3 shadow-lg sm:left-auto sm:w-80"
+            id={aberto === "conta" ? idConta : idMenu}
+            aria-label={aberto === "conta" ? "Sua conta" : "Páginas"}
+            className="absolute right-4 left-4 z-20 flex flex-col gap-2 rounded-md border border-border bg-white p-3 shadow-lg sm:left-auto sm:w-80 lg:right-10"
           >
-            {itens.map((item) => (
+            {(aberto === "conta" ? (conta?.itens ?? []) : todos).map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={atual(item.href) ? "page" : undefined}
-                onClick={() => setAberto(false)}
-                className={`flex min-h-[56px] items-center rounded-md px-4 text-base font-bold tracking-wide uppercase
+                onClick={fechar}
+                className={`flex min-h-[56px] flex-col justify-center rounded-md px-4 py-2
                   focus:outline-none focus-visible:ring-4 focus-visible:ring-accent ${
                     atual(item.href) ? "bg-ink text-white" : "text-ink hover:bg-accent-soft"
                   }`}
               >
-                {item.rotulo}
+                <span className="text-base font-bold tracking-wide uppercase">{item.rotulo}</span>
+                {item.detalhe && (
+                  <span className={`text-sm ${atual(item.href) ? "text-white" : "text-ink-muted"}`}>{item.detalhe}</span>
+                )}
               </Link>
             ))}
-            {comSair && (
+            {conta && (
               <form action={sair} className="flex flex-col border-t-2 border-border pt-2">
                 <button
                   type="submit"
