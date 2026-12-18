@@ -12,7 +12,7 @@ import { classeInput, classeTextarea } from "@/components/ui/estilos";
 // Novo pedido: quem será visitado e onde. Sem dia e sem quem vai.
 // ---------------------------------------------------------------------------
 
-export type OpcaoPessoa = { id: string; nome: string; endereco: string; pediu: boolean; menor: boolean };
+export type OpcaoPessoa = { id: string; nome: string; endereco: string; pediu: boolean };
 
 const SEM_ACENTO = /\p{Diacritic}/gu;
 const simplificar = (t: string) => t.normalize("NFD").replace(SEM_ACENTO, "").toLowerCase();
@@ -69,9 +69,6 @@ export function NovoPedido({ pessoas, pessoaInicial }: { pessoas: OpcaoPessoa[];
         ))}
         {encontradas.length === 0 && <p>Ninguém encontrado. Digite o nome na busca.</p>}
         {pessoa && !pessoa.pediu && <Marcacao nome="aceitouVisita">{pessoa.nome} aceitou receber a visita</Marcacao>}
-        {pessoa?.menor && (
-          <Marcacao nome="comResponsavel">É menor de 18 anos: o responsável estará presente</Marcacao>
-        )}
       </fieldset>
 
       <div className="flex flex-col gap-6">

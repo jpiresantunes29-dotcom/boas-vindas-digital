@@ -67,9 +67,8 @@ export async function enviarTeste(): Promise<Estado> {
 
 export async function enviarAgora(_anterior: Estado, formulario: FormData): Promise<Estado> {
   await exigirResponsavel();
-  const hoje = hojeNaIgreja();
   const pessoa = await obterPessoa(String(formulario.get("pessoaId") ?? ""));
-  if (!pessoa || impedimento(pessoa, hoje)) return { erro: "Esta pessoa não pode receber a mensagem." };
+  if (!pessoa || impedimento(pessoa)) return { erro: "Esta pessoa não pode receber a mensagem." };
 
   const { textos } = await lerConfiguracoes();
   const situacao = await enviarParabens(pessoa, textos, anoAtual(), true, true);

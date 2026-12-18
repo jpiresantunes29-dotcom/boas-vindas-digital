@@ -102,7 +102,7 @@ function CartaoAniversariante({
   automatico: boolean;
   textos: Textos;
 }) {
-  const motivo = impedimento(pessoa, hoje);
+  const motivo = impedimento(pessoa);
   const enviada = mensagem?.situacao === "enviada";
   const falhou = mensagem?.situacao === "falhou";
   // Envio que começou e não terminou: não dá para saber se chegou.

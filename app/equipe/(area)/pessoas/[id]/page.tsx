@@ -30,7 +30,7 @@ export default async function PaginaPessoa({
   const visitas = (await listarVisitas({ pessoaId: pessoa.id })).reverse();
   const relatos = await listarRelatos(visitas.map((v) => v.id));
   const endereco = enderecoDaPessoa(pessoa);
-  const motivo = impedimento(pessoa, hoje);
+  const motivo = impedimento(pessoa);
   const responsavel = usuario.papel === "responsavel";
 
   const nascimento =
