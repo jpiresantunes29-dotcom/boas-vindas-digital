@@ -101,7 +101,7 @@ export function BarraTopo({
             aria-expanded={aberto === "conta"}
             aria-controls={idConta}
             onClick={() => setAberto((v) => (v === "conta" ? null : "conta"))}
-            className={`hidden min-h-[56px] items-center gap-3 rounded-full border-2 py-1 pr-4 pl-1 xl:flex
+            className={`hidden min-h-[56px] items-center gap-2.5 rounded-full border-2 py-1 pr-4 pl-1 xl:flex
               focus:outline-none focus-visible:ring-4 focus-visible:ring-accent ${
                 aberto === "conta" || conta.itens.some((i) => atual(i.href))
                   ? "border-ink bg-white text-ink"
@@ -110,9 +110,18 @@ export function BarraTopo({
           >
             {conta.avatar}
             <span className="text-base font-bold">{conta.nome}</span>
-            <span aria-hidden="true" className="text-sm leading-none">
-              {aberto === "conta" ? "▲" : "▼"}
-            </span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 20 20"
+              className={`size-4 text-ink-muted transition-transform duration-200 ${aberto === "conta" ? "rotate-180" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M5 7.5l5 5 5-5" />
+            </svg>
           </button>
         )}
         <button
