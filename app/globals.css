@@ -76,7 +76,7 @@ button {
   /* Seções com cartões: cartões lado a lado, o resto na largura toda. */
   .grade-cartoes {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(max(22rem, 30%), 1fr));
     gap: 1rem;
   }
   .grade-cartoes > :not(.cartao) {

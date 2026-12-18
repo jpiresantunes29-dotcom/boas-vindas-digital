@@ -68,7 +68,7 @@ export function ImagemDoConvite({
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-md border-2 border-border bg-white p-4">
+    <div className="cartao flex flex-col gap-3 rounded-md border-2 border-border bg-white p-4">
       <p className="font-semibold">{titulo}</p>
       <p className="text-base text-ink-muted">{explicacao}</p>
       {imagem ? (

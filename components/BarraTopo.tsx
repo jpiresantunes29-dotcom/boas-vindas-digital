@@ -50,7 +50,7 @@ export function BarraTopo({
 
   return (
     <div className="nao-imprimir relative left-1/2 w-screen -translate-x-1/2 border-b border-border bg-white">
-      <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
+      <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 lg:max-w-[min(94vw,110rem)] lg:px-8">
         <Link
           href={inicio}
           className="shrink-0 rounded-md focus:outline-none focus-visible:ring-4 focus-visible:ring-accent"
@@ -101,7 +101,7 @@ export function BarraTopo({
       </div>
 
       {aberto && (
-        <div className="mx-auto max-w-7xl px-4">
+        <div className="mx-auto max-w-7xl px-4 lg:max-w-[min(94vw,110rem)] lg:px-8">
           <button
             type="button"
             aria-label="Fechar o menu"
