@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { diaAmigavel, horaCurta, idade, nascimentoNoAno, proximoAniversario, somarDias, hojeNaIgreja } from "@/lib/equipe/datas";
 import { impedimento, montarParabens, TEXTOS_PADRAO } from "@/lib/equipe/mensagensAniversario";
-import { enderecoDaPessoa, primeiroNome, type Pessoa } from "@/lib/equipe/tipos";
+import { enderecoDaPessoa, podeTestarMensagens, primeiroNome, type Pessoa } from "@/lib/equipe/tipos";
 import { errosPorCampo, pessoaSchema, visitaSchema, celularDeAcesso } from "@/lib/equipe/validacao";
 
 const PESSOA: Pessoa = {
@@ -150,5 +150,13 @@ describe("celular digitado de jeitos diferentes", () => {
     expect(celularDeAcesso.parse("041 99888-7766")).toBe("41998887766");
     expect(celularDeAcesso.parse("+55 41 99888-7766")).toBe("41998887766");
     expect(celularDeAcesso.parse("(55) 99999-8888")).toBe("55999998888");
+  });
+});
+
+describe("podeTestarMensagens", () => {
+  it("libera o teste de mensagens só para o criador do sistema e o pastor sênior", () => {
+    expect(podeTestarMensagens({ criador: true, cargo: null })).toBe(true);
+    expect(podeTestarMensagens({ criador: false, cargo: "Pastor sênior" })).toBe(true);
+    expect(podeTestarMensagens({ criador: false, cargo: null })).toBe(false);
   });
 });
