@@ -6,7 +6,7 @@ import { after } from "next/server";
 import type { Estado } from "@/app/actions/equipe/estado";
 import { avisarEscalados, avisarResponsaveis, TEXTOS_RESPONSAVEIS, textoRespostaDoPedido } from "@/lib/equipe/avisos";
 import { banco, dados, idValido, registrar } from "@/lib/equipe/banco";
-import { ehMenor, hojeNaIgreja } from "@/lib/equipe/datas";
+import { hojeNaIgreja } from "@/lib/equipe/datas";
 import { obterPessoa } from "@/lib/equipe/pessoas";
 import { exigirResponsavel, exigirUsuario } from "@/lib/equipe/sessao";
 import { listarCasais } from "@/lib/equipe/casais";
@@ -47,9 +47,6 @@ export async function novoPedido(_anterior: Estado, formulario: FormData): Promi
   if (!pessoa) return { erro: "Escolha quem será visitado." };
   if (!pessoa.pediu_visita_em && formulario.get("aceitouVisita") !== "sim") {
     return { erro: "Confirme que a pessoa aceitou receber a visita." };
-  }
-  if (ehMenor(pessoa.data_nascimento, hojeNaIgreja()) && formulario.get("comResponsavel") !== "sim") {
-    return { erro: "Menor de 18 anos só é visitado com o responsável presente. Confirme isso." };
   }
   const existente = await pedidoEmAndamento(pessoa.id);
   if (existente) redirect(`/equipe/visitas/${existente}?aviso=ja_existe`);

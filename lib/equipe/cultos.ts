@@ -83,7 +83,7 @@ export async function destinatarios(culto: Culto, hoje: string): Promise<Pessoa[
   const vistos = new Set<string>();
 
   return pessoas.filter((p) => {
-    if (impedimento(p, hoje) !== null) return false;
+    if (impedimento(p) !== null) return false;
     const entra =
       (culto.para_membros && p.tipo === "membro") ||
       (culto.para_visitantes &&

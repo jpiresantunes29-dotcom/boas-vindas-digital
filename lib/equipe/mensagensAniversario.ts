@@ -1,4 +1,3 @@
-import { ehMenor } from "@/lib/equipe/datas";
 import { primeiroNome, type Pessoa } from "@/lib/equipe/tipos";
 
 // Regras puras dos parabéns (sem banco), usadas na tela e no envio diário.
@@ -17,12 +16,9 @@ export function montarParabens(textos: Textos, pessoa: Pick<Pessoa, "nome" | "ti
 }
 
 /** Por que a pessoa não pode receber a mensagem automática (ou null se pode). */
-export function impedimento(pessoa: Pessoa, hoje: string): string | null {
+export function impedimento(pessoa: Pessoa): string | null {
   // Quem pediu em particular para não receber: a tela não diz o motivo.
   if (pessoa.parou_mensagens_em || !pessoa.receber_mensagens) return "Não recebe mensagens automáticas";
-  if (ehMenor(pessoa.data_nascimento, hoje) && !pessoa.autorizacao_responsavel) {
-    return "Menor de idade sem autorização do responsável";
-  }
   if (!pessoa.celular) return "Sem WhatsApp cadastrado";
   return null;
 }

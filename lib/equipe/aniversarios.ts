@@ -161,7 +161,7 @@ export async function enviarAniversariosDoDia(hoje: string, pausa = PAUSA_MS) {
   if (!automatico) return resultado;
 
   const doDia = (await listarAniversariantes(hoje, hoje)).filter(
-    (a) => impedimento(a.pessoa, hoje) === null
+    (a) => impedimento(a.pessoa) === null
   );
   const ano = Number(hoje.slice(0, 4));
   for (const { pessoa } of doDia) {

@@ -112,8 +112,7 @@ export default function PaginaPrivacidade() {
         <p>
           Quem tem cadastro recebe os parabéns no dia do aniversário e pode ser procurado pela
           igreja para uma visita, um café ou um discipulado. Para parar de receber, basta avisar a
-          igreja pelo WhatsApp ou por ligação. Menores de 18 anos só recebem com autorização do
-          responsável.
+          igreja pelo WhatsApp ou por ligação.
         </p>
       </Secao>
 

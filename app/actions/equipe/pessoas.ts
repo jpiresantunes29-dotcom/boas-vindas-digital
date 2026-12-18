@@ -38,7 +38,6 @@ export async function salvarPessoa(_anterior: Estado, formulario: FormData): Pro
       : atual?.receber_mensagens
         ? (atual.parou_mensagens_em ?? new Date().toISOString())
         : (atual?.parou_mensagens_em ?? null),
-    autorizacao_responsavel: formulario.get("autorizacao_responsavel") === "sim",
     pediu_visita_em: pediuVisita ? (atual?.pediu_visita_em ?? new Date().toISOString()) : null,
     updated_at: new Date().toISOString(),
   };

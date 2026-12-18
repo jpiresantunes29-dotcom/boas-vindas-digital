@@ -59,22 +59,20 @@ describe("datas da equipe", () => {
 });
 
 describe("quem recebe parabéns", () => {
-  const hoje = "2026-12-09";
 
-  it("libera quem aceitou, é adulto e tem celular", () => {
-    expect(impedimento(PESSOA, hoje)).toBeNull();
+  it("libera quem aceitou e tem celular", () => {
+    expect(impedimento(PESSOA)).toBeNull();
   });
 
   it("respeita o pedido de parar, a falta de aceite e a falta de celular", () => {
-    expect(impedimento({ ...PESSOA, parou_mensagens_em: "2026-01-01" }, hoje)).toBe("Não recebe mensagens automáticas");
-    expect(impedimento({ ...PESSOA, receber_mensagens: false }, hoje)).toBe("Não recebe mensagens automáticas");
-    expect(impedimento({ ...PESSOA, celular: "" }, hoje)).toMatch(/Sem WhatsApp/);
+    expect(impedimento({ ...PESSOA, parou_mensagens_em: "2026-01-01" })).toBe("Não recebe mensagens automáticas");
+    expect(impedimento({ ...PESSOA, receber_mensagens: false })).toBe("Não recebe mensagens automáticas");
+    expect(impedimento({ ...PESSOA, celular: "" })).toMatch(/Sem WhatsApp/);
   });
 
-  it("exige autorização para menor de 18 anos (RN06)", () => {
-    const menor = { ...PESSOA, data_nascimento: "2012-01-01" };
-    expect(impedimento(menor, hoje)).toMatch(/Menor/);
-    expect(impedimento({ ...menor, autorizacao_responsavel: true }, hoje)).toBeNull();
+  it("menor de 18 anos recebe como qualquer pessoa", () => {
+    const menor = { ...PESSOA, data_nascimento: "2012-05-10" };
+    expect(impedimento(menor)).toBeNull();
   });
 
   it("usa o texto do tipo da pessoa e o primeiro nome", () => {

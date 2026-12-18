@@ -32,9 +32,6 @@ export function FormularioPessoa({ pessoa }: { pessoa?: Pessoa }) {
       >
         Pediu para não receber mensagens automáticas (falou com alguém da equipe)
       </Marcar>
-      <Marcar nome="autorizacao_responsavel" marcado={Boolean(pessoa?.autorizacao_responsavel)}>
-        Menor de idade: o responsável autorizou as mensagens
-      </Marcar>
 
       <Campo id="observacoes" rotulo="Observações (opcional)">
         <textarea
