@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { OpcaoToggle } from "@/components/ui/OpcaoToggle";
 import { mudarVisita, novoPedido } from "@/app/actions/equipe/visitas";
 import { CampoDia, CampoHora } from "@/components/equipe/EscolherQuando";
 import { Mensagem, useEnvio } from "@/components/equipe/formularios";
@@ -49,23 +50,17 @@ export function NovoPedido({ pessoas, pessoaInicial }: { pessoas: OpcaoPessoa[];
           />
         </Campo>
         {encontradas.slice(0, 30).map((p) => (
-          <label
+          <OpcaoToggle
             key={p.id}
-            className="flex min-h-[56px] items-center gap-3 rounded-md border-2 border-field bg-white px-4 py-2 has-[:checked]:border-ink has-[:checked]:bg-accent-soft"
-          >
-            <input
-              type="radio"
-              name="escolha"
-              className="size-6 accent-ink"
-              checked={p.id === pessoaId}
-              onChange={() => {
-                setPessoaId(p.id);
-                setEndereco(p.endereco);
-              }}
-            />
-            {p.nome}
-            {p.pediu && <span className="text-base text-ink-muted">· pediu visita</span>}
-          </label>
+            type="radio"
+            name="escolha"
+            rotulo={p.pediu ? `${p.nome} · pediu visita` : p.nome}
+            checked={p.id === pessoaId}
+            onChange={() => {
+              setPessoaId(p.id);
+              setEndereco(p.endereco);
+            }}
+          />
         ))}
         {encontradas.length === 0 && <p>Ninguém encontrado. Digite o nome na busca.</p>}
         {pessoa && !pessoa.pediu && <Marcacao nome="aceitouVisita">{pessoa.nome} aceitou receber a visita</Marcacao>}
@@ -164,9 +159,6 @@ export function MudarVisita({
 
 function Marcacao({ nome, children }: { nome: string; children: ReactNode }) {
   return (
-    <label className="flex min-h-[56px] items-center gap-3 rounded-md border-2 border-field bg-white px-4 py-2 has-[:checked]:border-ink has-[:checked]:bg-accent-soft">
-      <input type="checkbox" name={nome} value="sim" className="size-6 shrink-0 accent-ink" />
-      <span>{children}</span>
-    </label>
+    <OpcaoToggle rotulo={children} name={nome} value="sim" />
   );
 }

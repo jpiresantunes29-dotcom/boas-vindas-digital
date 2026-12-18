@@ -11,6 +11,7 @@ import { CampoDia, CampoHora } from "@/components/equipe/EscolherQuando";
 import { FormularioAcao, Mensagem, useEnvio } from "@/components/equipe/formularios";
 import { Botao } from "@/components/ui/Botao";
 import { Campo } from "@/components/ui/Campo";
+import { OpcaoToggle } from "@/components/ui/OpcaoToggle";
 import { classeTextarea } from "@/components/ui/estilos";
 import type { SituacaoVisita } from "@/lib/equipe/tipos";
 
@@ -118,13 +119,7 @@ function ComoFoi({ valores }: { valores: Record<string, string> }) {
             ["realizada", "A visita aconteceu"],
             ["remarcar", "Precisa de outro dia"],
           ].map(([valor, rotulo]) => (
-            <label
-              key={valor}
-              className="flex min-h-[56px] items-center gap-3 rounded-md border-2 border-field bg-white px-4 has-[:checked]:border-ink has-[:checked]:bg-accent-soft"
-            >
-              <input type="radio" name="resultado" value={valor} className="size-6 accent-ink" />
-              {rotulo}
-            </label>
+            <OpcaoToggle key={valor} type="radio" name="resultado" value={valor} rotulo={rotulo} />
           ))}
         </fieldset>
         <Campo id="como-foi" rotulo="Quer anotar algo? (opcional)">

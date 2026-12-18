@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type InputHTMLAttributes } from "react";
+import { OpcaoToggle } from "@/components/ui/OpcaoToggle";
 import { Campo } from "@/components/ui/Campo";
 import { CampoData } from "@/components/ui/CampoData";
 import { classeGradeOpcoes, classeInput } from "@/components/ui/estilos";
@@ -76,19 +77,14 @@ export function CamposPessoa({ pessoa, erros = {}, propria, obrigatorios }: Camp
         <legend className="mb-1 font-medium">Sexo</legend>
         <div className={classeGradeOpcoes}>
           {(["masculino", "feminino"] as const).map((sexo) => (
-            <label
+            <OpcaoToggle
               key={sexo}
-              className="flex min-h-[56px] items-center gap-3 rounded-md border-2 border-field bg-white px-4 capitalize has-[:checked]:border-ink has-[:checked]:bg-accent-soft"
-            >
-              <input
-                type="radio"
-                name="sexo"
-                value={sexo}
-                defaultChecked={pessoa?.sexo === sexo}
-                className="size-6 accent-ink"
-              />
-              {sexo}
-            </label>
+              type="radio"
+              name="sexo"
+              value={sexo}
+              defaultChecked={pessoa?.sexo === sexo}
+              rotulo={sexo === "masculino" ? "Masculino" : "Feminino"}
+            />
           ))}
         </div>
       </fieldset>
