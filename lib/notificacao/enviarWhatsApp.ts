@@ -121,6 +121,26 @@ export async function enviarMensagemWhatsApp(
   numeroDestino: string,
   mensagem: string
 ): Promise<ResultadoWhatsApp> {
+  return chamarEvolution("sendText", { number: formatarNumeroParaEvolution(numeroDestino), text: mensagem });
+}
+
+/** Envia uma imagem (JPEG em base64) com a legenda embaixo, numa tentativa só. Nunca lança. */
+export async function enviarImagemWhatsApp(
+  numeroDestino: string,
+  imagemBase64: string,
+  legenda: string
+): Promise<ResultadoWhatsApp> {
+  return chamarEvolution("sendMedia", {
+    number: formatarNumeroParaEvolution(numeroDestino),
+    mediatype: "image",
+    mimetype: "image/jpeg",
+    caption: legenda,
+    media: imagemBase64,
+    fileName: "convite.jpg",
+  });
+}
+
+async function chamarEvolution(rota: "sendText" | "sendMedia", corpo: Record<string, string>): Promise<ResultadoWhatsApp> {
   const url = process.env.EVOLUTION_API_URL;
   const apiKey = process.env.EVOLUTION_API_KEY;
   const instance = process.env.EVOLUTION_INSTANCE;
@@ -133,8 +153,7 @@ export async function enviarMensagemWhatsApp(
   }
 
   try {
-    const numero = formatarNumeroParaEvolution(numeroDestino);
-    const endpoint = `${url.replace(/\/+$/, "")}/message/sendText/${encodeURIComponent(instance)}`;
+    const endpoint = `${url.replace(/\/+$/, "")}/message/${rota}/${encodeURIComponent(instance)}`;
 
     const res = await fetch(endpoint, {
       method: "POST",
@@ -143,10 +162,7 @@ export async function enviarMensagemWhatsApp(
         // A Evolution API autentica pelo header `apikey`, não por Bearer token.
         apikey: apiKey,
       },
-      body: JSON.stringify({
-        number: numero,
-        text: mensagem,
-      }),
+      body: JSON.stringify(corpo),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
 

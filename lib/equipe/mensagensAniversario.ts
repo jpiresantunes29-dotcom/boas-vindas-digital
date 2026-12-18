@@ -18,8 +18,8 @@ export function montarParabens(textos: Textos, pessoa: Pick<Pessoa, "nome" | "ti
 
 /** Por que a pessoa não pode receber a mensagem automática (ou null se pode). */
 export function impedimento(pessoa: Pessoa, hoje: string): string | null {
-  if (pessoa.parou_mensagens_em) return "Pediu para não receber";
-  if (!pessoa.receber_mensagens) return "Não marcou que quer receber";
+  // Quem pediu em particular para não receber: a tela não diz o motivo.
+  if (pessoa.parou_mensagens_em || !pessoa.receber_mensagens) return "Não recebe mensagens automáticas";
   if (ehMenor(pessoa.data_nascimento, hoje) && !pessoa.autorizacao_responsavel) {
     return "Menor de idade sem autorização do responsável";
   }

@@ -1,5 +1,6 @@
-/** Abas da tela de aniversários. */
-export const ABAS_ANIVERSARIOS = [
-  { href: "/equipe/aniversarios", rotulo: "Aniversariantes" },
-  { href: "/equipe/aniversarios/mensagens", rotulo: "Mensagens" },
+/** Abas da área de mensagens automáticas. */
+export const ABAS_MENSAGENS = [
+  { href: "/equipe/aniversarios", rotulo: "Aniversários" },
+  { href: "/equipe/aniversarios/mensagens", rotulo: "Textos de aniversário" },
+  { href: "/equipe/convites", rotulo: "Convites de culto" },
 ];

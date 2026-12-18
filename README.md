@@ -30,8 +30,9 @@ Fechar o ciclo entre "a pessoa visitou" e "alguém da igreja falou com ela", com
 - Notificação por WhatsApp (Evolution API, opcional): ficha completa do visitante para o responsável e confirmação ao visitante, sempre enviada.
 - Tela de sucesso que já mostra cultos, contato e Instagram — substituindo o QR "Saiba Mais" do cartão físico.
 
-- **Área da equipe (`/equipe`)**: entrada com celular e senha de 6 números, perfis Responsável e Visitador, agenda e marcação de visitas, fichas, relatos e avisos por WhatsApp.
-- **Aniversários**: parabéns automáticos por WhatsApp (começa desligado), com textos editáveis.
+- **Área da equipe (`/equipe`)**: entrada com celular e senha de 6 números, perfis Responsável e Visitador, agenda, fichas, relatos e avisos por WhatsApp.
+- **Pedidos de visita com casais visitadores**: o pedido (do pastor, de um responsável ou do próprio visitante pela ficha) nasce sem dia e sem quem vai. A ficha completa vai pelo WhatsApp para os dois de cada casal ativo, com um link pessoal (`/visita/...`, sem senha). O primeiro casal que toca em "Nós vamos" fica com a visita; os outros recebem um aviso de que ela já tem visitadores, sem dizer quem. O casal combina o dia com a pessoa e só então marca dia e hora. Prazos automáticos: 48h sem casal, lembrete a todos; 72h, alerta aos responsáveis; 5 dias sem dia marcado, lembrete ao casal. Visitador só existe dentro de um casal (tela "Casais visitadores").
+- **Mensagens**: parabéns de aniversário e **convites de culto** (quarta e domingo) com imagem: de manhã o convite com a arte da semana (ou a imagem padrão do culto) e, algumas horas antes, um lembrete. Recebem os membros e os visitantes dos últimos 3 meses. Os dois começam desligados.
 - **Cadastro de membros (`/membros`)**: o próprio membro se cadastra por um link, sem duplicar quem já é visitante.
 - Guia de uso e de instalação desses módulos: [`docs/equipe.md`](docs/equipe.md).
 
@@ -152,7 +153,7 @@ A área da equipe usa ainda `CRON_SECRET` e `CHAVE_PRIMEIRO_ACESSO` (ver [`docs/
    3. [`migrations/0003_consentimento_e_cep.sql`](migrations/0003_consentimento_e_cep.sql) — CEP, opt-in de WhatsApp e data do consentimento LGPD.
 
    As três são obrigatórias: a Server Action grava todas essas colunas, e sem alguma delas o insert falha e o visitante vê a mensagem de erro. Já tem um banco rodando? Rode só as que faltam — todas usam `if not exists` e podem ser repetidas sem estrago.
-   Para a área da equipe, rode também [`migrations/0004_equipe_visitas_aniversarios.sql`](migrations/0004_equipe_visitas_aniversarios.sql).
+   Para a área da equipe, rode também as migrations de `0004` a `0012`, em ordem. A [`0012`](migrations/0012_casais_pedidos_convites.sql) cria os casais, os pedidos sem dia, os convites de culto e o agendador que chama `/api/cron/agendador` a cada 15 minutos.
 3. Confirme em **Table Editor** que a tabela `visitantes` foi criada com Row Level Security **ativado** e nenhuma policy de `anon` — toda escrita deve passar pela Server Action, nunca diretamente do navegador.
 4. Copie a URL do projeto e a `service_role key` para o `.env.local`.
 

@@ -6,7 +6,7 @@ import { Campo } from "@/components/ui/Campo";
 import { classeTextarea } from "@/components/ui/estilos";
 import { lerConfiguracoes } from "@/lib/equipe/aniversarios";
 import { exigirResponsavel } from "@/lib/equipe/sessao";
-import { ABAS_ANIVERSARIOS } from "@/lib/equipe/telas";
+import { ABAS_MENSAGENS } from "@/lib/equipe/telas";
 
 export const metadata: Metadata = { title: "Mensagens de aniversário" };
 
@@ -18,8 +18,8 @@ export default async function PaginaMensagensAniversario() {
 
   return (
     <>
-      <Titulo>Aniversários</Titulo>
-      <Abas itens={ABAS_ANIVERSARIOS} atual="/equipe/aniversarios/mensagens" />
+      <Titulo>Mensagens</Titulo>
+      <Abas itens={ABAS_MENSAGENS} atual="/equipe/aniversarios/mensagens" />
 
       <Secao titulo="Envio automático">
         <Cartao>

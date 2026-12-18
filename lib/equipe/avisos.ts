@@ -2,6 +2,7 @@ import "server-only";
 import { enviarOuGuardar } from "@/lib/notificacao/filaWhatsApp";
 import { obterUrlSite } from "@/lib/seo/siteUrl";
 import { diaPorExtenso, horaCurta } from "@/lib/equipe/datas";
+import { linkPessoal } from "@/lib/equipe/links";
 import { listarEquipe } from "@/lib/equipe/visitas";
 import { primeiroNome, type Escalado, type VisitaCompleta } from "@/lib/equipe/tipos";
 
@@ -11,9 +12,15 @@ export type MotivoAviso = "marcada" | "mudou" | "cancelada" | "retirado" | "lemb
 
 /** "na terça-feira, 20 de maio, às 19h30" (ou "no sábado…", "no domingo…"). */
 export function quando(visita: Pick<VisitaCompleta, "data" | "hora">): string {
+  if (!visita.data || !visita.hora) return "ainda sem dia marcado";
   const dia = diaPorExtenso(visita.data);
   const artigo = /^(sábado|domingo)/.test(dia) ? "no" : "na";
   return `${artigo} ${dia}, às ${horaCurta(visita.hora)}`;
+}
+
+/** ", que estava marcada na sexta…," ou nada, quando ainda não tinha dia. */
+function queEstavaMarcada(visita: Pick<VisitaCompleta, "data" | "hora">): string {
+  return visita.data ? `, que estava marcada ${quando(visita)},` : "";
 }
 
 function linkDaVisita(visita: VisitaCompleta): string {
@@ -23,7 +30,8 @@ function linkDaVisita(visita: VisitaCompleta): string {
 export function textoDoAviso(
   motivo: MotivoAviso,
   visita: VisitaCompleta,
-  destinatario: Pick<Escalado, "equipe_id" | "nome">
+  destinatario: Pick<Escalado, "equipe_id" | "nome">,
+  link: string = linkDaVisita(visita)
 ): string {
   const colegas = visita.equipe
     .filter((e) => e.equipe_id !== destinatario.equipe_id)
@@ -38,25 +46,25 @@ export function textoDoAviso(
     marcada: [
       `Tem uma visita para você 🏠 Vamos visitar ${pessoa} ${quando(visita)}, no endereço ${visita.endereco}.`,
       companhia,
-      `Consegue ir? Toque no link para responder e ver todos os detalhes:\n${linkDaVisita(visita)}`,
+      `Consegue ir? Toque no link para responder e ver todos os detalhes:\n${link}`,
     ],
     mudou: [
       `A visita para ${pessoa} mudou 🔄 Agora ela fica ${quando(visita)}, no endereço ${visita.endereco}.`,
       companhia,
-      `Confere se você ainda consegue ir e responde por aqui:\n${linkDaVisita(visita)}`,
+      `Confere se você ainda consegue ir e responde por aqui:\n${link}`,
     ],
     lembrete: [
       `Passando para lembrar ⏰ Amanhã tem a visita para ${pessoa}, ${quando(visita)}, no endereço ${visita.endereco}.`,
       companhia,
-      `Os detalhes estão aqui:\n${linkDaVisita(visita)}`,
+      `Os detalhes estão aqui:\n${link}`,
       "Que Deus abençoe esse encontro! 🙏",
     ],
     retirado: [
-      `Passando para avisar que você não precisa mais ir à visita para ${pessoa}, que estava marcada ${quando(visita)}.`,
+      `Passando para avisar que você não precisa mais ir à visita para ${pessoa}${queEstavaMarcada(visita).replace(/,$/, "")}.`,
       "Obrigado pela disponibilidade! 🙏",
     ],
     cancelada: [
-      `A visita para ${pessoa}, que estava marcada ${quando(visita)}, foi cancelada ❌ Você não precisa ir.`,
+      `A visita para ${pessoa}${queEstavaMarcada(visita)} foi cancelada ❌ Você não precisa ir.`,
       "Obrigado pela disponibilidade! 🙏",
     ],
   };
@@ -78,7 +86,7 @@ export const TEXTOS_RESPONSAVEIS = {
   naoPodeIr: (autor: string, visita: VisitaCompleta) =>
     `${autor} avisou que não vai conseguir ir à visita para ${resumo(visita)} ⚠️\n\nTalvez seja preciso chamar outra pessoa. Dá uma olhada aqui:`,
   remarcar: (visita: VisitaCompleta) =>
-    `A visita para *${visita.pessoa.nome}*, que estava marcada ${quando(visita)}, precisa ser remarcada 🔁\n\nQuando puder, escolha uma nova data aqui:`,
+    `A visita para *${visita.pessoa.nome}*${queEstavaMarcada(visita)} precisa de outro dia 🔁 O mesmo casal vai combinar de novo com a pessoa.\n\nDá para acompanhar por aqui:`,
   pedidoDeMudanca: (autor: string, visita: VisitaCompleta, pedido: string) =>
     `${autor} pediu uma mudança na visita para ${resumo(visita)} ✋ A mensagem foi:\n\n_"${pedido}"_\n\nVocê pode aprovar ou recusar por aqui:`,
 };
@@ -115,7 +123,8 @@ export async function avisarEscalados(
   let falhas = 0;
   for (const pessoa of destinatarios) {
     if (!pessoa.celular) continue;
-    const resultado = await enviarOuGuardar(pessoa.celular, textoDoAviso(motivo, visita, pessoa));
+    const link = await linkPessoal(visita.id, pessoa.equipe_id);
+    const resultado = await enviarOuGuardar(pessoa.celular, textoDoAviso(motivo, visita, pessoa, link));
     if (resultado === "falhou") falhas++;
   }
   return falhas;

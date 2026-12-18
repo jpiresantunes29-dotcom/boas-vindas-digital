@@ -1,5 +1,6 @@
 import "server-only";
 import { banco, dados, emBlocos, idValido } from "@/lib/equipe/banco";
+import { listarCasais } from "@/lib/equipe/casais";
 import type {
   Escalado,
   MembroEquipe,
@@ -24,7 +25,8 @@ export async function listarEquipe(): Promise<MembroEquipe[]> {
 async function completar(visitas: Visita[]): Promise<VisitaCompleta[]> {
   if (visitas.length === 0) return [];
   const ids = visitas.map((v) => v.id);
-  const [pessoas, escalas, equipe] = await Promise.all([
+  const equipe = await listarEquipe();
+  const [pessoas, escalas, casais] = await Promise.all([
     emBlocos(
       [...new Set(visitas.map((v) => v.pessoa_id))],
       async (bloco) => dados(await banco().from("pessoas").select("*").in("id", bloco)) as Pessoa[]
@@ -39,8 +41,9 @@ async function completar(visitas: Visita[]): Promise<VisitaCompleta[]> {
             .in("visita_id", bloco)
         ) as (Omit<Escalado, "nome" | "celular" | "foto_em"> & { visita_id: string })[]
     ),
-    listarEquipe(),
+    listarCasais(equipe),
   ]);
+  const casalPorId = new Map(casais.map((c) => [c.id, c]));
 
   const pessoaPorId = new Map(pessoas.map((p) => [p.id, p]));
   const equipePorId = new Map(equipe.map((m) => [m.id, m]));
@@ -48,6 +51,7 @@ async function completar(visitas: Visita[]): Promise<VisitaCompleta[]> {
   return visitas.map((visita) => ({
     ...visita,
     pessoa: pessoaPorId.get(visita.pessoa_id)!,
+    casal: (visita.casal_id && casalPorId.get(visita.casal_id)) || null,
     equipe: escalas
       .filter((e) => e.visita_id === visita.id)
       .map((e) => ({
@@ -74,7 +78,9 @@ export async function listarVisitas(filtro: Filtro = {}): Promise<VisitaCompleta
   if (filtro.ate) consulta = consulta.lte("data", filtro.ate);
   if (filtro.situacoes) consulta = consulta.in("situacao", filtro.situacoes);
   if (filtro.pessoaId) consulta = consulta.eq("pessoa_id", filtro.pessoaId);
-  const visitas = dados(await consulta.order("data").order("hora")) as Visita[];
+  const visitas = dados(
+    await consulta.order("data", { nullsFirst: true }).order("hora").order("created_at")
+  ) as Visita[];
   return completar(visitas);
 }
 

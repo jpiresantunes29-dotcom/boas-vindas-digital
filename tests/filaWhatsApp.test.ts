@@ -37,6 +37,10 @@ function consulta(nome: string) {
     lt: (c: string, v: string) => (filtros.push((l) => String(l[c] ?? "") < v), q),
     lte: (c: string, v: string) => (filtros.push((l) => String(l[c] ?? "") <= v), q),
     order: () => q,
+    maybeSingle: () => ({
+      then: (ok: (r: unknown) => unknown) =>
+        Promise.resolve(executar()).then((r) => ok({ ...r, data: (r.data as Linha[] | null)?.[0] ?? null })),
+    }),
     limit: (n: number) => ((limite = n), q),
     then: (ok: (r: unknown) => unknown) => Promise.resolve(executar()).then(ok),
   };
@@ -192,5 +196,38 @@ describe("enviarOuGuardar: botão apertado", () => {
     fetchMock.mockImplementationOnce(semResposta).mockImplementation(enviou);
     expect(await enviarOuGuardar("41999990001", "a")).toBe("na_fila");
     expect(await enviarOuGuardar("41999990002", "b", undefined, { tentarAgora: true })).toBe("enviada");
+  });
+});
+
+describe("convite de culto com imagem", () => {
+  it("manda a imagem com a legenda e marca a pessoa como enviada", async () => {
+    tabelas.imagens_culto = [{ id: "img1", imagem: "BASE64" }];
+    tabelas.envios_culto_pessoas = [{ envio_id: "e1", pessoa_id: "p1", situacao: "na_fila" }];
+    tabelas.fila_whatsapp = [
+      {
+        id: "f1",
+        destino: "41999990000",
+        texto: "Oi, Maria! Hoje tem culto.",
+        origem: "culto:e1:p1",
+        midia: "imagem_culto:img1",
+        situacao: "pendente",
+        tentativas: 0,
+        proxima_em: new Date(0).toISOString(),
+        created_at: new Date(0).toISOString(),
+      },
+    ];
+    fetchMock.mockImplementation(enviou);
+
+    await rodar(processarFila());
+
+    const envio = fetchMock.mock.calls.find(([url]) => String(url).includes("sendMedia"));
+    expect(envio).toBeDefined();
+    expect(JSON.parse(String(envio![1]!.body))).toMatchObject({
+      number: "5541999990000",
+      mediatype: "image",
+      caption: "Oi, Maria! Hoje tem culto.",
+      media: "BASE64",
+    });
+    expect(tabelas.envios_culto_pessoas[0].situacao).toBe("enviada");
   });
 });

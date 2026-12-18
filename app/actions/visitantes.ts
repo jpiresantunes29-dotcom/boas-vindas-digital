@@ -2,7 +2,11 @@
 
 import { headers } from "next/headers";
 import { after } from "next/server";
-import { visitanteSchema, type VisitanteInput } from "@/lib/validacao/visitanteSchema";
+import { visitanteSchema, type VisitanteInput, type VisitanteValidado } from "@/lib/validacao/visitanteSchema";
+import { convidarCasais, criarPedido, pedidoEmAndamento } from "@/lib/equipe/pedidos";
+import { acharPessoa } from "@/lib/equipe/pessoas";
+import { enderecoDaPessoa } from "@/lib/equipe/tipos";
+import { obterVisita } from "@/lib/equipe/visitas";
 import { criarClienteSupabaseAdmin } from "@/lib/supabase/client";
 import { notificarNovoVisitante } from "@/lib/notificacao/enviarEmail";
 import { notificarResponsavel, notificarVisitante } from "@/lib/notificacao/filaWhatsApp";
@@ -167,6 +171,9 @@ export async function cadastrarVisitante(dados: VisitanteInput): Promise<Resulta
   after(async () => {
     const envios: Promise<void>[] = [notificarNovoVisitante(visitante, recorrente)];
 
+    // Pediu visita no formulário: o pedido já vai para os casais.
+    if (visitante.desejaReceberVisita) envios.push(pedirVisitaPelaFicha(visitante));
+
     envios.push(notificarVisitante(visitante.nome, visitante.celular));
 
     // Cada responsável recebe a própria mensagem, em envios independentes.
@@ -185,4 +192,26 @@ export async function cadastrarVisitante(dados: VisitanteInput): Promise<Resulta
   });
 
   return { ok: true, nome: visitante.nome, recorrente };
+}
+
+// ---------------------------------------------------------------------------
+// Pedido de visita feito pela ficha
+// ---------------------------------------------------------------------------
+
+async function pedirVisitaPelaFicha(visitante: VisitanteValidado): Promise<void> {
+  const pessoa = await acharPessoa({
+    nome: visitante.nome,
+    celular: visitante.celular,
+    data_nascimento: visitante.dataNascimento,
+  });
+  if (!pessoa || (await pedidoEmAndamento(pessoa.id))) return;
+  const id = await criarPedido({
+    pessoaId: pessoa.id,
+    endereco: enderecoDaPessoa(pessoa),
+    observacao: null,
+    criadoPor: null,
+    origem: "ficha",
+  });
+  const visita = await obterVisita(id);
+  if (visita) await convidarCasais(visita);
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { adicionarVoluntario, alterarVoluntario } from "@/app/actions/equipe/voluntarios";
 import { FormularioAcao } from "@/components/equipe/formularios";
 import { Iniciais } from "@/components/equipe/fichas";
@@ -8,6 +9,7 @@ import { Campo } from "@/components/ui/Campo";
 import { classeBotao, classeInput } from "@/components/ui/estilos";
 import { exigirResponsavel } from "@/lib/equipe/sessao";
 import { descreverPapel, protegido } from "@/lib/equipe/tipos";
+import { casalDe, listarCasais } from "@/lib/equipe/casais";
 import { listarEquipe } from "@/lib/equipe/visitas";
 
 export const metadata: Metadata = { title: "Equipe" };
@@ -15,11 +17,12 @@ export const metadata: Metadata = { title: "Equipe" };
 export default async function PaginaVoluntarios() {
   await exigirResponsavel();
   const equipe = await listarEquipe();
+  const casais = await listarCasais(equipe);
 
   return (
     <>
       <Titulo>Equipe</Titulo>
-      <p className="text-base text-ink-muted">Quem entra nesta área: responsáveis e visitadores.</p>
+      <p className="text-base text-ink-muted">Quem entra nesta área: responsáveis e os casais visitadores.</p>
 
       <Secao titulo={`Pessoas da equipe (${equipe.length})`}>
         {equipe.map((m) => {
@@ -54,7 +57,7 @@ export default async function PaginaVoluntarios() {
                   {m.ativo && operacao("senha", "Criar senha nova")}
                   {!protegido(m) &&
                     (responsavel
-                      ? operacao("tornarVisitador", "Passar para visitador")
+                      ? casalDe(casais, m.id) && operacao("tornarVisitador", "Passar para visitador")
                       : operacao("tornarResponsavel", "Passar para responsável"))}
                   {!protegido(m) &&
                     (m.ativo
@@ -78,16 +81,14 @@ export default async function PaginaVoluntarios() {
           <Campo id="celular" rotulo="Celular com DDD">
             <input id="celular" name="celular" type="tel" className={classeInput} />
           </Campo>
-          <Campo
-            id="papel"
-            rotulo="O que ela faz?"
-            dica="O responsável marca visitas e cuida das mensagens. O visitador visita."
-          >
-            <select id="papel" name="papel" className={classeInput}>
-              <option value="visitador">Visitador</option>
-              <option value="responsavel">Responsável</option>
-            </select>
-          </Campo>
+          <input type="hidden" name="papel" value="responsavel" />
+          <p className="text-base text-ink-muted">
+            Aqui entram os responsáveis. Visitadores entram em casal, na tela{" "}
+            <Link href="/equipe/casais" className="underline underline-offset-4">
+              Casais visitadores
+            </Link>
+            .
+          </p>
         </FormularioAcao>
       </Secao>
 

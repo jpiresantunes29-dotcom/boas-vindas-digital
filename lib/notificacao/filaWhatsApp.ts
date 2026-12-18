@@ -3,6 +3,7 @@ import { banco, dados } from "@/lib/equipe/banco";
 import type { VisitanteValidado } from "@/lib/validacao/visitanteSchema";
 import {
   acordarWhatsApp,
+  enviarImagemWhatsApp,
   enviarMensagemWhatsApp,
   montarMensagemResponsavel,
   montarMensagemVisitante,
@@ -25,6 +26,7 @@ type ItemFila = {
   destino: string;
   texto: string;
   origem: string | null;
+  midia: string | null;
   tentativas: number;
 };
 
@@ -105,9 +107,20 @@ export async function notificarResponsavel(
 // Processar a fila
 // ---------------------------------------------------------------------------
 
-/** Aniversário enviado pela fila: atualiza a situação mostrada na tela. */
+/** Aniversário ou convite enviado pela fila: atualiza a situação mostrada na tela. */
 async function avisarOrigem(origem: string | null, erro: string | null) {
   const [tipo, pessoaId, ano] = (origem ?? "").split(":");
+  if (tipo === "culto" && pessoaId && ano) {
+    // origem = culto:<envio>:<pessoa>
+    dados(
+      await banco()
+        .from("envios_culto_pessoas")
+        .update({ situacao: erro ? "falhou" : "enviada" })
+        .eq("envio_id", pessoaId)
+        .eq("pessoa_id", ano)
+    );
+    return;
+  }
   if (tipo !== "aniversario" || !pessoaId || !ano) return;
   dados(
     await banco()
@@ -121,6 +134,23 @@ async function avisarOrigem(origem: string | null, erro: string | null) {
       .eq("tipo", "aniversario")
       .eq("ano", Number(ano))
   );
+}
+
+/** Imagens repetem muito (o mesmo convite para todos): guarda a última lida. */
+let imagemEmCache: { ref: string; base64: string } | null = null;
+
+async function enviarItem(item: ItemFila) {
+  const [tipo, id] = (item.midia ?? "").split(":");
+  if (tipo !== "imagem_culto" || !id) return enviarMensagemWhatsApp(item.destino, item.texto);
+  if (imagemEmCache?.ref !== item.midia) {
+    const linha = dados(
+      await banco().from("imagens_culto").select("imagem").eq("id", id).maybeSingle()
+    ) as { imagem: string } | null;
+    // A imagem foi trocada ou apagada depois: vai só o texto.
+    if (!linha) return enviarMensagemWhatsApp(item.destino, item.texto);
+    imagemEmCache = { ref: item.midia!, base64: linha.imagem };
+  }
+  return enviarImagemWhatsApp(item.destino, imagemEmCache.base64, item.texto);
 }
 
 async function atualizar(id: string, mudancas: Record<string, unknown>) {
@@ -156,7 +186,7 @@ export async function processarFila() {
       .update({ situacao: "enviando", tentou_em: new Date().toISOString() })
       .in("id", devidos.map((d) => d.id))
       .eq("situacao", "pendente")
-      .select("id, destino, texto, origem, tentativas")
+      .select("id, destino, texto, origem, midia, tentativas")
   ) as ItemFila[];
   // Envia na ordem em que as mensagens chegaram (a mesma da consulta acima).
   const ordem = devidos.map((d) => d.id);
@@ -174,7 +204,7 @@ export async function processarFila() {
       continue;
     }
 
-    const envio = await enviarMensagemWhatsApp(item.destino, item.texto);
+    const envio = await enviarItem(item);
     const tentativas = item.tentativas + 1;
 
     if (envio.sucesso) {

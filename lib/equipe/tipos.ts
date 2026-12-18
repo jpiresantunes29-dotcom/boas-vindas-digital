@@ -39,9 +39,18 @@ export type Pessoa = {
   created_at: string;
 };
 
-export type SituacaoVisita = "marcada" | "confirmada" | "realizada" | "remarcar" | "cancelada";
+export type SituacaoVisita =
+  | "aguardando"
+  | "em_contato"
+  | "marcada"
+  | "confirmada"
+  | "realizada"
+  | "remarcar"
+  | "cancelada";
 
 export const SITUACAO_ROTULOS: Record<SituacaoVisita, string> = {
+  aguardando: "Esperando um casal",
+  em_contato: "Combinando o dia",
   marcada: "Marcada",
   confirmada: "Confirmada",
   realizada: "Realizada",
@@ -49,22 +58,57 @@ export const SITUACAO_ROTULOS: Record<SituacaoVisita, string> = {
   cancelada: "Cancelada",
 };
 
-/** Visitas que ainda vão acontecer. */
+/** Visitas com dia marcado que ainda vão acontecer. */
 export const SITUACOES_ABERTAS: SituacaoVisita[] = ["marcada", "confirmada"];
+
+/** Pedidos de visita ainda sem dia: esperando um casal ou combinando com a pessoa. */
+export const SITUACOES_PEDIDO: SituacaoVisita[] = ["aguardando", "em_contato"];
+
+/** Tudo o que ainda não terminou. */
+export const SITUACOES_EM_ANDAMENTO: SituacaoVisita[] = [...SITUACOES_PEDIDO, ...SITUACOES_ABERTAS, "remarcar"];
 
 export type Resposta = "pendente" | "vou" | "nao_posso";
 
 export type Visita = {
   id: string;
   pessoa_id: string;
-  data: string;
-  hora: string;
+  /** Nulos enquanto o casal ainda combina o dia com a pessoa. */
+  data: string | null;
+  hora: string | null;
   endereco: string;
   observacao: string | null;
   situacao: SituacaoVisita;
   lembrete_enviado_em: string | null;
   created_at: string;
+  casal_id?: string | null;
+  origem?: string | null;
+  assumida_em?: string | null;
+  lembrete_casais_em?: string | null;
+  alerta_pastor_em?: string | null;
+  lembrete_data_em?: string | null;
 };
+
+/** Visita que já tem dia e hora. */
+export type VisitaComDia = Visita & { data: string; hora: string };
+
+export function temDia<T extends Visita>(v: T): v is T & { data: string; hora: string } {
+  return Boolean(v.data && v.hora);
+}
+
+export type MembroDoCasal = Pick<MembroEquipe, "id" | "nome" | "celular" | "foto_em" | "ativo">;
+
+export type Casal = {
+  id: string;
+  ativo: boolean;
+  ele: MembroDoCasal;
+  ela: MembroDoCasal;
+  created_at: string;
+};
+
+/** "João & Maria". */
+export function nomeDoCasal(casal: Pick<Casal, "ele" | "ela">): string {
+  return `${primeiroNome(casal.ele.nome)} & ${primeiroNome(casal.ela.nome)}`;
+}
 
 export type Escalado = {
   equipe_id: string;
@@ -74,7 +118,7 @@ export type Escalado = {
   foto_em: string | null;
 };
 
-export type VisitaCompleta = Visita & { pessoa: Pessoa; equipe: Escalado[] };
+export type VisitaCompleta = Visita & { pessoa: Pessoa; equipe: Escalado[]; casal: Casal | null };
 
 /** "Pastor sênior | Responsável", "Criador do sistema | Responsável" ou só o papel. */
 export function descreverPapel(m: Pick<MembroEquipe, "papel" | "criador" | "cargo">): string {

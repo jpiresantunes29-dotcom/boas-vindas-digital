@@ -7,6 +7,7 @@ import { gerarSenha, protegerSenha } from "@/lib/equipe/senha";
 import { exigirResponsavel } from "@/lib/equipe/sessao";
 import { celularDeAcesso, lerFormulario } from "@/lib/equipe/validacao";
 import { protegido } from "@/lib/equipe/tipos";
+import { casalDe, listarCasais } from "@/lib/equipe/casais";
 import { listarEquipe } from "@/lib/equipe/visitas";
 
 const atualizarTela = () => revalidatePath("/equipe", "layout");
@@ -29,7 +30,8 @@ export async function adicionarVoluntario(_anterior: Estado, formulario: FormDat
       .insert({
         nome,
         celular,
-        papel: campos.papel === "responsavel" ? "responsavel" : "visitador",
+        // Visitador só existe em casal (tela Casais visitadores).
+        papel: "responsavel",
         senha_hash: await protegerSenha(senha),
       })
       .select("id")
@@ -71,6 +73,10 @@ export async function alterarVoluntario(_anterior: Estado, formulario: FormData)
   };
   const mudanca = mudancas[operacao];
   if (!mudanca) return { erro: "Opção desconhecida." };
+
+  if (operacao === "tornarVisitador" && !casalDe(await listarCasais(equipe), alvo.id)) {
+    return { erro: "Visitador só existe em casal. Cadastre o casal na tela Casais visitadores." };
+  }
 
   const perdeResponsavel = operacao === "desativar" || operacao === "tornarVisitador";
   const outrosResponsaveis = equipe.filter(

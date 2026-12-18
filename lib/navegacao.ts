@@ -18,7 +18,6 @@ export function paginasDaEquipe(papel: Papel): ItemMenu[] {
   if (papel === "visitador") {
     return [
       { href: "/equipe", rotulo: "Minhas visitas" },
-      { href: "/equipe/visitas/nova", rotulo: "Marcar visita" },
       { href: "/equipe/agenda", rotulo: "Agenda" },
       { href: "/equipe/pessoas", rotulo: "Pessoas" },
       { href: "/sistemas", rotulo: "Nossos sistemas", curto: "Sistemas" },
@@ -27,11 +26,11 @@ export function paginasDaEquipe(papel: Papel): ItemMenu[] {
   }
   return [
     { href: "/equipe", rotulo: "Início" },
-    { href: "/equipe/visitas/nova", rotulo: "Marcar visita" },
+    { href: "/equipe/visitas/nova", rotulo: "Pedir visita" },
     { href: "/equipe/agenda", rotulo: "Agenda" },
     { href: "/equipe/pessoas", rotulo: "Pessoas" },
-    { href: "/equipe/aniversarios", rotulo: "Aniversariantes", curto: "Aniversários" },
-    { href: "/equipe/aniversarios/mensagens", rotulo: "Mensagens de aniversário", curto: "Mensagens" },
+    { href: "/equipe/casais", rotulo: "Casais visitadores", curto: "Casais" },
+    { href: "/equipe/aniversarios", rotulo: "Mensagens: aniversários e convites de culto", curto: "Mensagens" },
     { href: "/equipe/voluntarios", rotulo: "Equipe" },
     { href: "/sistemas", rotulo: "Nossos sistemas", curto: "Sistemas" },
     { href: "/equipe/minha-senha", rotulo: "Meu perfil" },
