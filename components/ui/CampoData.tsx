@@ -15,6 +15,7 @@ type CampoDataProps = {
   obrigatorio?: boolean;
   /** Preenchimento automático só faz sentido na data da própria pessoa. */
   propria?: boolean;
+  pendente?: boolean;
 };
 
 // ---------------------------------------------------------------------------
@@ -59,6 +60,7 @@ export function CampoData({
   erro,
   obrigatorio,
   propria,
+  pendente,
 }: CampoDataProps) {
   const [texto, setTexto] = useState(() => paraTela(valorInicial));
 
@@ -70,7 +72,7 @@ export function CampoData({
   }
 
   return (
-    <Campo id={id} rotulo={rotulo} erro={erro} obrigatorio={obrigatorio}>
+    <Campo id={id} rotulo={rotulo} erro={erro} obrigatorio={obrigatorio} pendente={pendente}>
       <input
         id={id}
         type="text"

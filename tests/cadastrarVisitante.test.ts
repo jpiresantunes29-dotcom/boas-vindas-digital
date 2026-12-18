@@ -40,8 +40,9 @@ vi.mock("@/lib/supabase/client", () => ({
 vi.mock("@/lib/seguranca/rateLimit", () => ({
   excedeuLimite: mocks.excedeuLimite,
 }));
-vi.mock("@/lib/notificacao/enviarEmail", () => ({
+vi.mock("@/lib/notificacao/emailsDoSistema", () => ({
   notificarNovoVisitante: mocks.notificarNovoVisitante,
+  boasVindasPorEmail: vi.fn(async () => {}),
 }));
 vi.mock("@/lib/notificacao/filaWhatsApp", () => ({
   notificarVisitante: mocks.notificarVisitante,
@@ -56,7 +57,7 @@ const MENSAGEM_ERRO_GENERICA =
 const DADOS_VALIDOS: VisitanteInput = {
   nome: "Maria da Silva",
   celular: "(41) 99747-9889",
-  email: "",
+  email: "maria@exemplo.com",
   sexo: "feminino",
   dataNascimento: "1990-05-20",
   cep: "81000-000",

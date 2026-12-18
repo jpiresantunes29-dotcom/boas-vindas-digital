@@ -15,6 +15,7 @@ import {
   formatarData,
   linkWhatsAppVisitante,
   montarFichaVisitante,
+  type ItemFicha,
 } from "@/lib/notificacao/fichaVisitante";
 
 /**
@@ -285,6 +286,44 @@ const TITULO_MEMBRO: Record<SituacaoAnterior, string> = {
   membro: "Membro enviou o cadastro de novo",
 };
 
+/** Ficha do membro (rótulo + valor), a mesma no WhatsApp e no e-mail. */
+export function fichaMembro(membro: FichaMembro): ItemFicha[] {
+  const endereco = [
+    [membro.endereco, membro.numero].filter(Boolean).join(", "),
+    membro.complemento,
+    membro.bairro,
+    membro.cidade,
+    membro.cep && `CEP ${formatarCep(membro.cep)}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const sexo = membro.sexo === "masculino" ? "Masculino" : membro.sexo === "feminino" ? "Feminino" : null;
+  const comoConheceu =
+    membro.como_conheceu &&
+    (membro.como_conheceu === "outro" && membro.como_conheceu_outro
+      ? `Outro — ${membro.como_conheceu_outro}`
+      : COMO_CONHECEU_ROTULOS[membro.como_conheceu]);
+
+  const itens: [string, string | null | undefined | false, string?][] = [
+    ["Nome", membro.nome.trim()],
+    ["Celular", formatarCelular(membro.celular), linkWhatsAppVisitante(membro.celular)],
+    ["E-mail", membro.email, membro.email ? `mailto:${membro.email}` : undefined],
+    ["Sexo", sexo],
+    ["Estado civil", membro.estado_civil && ESTADO_CIVIL_ROTULOS[membro.estado_civil]],
+    ["Data de nascimento", membro.data_nascimento && formatarData(membro.data_nascimento)],
+    ["Endereço", endereco],
+    ["Tipo de moradia", membro.tipo_moradia && TIPO_MORADIA_ROTULOS[membro.tipo_moradia]],
+    ["Como conheceu a igreja", comoConheceu],
+    ["Convidado por", membro.convidado_por],
+    ["Gostaria de", membro.quer_visita && "Receber visita"],
+    ["Pedido de oração", membro.pedido_oracao],
+  ];
+  return itens.filter(([, valor]) => valor).map(([rotulo, valor, link]) => ({ rotulo, valor: valor as string, link }));
+}
+
+export const TITULO_FICHA_MEMBRO = TITULO_MEMBRO;
+export const AVISO_VIROU_MEMBRO = "Já tinha ficha como visitante; agora a ficha está como membro.";
+
 /** Ficha do membro para os responsáveis, em lista, como a do visitante. */
 export function montarMensagemResponsavelMembro(
   membro: FichaMembro,
@@ -297,43 +336,15 @@ export function montarMensagemResponsavelMembro(
     hour: "2-digit",
     minute: "2-digit",
   });
-  const endereco = [
-    [membro.endereco, membro.numero].filter(Boolean).join(", "),
-    membro.complemento,
-    membro.bairro,
-    membro.cidade,
-    membro.cep && `CEP ${formatarCep(membro.cep)}`,
-  ]
-    .filter(Boolean)
-    .join(", ");
-  const sexo = membro.sexo === "masculino" ? "Masculino" : membro.sexo === "feminino" ? "Feminino" : null;
-
-  const comoConheceu =
-    membro.como_conheceu &&
-    (membro.como_conheceu === "outro" && membro.como_conheceu_outro
-      ? `Outro — ${membro.como_conheceu_outro}`
-      : COMO_CONHECEU_ROTULOS[membro.como_conheceu]);
-
-  const linhas = [
-    `*Nome:* ${membro.nome.trim()}`,
-    `*Celular:* ${formatarCelular(membro.celular)}`,
-    membro.email && `*E-mail:* ${membro.email}`,
-    sexo && `*Sexo:* ${sexo}`,
-    membro.estado_civil && `*Estado civil:* ${ESTADO_CIVIL_ROTULOS[membro.estado_civil]}`,
-    membro.data_nascimento && `*Data de nascimento:* ${formatarData(membro.data_nascimento)}`,
-    endereco && `*Endereço:* ${endereco}`,
-    membro.tipo_moradia && `*Tipo de moradia:* ${TIPO_MORADIA_ROTULOS[membro.tipo_moradia]}`,
-    comoConheceu && `*Como conheceu a igreja:* ${comoConheceu}`,
-    membro.convidado_por && `*Convidado por:* ${membro.convidado_por}`,
-    membro.quer_visita && `*Gostaria de:* Receber visita`,
-    membro.pedido_oracao && `*Pedido de oração:*\n${membro.pedido_oracao}`,
-  ].filter(Boolean) as string[];
+  const linhas = fichaMembro(membro).map(({ rotulo, valor }) =>
+    rotulo === "Pedido de oração" ? `*${rotulo}:*\n${valor}` : `*${rotulo}:* ${valor}`
+  );
 
   return [
     `📋 *${TITULO_MEMBRO[antes]}* — ${data} às ${hora}`,
     "",
     ...linhas,
-    ...(antes === "visitante" ? ["", "⟳ Já tinha ficha como visitante; agora a ficha está como membro."] : []),
+    ...(antes === "visitante" ? ["", `⟳ ${AVISO_VIROU_MEMBRO}`] : []),
     "",
     `💬 Falar com ${primeiroNome(membro.nome)} no WhatsApp: ${linkWhatsAppVisitante(membro.celular)}`,
   ].join("\n");

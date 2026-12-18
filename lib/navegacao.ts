@@ -5,7 +5,15 @@ import type { Papel } from "@/lib/equipe/tipos";
  * `detalhe` aparece embaixo do nome, no menu (☰), dizendo o que tem dentro.
  * `inclui` são os outros endereços que fazem parte do mesmo item (as abas dele).
  */
-export type ItemMenu = { href: string; rotulo: string; curto?: string; detalhe?: string; inclui?: string[] };
+export type ItemMenu = {
+  href: string;
+  rotulo: string;
+  curto?: string;
+  detalhe?: string;
+  inclui?: string[];
+  /** Bolinha vermelha: algo para resolver nesta página (como o cadastro incompleto). */
+  pendente?: boolean;
+};
 
 // ---------------------------------------------------------------------------
 // Páginas que aparecem no menu (☰) do topo

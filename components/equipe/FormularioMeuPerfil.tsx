@@ -2,21 +2,19 @@
 
 import { salvarMeuPerfil } from "@/app/actions/equipe/perfil";
 import { CamposPessoa } from "@/components/equipe/CamposPessoa";
-import { ComoConheceu } from "@/components/equipe/FormularioMembro";
 import { Mensagem, useEnvio } from "@/components/equipe/formularios";
 import { Botao } from "@/components/ui/Botao";
 import { Campo } from "@/components/ui/Campo";
 import { classeTextarea } from "@/components/ui/estilos";
 import type { Pessoa } from "@/lib/equipe/tipos";
 
-/** Os mesmos dados do cadastro de membro, já preenchidos com a ficha da pessoa. */
-export function FormularioMeuPerfil({ ficha }: { ficha: Partial<Pessoa> }) {
+/** Os dados fixos da ficha, já preenchidos; o que falta aparece com a bolinha vermelha. */
+export function FormularioMeuPerfil({ ficha, pendentes = [] }: { ficha: Partial<Pessoa>; pendentes?: string[] }) {
   const { estado, enviando, propsForm } = useEnvio(salvarMeuPerfil);
   const erros = estado.campos ?? {};
   return (
     <form {...propsForm} noValidate className="form-em-duas-colunas flex flex-col gap-5">
-      <CamposPessoa pessoa={ficha} erros={estado.campos} propria obrigatorios />
-      <ComoConheceu erros={erros} pessoa={ficha as Pick<Pessoa, "como_conheceu" | "como_conheceu_outro" | "convidado_por">} />
+      <CamposPessoa pessoa={ficha} erros={estado.campos} propria obrigatorios equipe pendentes={new Set(pendentes)} />
       <Campo id="pedido_oracao" rotulo="Pedido de oração (opcional)" erro={erros.pedido_oracao}>
         <textarea
           id="pedido_oracao"

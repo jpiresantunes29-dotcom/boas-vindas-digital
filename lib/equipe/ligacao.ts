@@ -83,9 +83,9 @@ export function rotuloDaEquipe(
 // Meu perfil: o que ainda falta na própria ficha
 // ---------------------------------------------------------------------------
 
-const CAMPOS_DO_PERFIL: [keyof Pessoa, string][] = [
+/** Os dados fixos que todo mundo da equipe precisa ter na ficha. E-mail é opcional; "como conheceu" fica só para visitantes. */
+export const CAMPOS_DO_PERFIL: [keyof Pessoa, string][] = [
   ["celular", "Celular"],
-  ["email", "E-mail"],
   ["data_nascimento", "Data de nascimento"],
   ["sexo", "Sexo"],
   ["estado_civil", "Estado civil"],
@@ -95,9 +95,21 @@ const CAMPOS_DO_PERFIL: [keyof Pessoa, string][] = [
   ["bairro", "Bairro"],
   ["cidade", "Cidade"],
   ["tipo_moradia", "Tipo de moradia"],
-  ["como_conheceu", "Como conheceu a igreja"],
 ];
 
-export function camposFaltando(ficha: Partial<Pessoa> | null | undefined): string[] {
-  return CAMPOS_DO_PERFIL.filter(([campo]) => !ficha?.[campo]).map(([, rotulo]) => rotulo);
+export function chavesFaltando(ficha: Partial<Pessoa> | null | undefined): (keyof Pessoa)[] {
+  return CAMPOS_DO_PERFIL.filter(([campo]) => !String(ficha?.[campo] ?? "").trim()).map(([campo]) => campo);
 }
+
+export function camposFaltando(ficha: Partial<Pessoa> | null | undefined): string[] {
+  const faltam = new Set(chavesFaltando(ficha));
+  return CAMPOS_DO_PERFIL.filter(([campo]) => faltam.has(campo)).map(([, rotulo]) => rotulo);
+}
+
+/** "E-mail, CEP, Rua" → "e-mail, CEP, rua". */
+export function listaDeCampos(rotulos: string[]): string {
+  return rotulos.map((r) => (r === "CEP" ? r : r.toLowerCase())).join(", ");
+}
+
+/** Quem já viu a boas-vindas do primeiro acesso e tocou em "Fazer depois" passa a ver o aviso normal. */
+export const cookieBoasVindas = (equipeId: string) => `boas-vindas-${equipeId}`;

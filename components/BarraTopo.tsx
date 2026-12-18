@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { sair } from "@/app/actions/equipe/acesso";
 import { IGREJA } from "@/lib/config/igreja";
 import type { ItemMenu } from "@/lib/navegacao";
+import { BolinhaPendente } from "@/components/ui/BolinhaPendente";
 
 /** Quem entrou na área da equipe: aparece no botão do canto direito. */
 export type Conta = { nome: string; avatar: ReactNode; itens: ItemMenu[] };
@@ -130,9 +131,14 @@ export function BarraTopo({
           aria-expanded={aberto === "menu"}
           aria-controls={idMenu}
           onClick={() => setAberto((v) => (v === "menu" ? null : "menu"))}
-          className="flex min-h-[56px] min-w-[56px] flex-col items-center justify-center gap-1 rounded-full border-2 border-ink bg-white px-3 text-ink xl:hidden
+          className="relative flex min-h-[56px] min-w-[56px] flex-col items-center justify-center gap-1 rounded-full border-2 border-ink bg-white px-3 text-ink xl:hidden
             focus:outline-none focus-visible:ring-4 focus-visible:ring-accent"
         >
+          {aberto !== "menu" && todos.some((i) => i.pendente) && (
+            <span className="absolute -top-1 -right-1">
+              <BolinhaPendente rotulo="Tem algo para completar no Meu perfil" />
+            </span>
+          )}
           <span aria-hidden="true" className="text-2xl leading-none">
             {aberto === "menu" ? "✕" : "☰"}
           </span>
@@ -165,7 +171,10 @@ export function BarraTopo({
                     atual(item.href) ? "bg-ink text-white" : "text-ink hover:bg-accent-soft"
                   }`}
               >
-                <span className="text-base font-bold tracking-wide uppercase">{item.rotulo}</span>
+                <span className="flex items-center gap-2 text-base font-bold tracking-wide uppercase">
+                  {item.rotulo}
+                  {item.pendente && <BolinhaPendente rotulo="Cadastro pendente" />}
+                </span>
                 {item.detalhe && (
                   <span className={`text-sm ${atual(item.href) ? "text-white" : "text-ink-muted"}`}>{item.detalhe}</span>
                 )}

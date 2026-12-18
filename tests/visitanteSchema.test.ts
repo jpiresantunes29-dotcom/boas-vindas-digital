@@ -4,7 +4,7 @@ import { normalizarCelular, visitanteSchema } from "@/lib/validacao/visitanteSch
 const BASE_VALIDA = {
   nome: "Maria Souza",
   celular: "(41) 99747-9889",
-  email: "",
+  email: "maria@exemplo.com",
   dataNascimento: "1990-05-20",
   endereco: "Rua das Flores",
   numero: "100",
@@ -114,9 +114,10 @@ describe("visitanteSchema", () => {
     expect(resultado.success).toBe(false);
   });
 
-  it("aceita e-mail em branco, por ser opcional", () => {
-    const resultado = visitanteSchema.safeParse({ ...BASE_VALIDA, email: "" });
-    expect(resultado.success).toBe(true);
+  it("aceita e-mail em branco e guarda em minúsculas", () => {
+    expect(visitanteSchema.safeParse({ ...BASE_VALIDA, email: "" }).success).toBe(true);
+    const lido = visitanteSchema.parse({ ...BASE_VALIDA, email: " Maria@Exemplo.COM " });
+    expect(lido.email).toBe("maria@exemplo.com");
   });
 
   it("rejeita quando o campo honeypot vem preenchido", () => {

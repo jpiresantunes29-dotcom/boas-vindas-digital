@@ -1,5 +1,5 @@
 import "server-only";
-import { avisarResponsaveis } from "@/lib/equipe/avisos";
+import { avisarResponsaveis, eventoDaVisita } from "@/lib/equipe/avisos";
 import { banco, dados } from "@/lib/equipe/banco";
 import { listarCasais, membrosDoCasal, visitadoresConvidados } from "@/lib/equipe/casais";
 import { hojeNaIgreja } from "@/lib/equipe/datas";
@@ -16,6 +16,8 @@ import { nomeDoCasal, primeiroNome, type Casal, type VisitaCompleta } from "@/li
 import { listarVisitas, obterVisita } from "@/lib/equipe/visitas";
 import { enviarOuGuardar } from "@/lib/notificacao/filaWhatsApp";
 import { linkPessoal } from "@/lib/equipe/links";
+import { emailsDaEquipe } from "@/lib/equipe/emailsEquipe";
+import { avisarEquipePorEmail, type AvisoEquipe } from "@/lib/notificacao/emailsDoSistema";
 
 const agora = () => new Date().toISOString();
 const horasAtras = (horas: number) => new Date(Date.now() - horas * 3_600_000).toISOString();
@@ -30,17 +32,25 @@ const esperar = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
 type Destino = { id: string; nome: string; celular: string };
 
+/** Assunto e título do e-mail que acompanha o WhatsApp; sem isto, vai só o WhatsApp. */
+type ComoEmail = (destino: Destino, link: string) => Omit<AvisoEquipe, "mensagem">;
+
 async function avisarCada(
   destinos: Destino[],
   texto: (destino: Destino, link: string) => string,
-  visitaId: string
+  visitaId: string,
+  comoEmail?: ComoEmail
 ) {
+  const emails = comoEmail ? await emailsDaEquipe(destinos.map((d) => d.id)) : new Map<string, string>();
   for (const [i, destino] of destinos.entries()) {
-    if (!destino.celular) continue;
-    await enviarOuGuardar(destino.celular, texto(destino, await linkPessoal(visitaId, destino.id)));
+    const link = await linkPessoal(visitaId, destino.id);
+    const mensagem = texto(destino, link);
+    if (destino.celular) await enviarOuGuardar(destino.celular, mensagem);
+    if (comoEmail) await avisarEquipePorEmail(emails.get(destino.id), { ...comoEmail(destino, link), mensagem });
     if (i < destinos.length - 1) await esperar(PAUSA_MS);
   }
 }
+
 
 /** Manda o pedido (ou o lembrete dele) para os dois de cada casal ativo. */
 export async function convidarCasais(
@@ -53,7 +63,14 @@ export async function convidarCasais(
     destinos,
     (d, link) =>
       lembrete ? textoLembretePedido(visita, d.nome, link) : textoNovoPedido(visita, d.nome, link, hoje),
-    visita.id
+    visita.id,
+    lembrete
+      ? undefined
+      : () => ({
+          assunto: `Pedido de visita: ${visita.pessoa.nome}`,
+          selo: "Pedido de visita",
+          titulo: `Vocês podem visitar ${primeiroNome(visita.pessoa.nome)}?`,
+        })
   );
 }
 
@@ -62,7 +79,12 @@ async function avisarCasalQueFicou(visita: VisitaCompleta, casal: Casal, peloRes
   await avisarCada(
     membrosDoCasal(casal),
     (d, link) => textoCasalFicou(visita, d.nome, link, hoje, peloResponsavel),
-    visita.id
+    visita.id,
+    () => ({
+      assunto: `A visita a ${visita.pessoa.nome} ficou com vocês`,
+      selo: "Visita",
+      titulo: peloResponsavel ? "Vocês foram escolhidos para esta visita" : "A visita ficou com vocês",
+    })
   );
 }
 
@@ -213,7 +235,16 @@ export async function marcarDia(visitaId: string, data: string, hora: string): P
     await avisarCada(
       membrosDoCasal(visita.casal),
       (d, link) => textoDiaMarcado(visita, d.nome, link),
-      visita.id
+      visita.id,
+      (_d, link) => {
+        const evento = eventoDaVisita(visita, link);
+        return {
+          assunto: `Visita a ${visita.pessoa.nome} marcada`,
+          selo: "Visita marcada",
+          titulo: `Visita a ${primeiroNome(visita.pessoa.nome)} marcada`,
+          ...(evento && { agenda: { evento } }),
+        };
+      }
     );
   }
   return true;

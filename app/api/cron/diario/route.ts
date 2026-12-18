@@ -9,6 +9,7 @@ import { SITUACOES_ABERTAS } from "@/lib/equipe/tipos";
 import { listarVisitas } from "@/lib/equipe/visitas";
 import { montarCopia } from "@/lib/equipe/copia";
 import { enviarCopiaPorEmail } from "@/lib/notificacao/enviarEmail";
+import { enviarResumoSemanal } from "@/lib/equipe/resumoSemanal";
 import { acordarWhatsApp } from "@/lib/notificacao/enviarWhatsApp";
 import { limparFila, processarFila } from "@/lib/notificacao/filaWhatsApp";
 
@@ -74,6 +75,15 @@ export async function GET(pedido: Request) {
         })
     : null;
 
+  // Segunda: resumo da semana para os responsáveis.
+  const segunda = new Date(`${hoje}T12:00:00Z`).getUTCDay() === 1;
+  const resumo = segunda
+    ? await enviarResumoSemanal(hoje).catch((erro) => {
+        console.error("[Tarefa diária] Resumo semanal:", erro);
+        return 0;
+      })
+    : null;
+
   const falhou = aniversarios.status === "rejected" || lembretes.status === "rejected";
   return Response.json(
     {
@@ -81,6 +91,7 @@ export async function GET(pedido: Request) {
       aniversarios: aniversarios.status === "fulfilled" ? aniversarios.value : "erro",
       lembretes: lembretes.status === "fulfilled" ? lembretes.value : "erro",
       ...(copia !== null && { copiaPorEmail: copia }),
+      ...(resumo !== null && { resumoPorEmail: resumo }),
     },
     { status: falhou ? 500 : 200 }
   );

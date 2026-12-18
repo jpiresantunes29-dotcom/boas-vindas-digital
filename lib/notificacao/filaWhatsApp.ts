@@ -12,6 +12,7 @@ import {
   montarMensagemVisitante,
   type FichaMembro,
 } from "@/lib/notificacao/enviarWhatsApp";
+import { alertarCriador } from "@/lib/notificacao/alertaTecnico";
 
 /**
  * Fila de mensagens de WhatsApp.
@@ -44,6 +45,8 @@ export const ESPERAS_MIN = [2, 5, 10, 20, 30, 60, 120, 240];
 const PAUSA_MS = 4_000;
 /** Mensagens por rodada: cabe com folga no tempo máximo da função. */
 const LOTE = 15;
+/** Tentativas seguidas sem resposta (cerca de 40 minutos) antes do alerta por e-mail. */
+const TENTATIVAS_ATE_ALERTA = 5;
 /** Envio que começou e não terminou (função interrompida) volta para a fila. */
 const PRESO_MIN = 10;
 
@@ -213,6 +216,8 @@ export async function processarFila() {
   await acordarWhatsApp();
 
   let servidorFora = false;
+  let maiorTentativa = 0;
+  let ultimoErro: string | null = null;
   for (const item of itens) {
     if (servidorFora) {
       // Não gasta outra tentativa: só espera o servidor acordar.
@@ -239,7 +244,9 @@ export async function processarFila() {
       });
       resultado.adiadas++;
       servidorFora = true;
+      maiorTentativa = Math.max(maiorTentativa, tentativas);
     } else {
+      ultimoErro = envio.erro ?? "Falha no envio";
       await atualizar(item.id, { situacao: "desistiu", tentativas, erro: envio.erro ?? "Falha no envio" });
       await avisarOrigem(item.origem, envio.erro ?? "Falha no envio");
       resultado.desistencias++;
@@ -248,6 +255,16 @@ export async function processarFila() {
 
   if (resultado.adiadas + resultado.desistencias > 0) {
     console.warn("[WhatsApp] Fila:", resultado);
+  }
+  if (servidorFora && maiorTentativa >= TENTATIVAS_ATE_ALERTA) {
+    const { count } = await banco()
+      .from("fila_whatsapp")
+      .select("id", { count: "exact", head: true })
+      .eq("situacao", "pendente");
+    await alertarCriador("fora_do_ar", { pendentes: count ?? resultado.adiadas });
+  }
+  if (resultado.desistencias > 0) {
+    await alertarCriador("desistiu", { pendentes: resultado.desistencias, erro: ultimoErro });
   }
   return resultado;
 }

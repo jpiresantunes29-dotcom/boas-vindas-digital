@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ligarConvites, salvarConvite, testarConvite } from "@/app/actions/equipe/convites";
+import { ligarConvites, salvarConvite, testarConvite, testarConviteEmail } from "@/app/actions/equipe/convites";
 import { FormularioAcao } from "@/components/equipe/formularios";
 import { ImagemDoConvite } from "@/components/equipe/ImagemDoConvite";
 import { Abas, Cartao, Secao, Titulo, Vazio } from "@/components/equipe/layout";
@@ -10,6 +10,7 @@ import { listarCultos, listarImagens, ultimosEnvios, type ResumoEnvio } from "@/
 import { diaAmigavel, hojeNaIgreja, horaCurta } from "@/lib/equipe/datas";
 import { exigirResponsavel } from "@/lib/equipe/sessao";
 import {
+  ASSUNTO_CONVITE_PADRAO,
   DIAS_DA_SEMANA,
   HORA_DO_CONVITE,
   minutosDoDia,
@@ -33,7 +34,7 @@ export default async function PaginaConvites() {
       <Abas itens={ABAS_MENSAGENS} atual="/equipe/convites" />
       <p className="text-base">
         No dia de cada culto, os membros e os visitantes dos últimos 3 meses recebem o convite com a imagem de manhã
-        e um lembrete algumas horas antes.
+        (pelo WhatsApp e pelo e-mail) e um lembrete algumas horas antes (só pelo WhatsApp).
       </p>
       {cultos.length === 0 && <Vazio>Os cultos ainda não foram configurados.</Vazio>}
       {cultos.map((culto) => (
@@ -98,6 +99,34 @@ async function CartaoCulto({ culto, hoje }: { culto: Culto; hoje: string }) {
           <Campo id={`lembrete-${culto.id}`} rotulo="Lembrete (algumas horas antes)">
             <textarea id={`lembrete-${culto.id}`} name="lembrete" rows={4} maxLength={1000} defaultValue={culto.texto_lembrete} className={classeTextarea} />
           </Campo>
+          <Campo id={`assunto-${culto.id}`} rotulo="Assunto do e-mail do convite">
+            <input
+              id={`assunto-${culto.id}`}
+              name="assuntoEmail"
+              maxLength={120}
+              defaultValue={culto.assunto_email || ASSUNTO_CONVITE_PADRAO}
+              className={classeInput}
+            />
+          </Campo>
+          <details open={Boolean(culto.texto_email)} className="rounded-md border-2 border-border px-4 py-1">
+            <summary className="cursor-pointer py-3 font-semibold underline underline-offset-4">
+              Escrever um texto diferente para o e-mail
+            </summary>
+            <Campo
+              id={`email-${culto.id}`}
+              rotulo="Texto do e-mail do convite"
+              dica="Deixe em branco para o e-mail usar o mesmo convite do WhatsApp. O lembrete vai só pelo WhatsApp."
+            >
+              <textarea
+                id={`email-${culto.id}`}
+                name="textoEmail"
+                rows={5}
+                maxLength={2000}
+                defaultValue={culto.texto_email ?? ""}
+                className={classeTextarea}
+              />
+            </Campo>
+          </details>
           <Campo id={`horas-${culto.id}`} rotulo="Lembrete quantas horas antes?">
             <select id={`horas-${culto.id}`} name="horasAntes" defaultValue={String(culto.horas_antes)} className={classeInput}>
               {[1, 2, 3, 4, 5, 6].map((h) => (
@@ -121,7 +150,13 @@ async function CartaoCulto({ culto, hoje }: { culto: Culto; hoje: string }) {
 
       <FormularioAcao
         acao={testarConvite}
-        botao="Enviar um teste para mim"
+        botao="Enviar um teste para o meu celular"
+        variante="secundario"
+        ocultos={{ cultoId: culto.id }}
+      />
+      <FormularioAcao
+        acao={testarConviteEmail}
+        botao="Enviar um teste para o meu e-mail"
         variante="secundario"
         ocultos={{ cultoId: culto.id }}
       />

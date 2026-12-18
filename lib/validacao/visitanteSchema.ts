@@ -112,7 +112,15 @@ export const visitanteSchema = z
       .max(120, "Nome muito longo."),
     celular: celularSchema,
     email: z
-      .union([z.literal(""), z.string().trim().email("Informe um e-mail válido.")])
+      .union([
+        z.literal(""),
+        z
+          .string()
+          .trim()
+          .email("Informe um e-mail válido.")
+          .max(160, "E-mail muito longo.")
+          .transform((v) => v.toLowerCase()),
+      ])
       .optional(),
     sexo: enumOpcional(SEXO_OPCOES),
     estadoCivil: enumOpcional(ESTADO_CIVIL_OPCOES),
