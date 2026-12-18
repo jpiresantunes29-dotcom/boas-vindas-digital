@@ -71,22 +71,22 @@ export async function montarMensagensDeTeste(eu: { id: string; nome: string }) {
     { titulo: "Visita cancelada (para quem vai)", texto: textoDoAviso("cancelada", visita, visita.equipe[0]) },
     {
       titulo: "Visitador marcou visita (para responsáveis)",
-      texto: comLink(TEXTOS_RESPONSAVEIS.visitadorMarcou("Irmão Exemplo", visita), caminho),
+      texto: comLink(TEXTOS_RESPONSAVEIS.visitadorMarcou("Irmão Exemplo", visita), caminho, eu.nome),
     },
     {
       titulo: "Alguém não pode ir (para responsáveis)",
-      texto: comLink(TEXTOS_RESPONSAVEIS.naoPodeIr("Irmão Exemplo", visita), caminho),
+      texto: comLink(TEXTOS_RESPONSAVEIS.naoPodeIr("Irmão Exemplo", visita), caminho, eu.nome),
     },
     {
       titulo: "Visita para remarcar (para responsáveis)",
-      texto: comLink(TEXTOS_RESPONSAVEIS.remarcar(visita), caminho),
+      texto: comLink(TEXTOS_RESPONSAVEIS.remarcar(visita), caminho, eu.nome),
     },
     {
       titulo: "Pedido de mudança (para responsáveis)",
-      texto: comLink(TEXTOS_RESPONSAVEIS.pedidoDeMudanca("Irmão Exemplo", visita, "Posso só depois das 20h."), caminho),
+      texto: comLink(TEXTOS_RESPONSAVEIS.pedidoDeMudanca("Irmão Exemplo", visita, "Posso só depois das 20h."), caminho, eu.nome),
     },
-    { titulo: "Pedido aprovado (para quem pediu)", texto: textoRespostaDoPedido("aprovado", visita) },
-    { titulo: "Pedido recusado (para quem pediu)", texto: textoRespostaDoPedido("recusado", visita) },
+    { titulo: "Pedido aprovado (para quem pediu)", texto: textoRespostaDoPedido("aprovado", visita, eu.nome) },
+    { titulo: "Pedido recusado (para quem pediu)", texto: textoRespostaDoPedido("recusado", visita, eu.nome) },
     { titulo: "Aniversário de visitante", texto: montarParabens(textos, { nome: "Maria Exemplo", tipo: "visitante" }) },
     { titulo: "Aniversário de membro", texto: montarParabens(textos, { nome: "Maria Exemplo", tipo: "membro" }) },
   ];

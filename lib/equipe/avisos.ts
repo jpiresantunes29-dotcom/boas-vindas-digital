@@ -9,13 +9,16 @@ import { primeiroNome, type Escalado, type VisitaCompleta } from "@/lib/equipe/t
 
 export type MotivoAviso = "marcada" | "mudou" | "cancelada" | "retirado" | "lembrete";
 
-const TITULOS: Record<MotivoAviso, string> = {
-  marcada: "📅 *Nova visita para você*",
-  mudou: "🔄 *Uma visita mudou*",
-  cancelada: "❌ *Visita cancelada*",
-  retirado: "ℹ️ *Você não precisa mais ir a esta visita*",
-  lembrete: "⏰ *Lembrete: visita amanhã*",
-};
+/** "na terça-feira, 20 de maio, às 19h30" (ou "no sábado…", "no domingo…"). */
+export function quando(visita: Pick<VisitaCompleta, "data" | "hora">): string {
+  const dia = diaPorExtenso(visita.data);
+  const artigo = /^(sábado|domingo)/.test(dia) ? "no" : "na";
+  return `${artigo} ${dia}, às ${horaCurta(visita.hora)}`;
+}
+
+function linkDaVisita(visita: VisitaCompleta): string {
+  return `${obterUrlSite()}/equipe/visitas/${visita.id}`;
+}
 
 export function textoDoAviso(
   motivo: MotivoAviso,
@@ -25,19 +28,39 @@ export function textoDoAviso(
   const colegas = visita.equipe
     .filter((e) => e.equipe_id !== destinatario.equipe_id)
     .map((e) => e.nome);
-  const linhas = [
-    TITULOS[motivo],
-    "",
-    `Olá, ${primeiroNome(destinatario.nome)}!`,
-    `*Quem:* ${visita.pessoa.nome}`,
-    `*Quando:* ${diaPorExtenso(visita.data)}, às ${horaCurta(visita.hora)}`,
-  ];
-  if (motivo === "cancelada" || motivo === "retirado") return linhas.join("\n");
+  const pessoa = `*${visita.pessoa.nome}*`;
+  const companhia = colegas.length
+    ? `Você vai junto com ${colegas.join(", ").replace(/, ([^,]*)$/, " e $1")}.`
+    : "Por enquanto, ninguém mais foi escalado com você.";
+  const ola = `Oi, ${primeiroNome(destinatario.nome)}! 👋`;
 
-  linhas.push(`*Onde:* ${visita.endereco}`);
-  linhas.push(colegas.length ? `*Vai com:* ${colegas.join(", ")}` : "*Vai com:* só você");
-  linhas.push("", `Responda se vai e veja os detalhes: ${obterUrlSite()}/equipe/visitas/${visita.id}`);
-  return linhas.join("\n");
+  const corpo: Record<MotivoAviso, string[]> = {
+    marcada: [
+      `Tem uma visita para você 🏠 Vamos visitar ${pessoa} ${quando(visita)}, no endereço ${visita.endereco}.`,
+      companhia,
+      `Consegue ir? Toque no link para responder e ver todos os detalhes:\n${linkDaVisita(visita)}`,
+    ],
+    mudou: [
+      `A visita para ${pessoa} mudou 🔄 Agora ela fica ${quando(visita)}, no endereço ${visita.endereco}.`,
+      companhia,
+      `Confere se você ainda consegue ir e responde por aqui:\n${linkDaVisita(visita)}`,
+    ],
+    lembrete: [
+      `Passando para lembrar ⏰ Amanhã tem a visita para ${pessoa}, ${quando(visita)}, no endereço ${visita.endereco}.`,
+      companhia,
+      `Os detalhes estão aqui:\n${linkDaVisita(visita)}`,
+      "Que Deus abençoe esse encontro! 🙏",
+    ],
+    retirado: [
+      `Passando para avisar que você não precisa mais ir à visita para ${pessoa}, que estava marcada ${quando(visita)}.`,
+      "Obrigado pela disponibilidade! 🙏",
+    ],
+    cancelada: [
+      `A visita para ${pessoa}, que estava marcada ${quando(visita)}, foi cancelada ❌ Você não precisa ir.`,
+      "Obrigado pela disponibilidade! 🙏",
+    ],
+  };
+  return [ola, ...corpo[motivo]].join("\n\n");
 }
 
 // ---------------------------------------------------------------------------
@@ -45,25 +68,38 @@ export function textoDoAviso(
 // ---------------------------------------------------------------------------
 
 export function resumo(visita: VisitaCompleta): string {
-  return `${visita.pessoa.nome} — ${diaPorExtenso(visita.data)}, às ${horaCurta(visita.hora)}`;
+  return `*${visita.pessoa.nome}*, ${quando(visita)}`;
 }
 
+/** Cada texto vem depois de "Oi, Fulano! 👋" e antes do link da tela onde resolver. */
 export const TEXTOS_RESPONSAVEIS = {
   visitadorMarcou: (autor: string, visita: VisitaCompleta) =>
-    `📅 ${primeiroNome(autor)} marcou uma visita:\n${resumo(visita)}`,
-  naoPodeIr: (autor: string, visita: VisitaCompleta) => `⚠️ *${autor}* não pode ir à visita:\n${resumo(visita)}`,
-  remarcar: (visita: VisitaCompleta) => `🔁 Visita para remarcar:\n${resumo(visita)}`,
+    `${primeiroNome(autor)} marcou uma visita 📅 Vai ser para ${resumo(visita)}.\n\nToque no link para conferir os detalhes:`,
+  naoPodeIr: (autor: string, visita: VisitaCompleta) =>
+    `${autor} avisou que não vai conseguir ir à visita para ${resumo(visita)} ⚠️\n\nTalvez seja preciso chamar outra pessoa. Dá uma olhada aqui:`,
+  remarcar: (visita: VisitaCompleta) =>
+    `A visita para *${visita.pessoa.nome}*, que estava marcada ${quando(visita)}, precisa ser remarcada 🔁\n\nQuando puder, escolha uma nova data aqui:`,
   pedidoDeMudanca: (autor: string, visita: VisitaCompleta, pedido: string) =>
-    `✋ *${autor}* pediu uma mudança:\n${resumo(visita)}\n\n"${pedido}"`,
+    `${autor} pediu uma mudança na visita para ${resumo(visita)} ✋ A mensagem foi:\n\n_"${pedido}"_\n\nVocê pode aprovar ou recusar por aqui:`,
 };
 
-export function textoRespostaDoPedido(decisao: "aprovado" | "recusado", visita: VisitaCompleta): string {
-  return `Seu pedido de mudança foi ${decisao === "aprovado" ? "*aprovado*" : "*recusado*"}:\n${resumo(visita)}`;
+export function textoRespostaDoPedido(
+  decisao: "aprovado" | "recusado",
+  visita: VisitaCompleta,
+  nome?: string
+): string {
+  const ola = nome ? `Oi, ${primeiroNome(nome)}! 👋` : "Oi! 👋";
+  const resposta =
+    decisao === "aprovado"
+      ? `O seu pedido de mudança na visita para ${resumo(visita)}, foi *aprovado* ✅\n\nUm responsável vai fazer a alteração, e você recebe um aviso assim que ela mudar.`
+      : `O seu pedido de mudança na visita para ${resumo(visita)}, não pôde ser aceito desta vez. A visita continua como estava.\n\nSe precisar, é só falar com um responsável.`;
+  return `${ola}\n\n${resposta}`;
 }
 
-/** O aviso aos responsáveis sempre leva o link da tela onde resolver. */
-export function comLink(texto: string, caminho: string): string {
-  return `${texto}\n\n${obterUrlSite()}${caminho}`;
+/** O aviso aos responsáveis começa com o nome de quem recebe e sempre leva o link da tela onde resolver. */
+export function comLink(texto: string, caminho: string, nome?: string): string {
+  const ola = nome ? `Oi, ${primeiroNome(nome)}! 👋` : "Oi! 👋";
+  return `${ola}\n\n${texto}\n${obterUrlSite()}${caminho}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -88,6 +124,6 @@ export async function avisarEscalados(
 export async function avisarResponsaveis(texto: string, caminho: string): Promise<void> {
   const equipe = await listarEquipe();
   for (const membro of equipe.filter((m) => m.ativo && m.papel === "responsavel" && !m.criador)) {
-    await enviarOuGuardar(membro.celular, comLink(texto, caminho));
+    await enviarOuGuardar(membro.celular, comLink(texto, caminho, membro.nome));
   }
 }

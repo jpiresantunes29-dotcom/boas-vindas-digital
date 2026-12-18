@@ -189,7 +189,7 @@ describe("mensagens", () => {
 
     const { corpo } = ultimaChamada();
     expect(corpo.number).toBe("5541997479889");
-    expect(corpo.text).toContain("Oi Maria!");
+    expect(corpo.text).toContain("Oi, Maria!");
     expect(corpo.text).toContain(IGREJA.nome);
   });
 
@@ -202,46 +202,42 @@ describe("mensagens", () => {
 
     const { corpo } = ultimaChamada();
     expect(corpo.number).toBe("5541988887777");
-    expect(corpo.text).toContain("28/02/2026 às 22:30");
-    expect(corpo.text).toContain("*Nome:* Maria da Silva");
+    expect(corpo.text).toContain("no dia 28/02/2026, às 22:30");
+    expect(corpo.text).toContain("*Maria da Silva*");
   });
 
-  it("manda ao responsável a ficha completa do visitante, igual à do e-mail", () => {
+  it("conta a ficha completa ao responsável em forma de conversa, sem 'rótulo: valor'", () => {
     const texto = montarMensagemResponsavel(visitante(), false, new Date("2026-03-01T22:00:00Z"));
 
     for (const trecho of [
-      "📋 *Novo visitante* — 01/03/2026 às 19:00",
-      "*Nome:* Maria da Silva",
-      "*Celular:* (41) 99747-9889",
-      "*E-mail:* maria@exemplo.com",
-      "*Sexo:* Feminino",
-      "*Estado civil:* Casado(a)",
-      "*Data de nascimento:* 20/05/1990",
-      "*Endereço:* Rua das Flores, 100, Apto 12, CIC, Curitiba, CEP 81000-000",
-      "*Tipo de moradia:* Apartamento",
-      "*Como conheceu a igreja:* Convite",
-      "*Convidado por:* João (41) 98888-7777",
-      "*Pertence a outra igreja:* Nenhuma",
-      "*Gostaria de:* Unir-se à igreja · Receber visita",
-      "*Pedido de oração:*\nPela saúde da minha mãe.",
-      "💬 Falar com Maria no WhatsApp: https://wa.me/5541997479889",
+      "Oi! 👋 *Maria da Silva* visitou a igreja e preencheu a ficha no dia 01/03/2026, às 19:00.",
+      "Maria tem 35 anos (nasceu em 20/05/1990), está casada e mora num apartamento na Rua das Flores, 100, Apto 12, CIC, Curitiba, CEP 81000-000.",
+      "Conheceu a igreja por convite de João (41) 98888-7777.",
+      'Sobre pertencer a outra igreja, respondeu: "Nenhuma".',
+      "Maria quer se unir à igreja e gostaria de receber uma visita 🏠",
+      "Deixou este pedido de oração 🙏\n_Pela saúde da minha mãe._",
+      "Para falar com Maria, o celular é (41) 99747-9889 e o e-mail é maria@exemplo.com.",
+      "💬 Toque aqui para abrir a conversa no WhatsApp: https://wa.me/5541997479889",
     ]) {
       expect(texto).toContain(trecho);
     }
-    expect(texto).not.toContain("recorrente");
+    expect(texto).not.toMatch(/\*[^*]+:\*/);
+    expect(texto).not.toContain("de novo");
   });
 
-  it("marca visitante recorrente e omite campos não preenchidos", () => {
+  it("avisa quando o visitante voltou e omite o que não foi preenchido", () => {
     const texto = montarMensagemResponsavel(
-      visitante({ email: "", pedidoOracao: "", outraIgreja: "", comoConheceu: undefined, convidadoPor: "" }),
+      visitante({ email: "", pedidoOracao: "", outraIgreja: "", comoConheceu: undefined, convidadoPor: "", sexo: undefined }),
       true
     );
 
-    expect(texto).toContain("📋 *Visitante recorrente*");
-    expect(texto).toContain("⟳ Este celular já apareceu em um cadastro anterior");
-    expect(texto).not.toContain("*E-mail:*");
-    expect(texto).not.toContain("*Pedido de oração:*");
-    expect(texto).not.toContain("*Pertence a outra igreja:*");
+    expect(texto).toContain("visitou a igreja de novo");
+    expect(texto).toContain("já apareceu num cadastro anterior");
+    expect(texto).toContain("está casado(a)");
+    expect(texto).not.toContain("e-mail");
+    expect(texto).not.toContain("pedido de oração");
+    expect(texto).not.toContain("Conheceu a igreja");
+    expect(texto).not.toContain("outra igreja");
   });
 });
 
@@ -277,6 +273,6 @@ describe("montarMensagemResponsavel — respostas do formulário", () => {
       visitante({ comoConheceu: "outro", comoConheceuOutro: "Moro perto da igreja" }),
       false
     );
-    expect(texto).toContain("*Como conheceu a igreja:* Outro — Moro perto da igreja");
+    expect(texto).toContain('Contou que conheceu a igreja assim: "Moro perto da igreja".');
   });
 });
