@@ -12,6 +12,7 @@ import { exigirResponsavel } from "@/lib/equipe/sessao";
 import { descreverPapel, protegido } from "@/lib/equipe/tipos";
 import { casalDe, listarCasais } from "@/lib/equipe/casais";
 import { listarEquipe } from "@/lib/equipe/visitas";
+import { obterUrlSite } from "@/lib/seo/siteUrl";
 
 export const metadata: Metadata = { title: "Equipe" };
 
@@ -19,6 +20,17 @@ export default async function PaginaVoluntarios() {
   await exigirResponsavel();
   const equipe = await listarEquipe();
   const casais = await listarCasais(equipe);
+  const conviteEquipe = [
+    "Olá! Tudo bem?",
+    "",
+    "Você faz parte da equipe da Aliança Cristã Curitiba e agora tem acesso à área da equipe, onde ficam as fichas das pessoas e a agenda de visitas.",
+    "",
+    `Para entrar: ${obterUrlSite()}/equipe/entrar`,
+    "",
+    "Use o seu celular com DDD e a senha de 6 números que você recebeu. Se esquecer a senha, é só pedir uma nova ao responsável.",
+    "",
+    "Deus abençoe!",
+  ].join("\n");
 
   return (
     <>
@@ -92,6 +104,20 @@ export default async function PaginaVoluntarios() {
             .
           </p>
         </FormularioAcao>
+      </Secao>
+
+      <Secao
+        titulo="Convidar para a área da equipe"
+        descricao="Mande para quem já foi adicionado. A senha vai separada, na hora em que você adiciona a pessoa."
+      >
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(conviteEquipe)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={classeBotao("secundario")}
+        >
+          Enviar o link da área da equipe
+        </a>
       </Secao>
 
       <Secao titulo="Cópia de segurança">
