@@ -8,6 +8,9 @@ import { Secao, Titulo } from "@/components/equipe/layout";
 import { enderecoDaFoto } from "@/lib/equipe/fotos";
 import { exigirUsuario } from "@/lib/equipe/sessao";
 import { descreverPapel, podeTestarMensagens } from "@/lib/equipe/tipos";
+import { FormularioMeuPerfil } from "@/components/equipe/FormularioMeuPerfil";
+import { camposFaltando } from "@/lib/equipe/ligacao";
+import { obterPessoa } from "@/lib/equipe/pessoas";
 
 export const metadata: Metadata = { title: "Meu perfil" };
 
@@ -16,6 +19,15 @@ export const maxDuration = 300;
 
 export default async function PaginaMeuPerfil() {
   const usuario = await exigirUsuario();
+  const ficha = usuario.pessoa_id ? await obterPessoa(usuario.pessoa_id) : null;
+  // Sem ficha ainda: começa com o nome e o celular do acesso.
+  const dadosIniciais = ficha ?? { nome: usuario.nome, celular: usuario.celular };
+  const faltando = camposFaltando(ficha);
+  const descricao = !ficha
+    ? "Você ainda não tem o cadastro de membro. Preencha aqui mesmo: é o mesmo formulário dos membros."
+    : faltando.length > 0
+      ? `Falta preencher: ${faltando.join(", ")}.`
+      : "Seus dados estão completos. Se algo mudou, é só editar e salvar.";
   return (
     <>
       <Titulo voltar="/equipe">Meu perfil</Titulo>
@@ -35,6 +47,12 @@ export default async function PaginaMeuPerfil() {
           <p className="text-base text-ink-muted">Sua foto aparece para a equipe nas visitas.</p>
         </div>
       </header>
+
+      {usuario.precisa_ficha || ficha ? (
+        <Secao titulo="Meus dados de membro" descricao={descricao}>
+          <FormularioMeuPerfil key={ficha?.id ?? "nova"} ficha={dadosIniciais} />
+        </Secao>
+      ) : null}
 
       <Secao titulo="Trocar minha senha">
         <FormularioTrocarSenha />

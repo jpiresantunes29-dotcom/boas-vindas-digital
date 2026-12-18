@@ -64,6 +64,8 @@ const membro = (id: string, nome: string, ativo = true): MembroEquipe => ({
   criador: false,
   cargo: null,
   foto_em: null,
+  pessoa_id: null,
+  precisa_ficha: true,
 });
 
 describe("casais", () => {

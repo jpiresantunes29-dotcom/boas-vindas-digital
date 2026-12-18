@@ -60,17 +60,26 @@ export function Etiqueta({ children, destaque = false }: { children: ReactNode; 
   );
 }
 
-export function EtiquetasDaPessoa({ pessoa }: { pessoa: Pessoa }) {
+export function EtiquetasDaPessoa({ pessoa, equipe }: { pessoa: Pessoa; equipe?: string | null }) {
   return (
     <span className="flex flex-wrap gap-2">
       <Etiqueta>{pessoa.tipo === "membro" ? "Membro" : "Visitante"}</Etiqueta>
+      {equipe && <Etiqueta>{equipe}</Etiqueta>}
       {pessoa.pediu_visita_em && <Etiqueta destaque>Pediu visita</Etiqueta>}
     </span>
   );
 }
 
 /** Uma pessoa na lista: iniciais, nome, celular e bairro, e a seta para abrir. */
-export function CartaoPessoa({ pessoa, foto }: { pessoa: Pessoa; foto?: string | null }) {
+export function CartaoPessoa({
+  pessoa,
+  foto,
+  equipe,
+}: {
+  pessoa: Pessoa;
+  foto?: string | null;
+  equipe?: string | null;
+}) {
   const detalhe = [pessoa.celular && formatarCelular(pessoa.celular), pessoa.bairro].filter(Boolean).join(" · ");
   return (
     <Link
@@ -82,7 +91,7 @@ export function CartaoPessoa({ pessoa, foto }: { pessoa: Pessoa; foto?: string |
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="font-semibold break-words text-ink">{pessoa.nome}</span>
         {detalhe && <span className="text-base text-ink-muted">{detalhe}</span>}
-        <EtiquetasDaPessoa pessoa={pessoa} />
+        <EtiquetasDaPessoa pessoa={pessoa} equipe={equipe} />
       </span>
       <span aria-hidden="true" className="text-3xl leading-none text-accent-text">
         ›

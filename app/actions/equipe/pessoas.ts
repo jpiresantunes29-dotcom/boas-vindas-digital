@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Estado } from "@/app/actions/equipe/estado";
 import { banco, dados, registrar } from "@/lib/equipe/banco";
+import { ligarEquipeAFicha } from "@/lib/equipe/ligacaoBanco";
 import { acharPessoa, obterPessoa } from "@/lib/equipe/pessoas";
 import { exigirResponsavel } from "@/lib/equipe/sessao";
 import { CAMPOS_PESSOA, errosPorCampo, lerFormulario, pessoaSchema } from "@/lib/equipe/validacao";
@@ -52,6 +53,7 @@ export async function salvarPessoa(_anterior: Estado, formulario: FormData): Pro
     id = criada.id;
   }
   await registrar(usuario.id, atual ? "ficha alterada" : "ficha criada", id);
+  if (!atual) await ligarEquipeAFicha(id);
 
   revalidatePath("/equipe", "layout");
   redirect(`/equipe/pessoas/${id}?aviso=salva`);
