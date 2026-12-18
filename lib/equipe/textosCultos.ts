@@ -11,6 +11,10 @@ export type Culto = {
   horario: string;
   texto_convite: string;
   texto_lembrete: string;
+  /** Banco sem a migração 0015: sem estas duas, o e-mail usa o padrão. */
+  assunto_email?: string | null;
+  /** Vazio = o mesmo texto do convite do WhatsApp. */
+  texto_email?: string | null;
   horas_antes: number;
   para_membros: boolean;
   para_visitantes: boolean;
@@ -33,6 +37,24 @@ export function montarConvite(culto: Culto, momento: MomentoConvite, nome: strin
     .replaceAll("{nome}", primeiroNome(nome))
     .replaceAll("{culto}", culto.nome)
     .replaceAll("{horario}", horaCurta(culto.horario));
+}
+
+export const ASSUNTO_CONVITE_PADRAO = "{culto} hoje, às {horario}";
+
+function preencher(texto: string, culto: Culto, nome: string): string {
+  return texto
+    .replaceAll("{nome}", primeiroNome(nome))
+    .replaceAll("{culto}", culto.nome)
+    .replaceAll("{horario}", horaCurta(culto.horario));
+}
+
+/** O convite por e-mail (só o da manhã; o lembrete fica no WhatsApp). */
+export function montarConviteEmail(culto: Culto, nome: string): { assunto: string; texto: string } {
+  const proprio = culto.texto_email?.trim();
+  return {
+    assunto: preencher(culto.assunto_email?.trim() || ASSUNTO_CONVITE_PADRAO, culto, nome),
+    texto: proprio ? preencher(proprio, culto, nome) : montarConvite(culto, "convite", nome),
+  };
 }
 
 /** O próximo dia deste culto, a partir de hoje (inclusive). Datas "AAAA-MM-DD". */

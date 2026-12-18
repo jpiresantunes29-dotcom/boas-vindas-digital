@@ -11,6 +11,7 @@ import { enderecoDaPessoa } from "@/lib/equipe/tipos";
 import { obterVisita } from "@/lib/equipe/visitas";
 import { lerNumerosResponsaveis } from "@/lib/notificacao/enviarWhatsApp";
 import { notificarMembro, notificarResponsavelMembro } from "@/lib/notificacao/filaWhatsApp";
+import { boasVindasPorEmail, notificarNovoMembroPorEmail } from "@/lib/notificacao/emailsDoSistema";
 import { CAMPOS_MEMBRO, errosPorCampo, lerFormulario, membroSchema } from "@/lib/equipe/validacao";
 import { pareceBot } from "@/lib/seguranca/honeypot";
 import { excedeuLimite } from "@/lib/seguranca/rateLimit";
@@ -69,7 +70,11 @@ export async function cadastrarMembro(_anterior: Estado, formulario: FormData): 
     // Pediu visita: o pedido vai para os casais, como na ficha do visitante.
     if (membro.quer_visita) envios.push(pedirVisita(id));
     // Quem pediu para não receber mensagens não recebe a confirmação.
-    if (!parouMensagens) envios.push(notificarMembro(membro.nome, membro.celular));
+    if (!parouMensagens) {
+      envios.push(notificarMembro(membro.nome, membro.celular));
+      envios.push(boasVindasPorEmail(membro.nome, membro.email, "membro"));
+    }
+    envios.push(notificarNovoMembroPorEmail(membro, antes));
     for (const numero of lerNumerosResponsaveis(process.env.NOTIFICACAO_WHATSAPP_NUMERO)) {
       envios.push(notificarResponsavelMembro(membro, antes, numero));
     }

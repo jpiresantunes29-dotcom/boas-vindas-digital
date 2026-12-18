@@ -25,7 +25,7 @@ export const pessoaSchema = z.object({
   nome: z.string().trim().min(2, "Informe o nome completo.").max(120, "Nome muito longo."),
   celular: ouVazio(celularSchema).transform((v) => v ?? ""),
   data_nascimento: ouVazio(dataNascimentoSchema),
-  email: ouVazio(z.string().trim().email("Informe um e-mail válido.").max(160)),
+  email: ouVazio(z.string().trim().email("Informe um e-mail válido.").max(160).transform((v) => v.toLowerCase())),
   sexo: ouVazio(z.enum(["masculino", "feminino"])),
   estado_civil: ouVazio(z.enum(ESTADO_CIVIL_OPCOES)),
   cep: cepSchema.transform((v) => v || null),
@@ -63,6 +63,9 @@ export const membroSchema = pessoaSchema
     como_conheceu_outro: v.como_conheceu === "outro" ? v.como_conheceu_outro : null,
     convidado_por: v.como_conheceu === "convite" ? v.convidado_por : null,
   }));
+
+/** Meu perfil da equipe: a ficha e o pedido de oração ("como conheceu" é só dos visitantes). */
+export const perfilSchema = pessoaSchema.extend({ pedido_oracao: texto(1000) });
 
 const enderecoDaVisita = z.string().trim().min(3, "Informe o endereço.").max(300, "Endereço muito longo.");
 

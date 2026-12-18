@@ -18,7 +18,8 @@ vi.mock("resend", () => ({
   },
 }));
 
-import { lerEmails, notificarNovoVisitante } from "@/lib/notificacao/enviarEmail";
+import { lerEmails } from "@/lib/notificacao/enviarEmail";
+import { notificarNovoVisitante } from "@/lib/notificacao/emailsDoSistema";
 
 const ENTRADA_BASE: VisitanteInput = {
   nome: "Maria da Silva",
@@ -156,9 +157,9 @@ describe("notificarNovoVisitante", () => {
     await notificarNovoVisitante(visitante(), false);
 
     const html = htmlEnviado();
-    expect(html).toContain("<strong>Sexo:</strong> Feminino");
+    expect(html).toMatch(/Sexo<\/div>\s*<div[^>]*>Feminino/);
     expect(html).toContain("CEP 81000-000");
-    expect(html).toContain("<strong>Data de nascimento:</strong> 20/05/1990");
+    expect(html).toMatch(/Data de nascimento<\/div>\s*<div[^>]*>20\/05\/1990/);
     expect(html).not.toContain("Aceita receber WhatsApp");
   });
 
@@ -169,7 +170,7 @@ describe("notificarNovoVisitante", () => {
     );
 
     const html = htmlEnviado();
-    expect(html).toContain("<strong>Sexo:</strong> Masculino");
+    expect(html).toMatch(/Sexo<\/div>\s*<div[^>]*>Masculino/);
     expect(html).not.toContain("CEP");
     expect(mocks.send.mock.calls[0][0].subject).toBe("Visitante recorrente: Maria da Silva");
   });

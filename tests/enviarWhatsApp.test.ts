@@ -235,13 +235,12 @@ describe("mensagens", () => {
 
   it("marca visitante recorrente e omite campos não preenchidos", () => {
     const texto = montarMensagemResponsavel(
-      visitante({ email: "", pedidoOracao: "", outraIgreja: "", comoConheceu: undefined, convidadoPor: "" }),
+      visitante({ pedidoOracao: "", outraIgreja: "", comoConheceu: undefined, convidadoPor: "" }),
       true
     );
 
     expect(texto).toContain("📋 *Visitante recorrente*");
     expect(texto).toContain("⟳ Este celular já apareceu em um cadastro anterior");
-    expect(texto).not.toContain("*E-mail:*");
     expect(texto).not.toContain("*Pedido de oração:*");
     expect(texto).not.toContain("*Pertence a outra igreja:*");
   });

@@ -1,6 +1,18 @@
 import "server-only";
-import { comLink, textoDoAviso, TEXTOS_RESPONSAVEIS, textoRespostaDoPedido } from "@/lib/equipe/avisos";
-import { listarCultos } from "@/lib/equipe/cultos";
+import { comLink, eventoDaVisita, textoDoAviso, TEXTOS_RESPONSAVEIS, textoRespostaDoPedido } from "@/lib/equipe/avisos";
+import { imagemDoDia, lerImagemCulto, listarCultos, montarEmailConvite } from "@/lib/equipe/cultos";
+import { montarEmailParabens } from "@/lib/equipe/aniversarios";
+import { proximoDiaDoCulto } from "@/lib/equipe/textosCultos";
+import type { Anexo } from "@/lib/notificacao/enviarEmail";
+import {
+  dadosBoasVindas,
+  emailFichaMembro,
+  emailFichaVisitante,
+  montarAvisoEquipe,
+  type AvisoEquipe,
+} from "@/lib/notificacao/emailsDoSistema";
+import { montarEmail } from "@/lib/notificacao/modeloEmail";
+import { emailAlertaTecnico, emailResumoSemanal } from "@/lib/notificacao/resumoEAlerta";
 import { montarConvite } from "@/lib/equipe/textosCultos";
 import {
   TEXTOS_PEDIDOS_RESPONSAVEIS,
@@ -149,5 +161,92 @@ export async function montarMensagensDeTeste(eu: { id: string; nome: string }) {
       { titulo: `Convite: ${culto.nome} (a imagem vai junto)`, texto: montarConvite(culto, "convite", eu.nome) },
       { titulo: `Lembrete: ${culto.nome}, ${culto.horas_antes}h antes`, texto: montarConvite(culto, "lembrete", eu.nome) },
     ]),
+  ];
+}
+
+// ---------------------------------------------------------------------------
+// Um exemplo de cada e-mail automático
+// ---------------------------------------------------------------------------
+
+export type EmailDeTeste = { assunto: string; html: string; texto: string; anexos?: Anexo[] };
+
+export async function montarEmailsDeTeste(eu: { id: string; nome: string }): Promise<EmailDeTeste[]> {
+  const visita = visitaExemplo(eu);
+  const semDia = { ...visita, data: null, hora: null, situacao: "aguardando" as const };
+  const link = `${obterUrlSite()}/visita/exemplo`;
+  const hoje = hojeNaIgreja();
+  const evento = eventoDaVisita(visita, link)!;
+  const [{ textos, email }, cultos] = await Promise.all([lerConfiguracoes(), listarCultos()]);
+
+  const boasVindas = (tipo: "visitante" | "membro") => {
+    const { assunto, email: dados } = dadosBoasVindas(VISITANTE_EXEMPLO.nome, tipo);
+    return { assunto, ...montarEmail(dados) };
+  };
+  const aviso = (a: AvisoEquipe) => ({ assunto: a.assunto, ...montarAvisoEquipe(a) });
+
+  const convites = await Promise.all(
+    cultos.map(async (culto) => {
+      const imagem = await imagemDoDia(culto.id, proximoDiaDoCulto(culto, hoje));
+      return montarEmailConvite(culto, eu.nome, imagem ? await lerImagemCulto(imagem.id) : null);
+    })
+  );
+
+  return [
+    boasVindas("visitante"),
+    boasVindas("membro"),
+    { assunto: `Novo visitante: ${VISITANTE_EXEMPLO.nome}`, ...emailFichaVisitante(VISITANTE_EXEMPLO, false) },
+    { assunto: `Novo membro cadastrado: ${MEMBRO_EXEMPLO.nome}`, ...emailFichaMembro(MEMBRO_EXEMPLO, "visitante") },
+    aviso({
+      assunto: `Pedido de visita: ${visita.pessoa.nome}`,
+      selo: "Pedido de visita",
+      titulo: "Vocês podem visitar Maria?",
+      mensagem: textoNovoPedido(semDia, eu.nome, link, hoje),
+    }),
+    aviso({
+      assunto: `A visita a ${visita.pessoa.nome} ficou com vocês`,
+      selo: "Visita",
+      titulo: "A visita ficou com vocês",
+      mensagem: textoCasalFicou(semDia, eu.nome, link, hoje),
+    }),
+    aviso({
+      assunto: `Visita a ${visita.pessoa.nome} marcada`,
+      selo: "Visita marcada",
+      titulo: "Visita a Maria marcada",
+      mensagem: textoDiaMarcado(visita, eu.nome, link),
+      agenda: { evento },
+    }),
+    aviso({
+      assunto: `A visita a ${visita.pessoa.nome} mudou`,
+      selo: "Visita alterada",
+      titulo: "A visita mudou",
+      mensagem: textoDoAviso("mudou", visita, visita.equipe[0], link),
+      agenda: { evento },
+    }),
+    aviso({
+      assunto: `Visita a ${visita.pessoa.nome} cancelada`,
+      selo: "Visita cancelada",
+      titulo: "A visita foi cancelada",
+      mensagem: textoDoAviso("cancelada", visita, visita.equipe[0]),
+      agenda: { evento, cancelada: true },
+    }),
+    montarEmailParabens({ nome: "Maria Exemplo", tipo: "visitante" }, textos, email),
+    montarEmailParabens({ nome: "Maria Exemplo", tipo: "membro" }, textos, email),
+    ...convites,
+    {
+      assunto: "Resumo da semana",
+      ...emailResumoSemanal({
+        hoje,
+        urlSistema: `${obterUrlSite()}/equipe`,
+        visitantesNovos: ["Maria Exemplo da Silva", "João Exemplo"],
+        visitantesQueVoltaram: 1,
+        membrosNovos: ["Ana Exemplo"],
+        visitasFeitas: ["Família Exemplo"],
+        proximasVisitas: [{ nome: "Maria Exemplo da Silva", data: somarDias(hoje, 2), hora: "19:30:00" }],
+        esperandoCasal: ["Pedro Exemplo"],
+        aniversariantes: [{ nome: "Carlos Exemplo", dia: somarDias(hoje, 3) }],
+        mensagensQueFalharam: 0,
+      }),
+    },
+    { assunto: "⚠️ WhatsApp do sistema fora do ar", ...emailAlertaTecnico("fora_do_ar", { pendentes: 3, url: `${obterUrlSite()}/equipe` }) },
   ];
 }

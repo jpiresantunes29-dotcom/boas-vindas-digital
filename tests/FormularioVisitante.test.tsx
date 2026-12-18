@@ -44,6 +44,7 @@ async function renderComCamposObrigatorios({
   render(<FormularioVisitante aoConcluir={aoConcluir} />);
   await usuario.type(screen.getByLabelText(/nome completo/i), "Maria Souza");
   await usuario.type(screen.getByLabelText(/celular/i), "41997479889");
+  await usuario.type(screen.getByLabelText(/e-mail/i), "maria@exemplo.com");
   preencherNascimento("20", "05", "1990");
   await usuario.type(screen.getByLabelText(/^endereço/i), "Rua das Flores");
   await usuario.type(screen.getByLabelText(/^número/i), "100");

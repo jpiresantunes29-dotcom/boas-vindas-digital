@@ -8,6 +8,7 @@ import {
   DIAS_DE_VISITANTE,
   momentosDevidos,
   montarConvite,
+  montarConviteEmail,
   proximoDiaDoCulto,
   type Culto,
   type MomentoConvite,
@@ -15,6 +16,8 @@ import {
 import type { Pessoa } from "@/lib/equipe/tipos";
 import { enviarImagemWhatsApp, enviarMensagemWhatsApp } from "@/lib/notificacao/enviarWhatsApp";
 import { processarFila } from "@/lib/notificacao/filaWhatsApp";
+import { emailValido, enviarEmail, type Anexo } from "@/lib/notificacao/enviarEmail";
+import { blocosDoWhatsApp, ENDERECO_MAPA, montarEmail } from "@/lib/notificacao/modeloEmail";
 
 // ---------------------------------------------------------------------------
 // Cultos e imagens
@@ -138,7 +141,60 @@ export async function enviarConvites(culto: Culto, dia: string, momento: Momento
         }))
       )
   );
+  if (momento === "convite") {
+    await enviarConvitesPorEmail(culto, pessoas, imagem?.id ?? null).catch((erro) =>
+      console.error("[E-mail] Convites:", erro)
+    );
+  }
   return pessoas.length;
+}
+
+// ---------------------------------------------------------------------------
+// Convite por e-mail (com a mesma imagem do WhatsApp)
+// ---------------------------------------------------------------------------
+
+const CID_CONVITE = "convite-culto";
+
+export function montarEmailConvite(culto: Culto, nome: string, imagemBase64: string | null) {
+  const { assunto, texto } = montarConviteEmail(culto, nome);
+  const anexos: Anexo[] = imagemBase64
+    ? [{ filename: "convite.jpg", content: Buffer.from(imagemBase64, "base64"), contentType: "image/jpeg", cid: CID_CONVITE }]
+    : [];
+  const corpo = montarEmail({
+    selo: culto.nome,
+    titulo: assunto,
+    publico: true,
+    blocos: [
+      ...(imagemBase64 ? [{ tipo: "imagem" as const, cid: CID_CONVITE, alt: `Convite: ${culto.nome}` }] : []),
+      ...blocosDoWhatsApp(texto),
+      { tipo: "botoes", botoes: [{ rotulo: "Como chegar", url: ENDERECO_MAPA }] },
+    ],
+  });
+  return { assunto, ...corpo, anexos };
+}
+
+export async function enviarConvitePorEmail(
+  para: string,
+  culto: Culto,
+  nome: string,
+  imagemBase64: string | null
+): Promise<boolean> {
+  return enviarEmail({ para, ...montarEmailConvite(culto, nome, imagemBase64) });
+}
+
+/** Um e-mail por endereço (famílias às vezes usam o mesmo), com uma pausa curta entre eles. */
+async function enviarConvitesPorEmail(culto: Culto, pessoas: Pessoa[], imagemId: string | null) {
+  const imagem = imagemId ? await lerImagemCulto(imagemId) : null;
+  const vistos = new Set<string>();
+  let enviados = 0;
+  for (const p of pessoas) {
+    const email = p.email?.trim().toLowerCase();
+    if (!emailValido(email) || vistos.has(email)) continue;
+    vistos.add(email);
+    if (await enviarConvitePorEmail(email, culto, p.nome, imagem)) enviados++;
+    await new Promise((ok) => setTimeout(ok, 800));
+  }
+  if (enviados > 0) console.info(`[E-mail] Convite do ${culto.nome}: ${enviados} e-mail(s).`);
 }
 
 /** Hora do dia em minutos e o dia da semana, no fuso da igreja. */
@@ -172,6 +228,13 @@ export async function cuidarDosConvites(agora = new Date()) {
   dados(await banco().from("imagens_culto").delete().lt("para_dia", hoje));
   if (colocados > 0) await processarFila();
   return colocados;
+}
+
+/** O convite por e-mail, para quem está configurando conferir como chega. */
+export async function enviarTesteDoCultoPorEmail(culto: Culto, para: string, nome: string) {
+  const dia = proximoDiaDoCulto(culto, hojeNaIgreja());
+  const imagem = await imagemDoDia(culto.id, dia);
+  return enviarConvitePorEmail(para, culto, nome, imagem ? await lerImagemCulto(imagem.id) : null);
 }
 
 /** Convite e lembrete na hora, para quem está configurando conferir como chegam. */

@@ -11,6 +11,29 @@ export const TEXTOS_PADRAO = {
 
 export type Textos = typeof TEXTOS_PADRAO;
 
+/** O e-mail do aniversário: assunto próprio e, se ficar vazio, o mesmo texto do WhatsApp. */
+export const EMAIL_PADRAO = {
+  assunto_visitante: "Feliz aniversário, {nome}!",
+  assunto_membro: "Feliz aniversário, {nome}!",
+  texto_visitante: "",
+  texto_membro: "",
+};
+
+export type TextosEmail = typeof EMAIL_PADRAO;
+
+export function montarParabensEmail(
+  textos: Textos,
+  email: TextosEmail,
+  pessoa: Pick<Pessoa, "nome" | "tipo">
+): { assunto: string; texto: string } {
+  const nome = primeiroNome(pessoa.nome);
+  const proprio = email[`texto_${pessoa.tipo}`].trim();
+  return {
+    assunto: email[`assunto_${pessoa.tipo}`].replaceAll("{nome}", nome),
+    texto: proprio ? proprio.replaceAll("{nome}", nome) : montarParabens(textos, pessoa),
+  };
+}
+
 export function montarParabens(textos: Textos, pessoa: Pick<Pessoa, "nome" | "tipo">): string {
   return textos[pessoa.tipo].replaceAll("{nome}", primeiroNome(pessoa.nome));
 }

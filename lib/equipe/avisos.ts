@@ -5,6 +5,9 @@ import { diaPorExtenso, horaCurta } from "@/lib/equipe/datas";
 import { linkPessoal } from "@/lib/equipe/links";
 import { listarEquipe } from "@/lib/equipe/visitas";
 import { primeiroNome, type Escalado, type VisitaCompleta } from "@/lib/equipe/tipos";
+import { emailsDaEquipe } from "@/lib/equipe/emailsEquipe";
+import { avisarEquipePorEmail, type AvisoEquipe } from "@/lib/notificacao/emailsDoSistema";
+import type { EventoVisita } from "@/lib/notificacao/agenda";
 
 // As mensagens nunca levam pedido de oração nem anotações da ficha.
 
@@ -114,6 +117,43 @@ export function comLink(texto: string, caminho: string, nome?: string): string {
 // Envio
 // ---------------------------------------------------------------------------
 
+/** Os avisos que também vão por e-mail (com a agenda); lembrete e "retirado" ficam só no WhatsApp. */
+/** A visita como evento de agenda, para o botão e o arquivo .ics do e-mail. */
+export function eventoDaVisita(
+  visita: Pick<VisitaCompleta, "id" | "data" | "hora" | "endereco" | "pessoa">,
+  link: string
+): EventoVisita | null {
+  if (!visita.data || !visita.hora) return null;
+  return {
+    visitaId: visita.id,
+    data: visita.data,
+    hora: visita.hora,
+    titulo: `Visita a ${visita.pessoa.nome}`,
+    endereco: visita.endereco,
+    descricao: `Visita da equipe da Aliança Cristã Curitiba.\nDetalhes: ${link}`,
+  };
+}
+
+function emailDoAviso(motivo: MotivoAviso, visita: VisitaCompleta, link: string): Omit<AvisoEquipe, "mensagem"> | null {
+  const nome = visita.pessoa.nome;
+  const evento = eventoDaVisita(visita, link);
+  switch (motivo) {
+    case "marcada":
+      return { assunto: `Visita a ${nome}`, selo: "Visita", titulo: `Visita a ${primeiroNome(nome)}`, ...(evento && { agenda: { evento } }) };
+    case "mudou":
+      return { assunto: `A visita a ${nome} mudou`, selo: "Visita alterada", titulo: "A visita mudou", ...(evento && { agenda: { evento } }) };
+    case "cancelada":
+      return {
+        assunto: `Visita a ${nome} cancelada`,
+        selo: "Visita cancelada",
+        titulo: "A visita foi cancelada",
+        ...(evento && { agenda: { evento, cancelada: true } }),
+      };
+    default:
+      return null;
+  }
+}
+
 /** Avisa um por um; devolve quantos envios falharam. */
 export async function avisarEscalados(
   motivo: MotivoAviso,
@@ -121,11 +161,17 @@ export async function avisarEscalados(
   destinatarios: Escalado[] = visita.equipe
 ): Promise<number> {
   let falhas = 0;
+  const comEmail = emailDoAviso(motivo, visita, "") !== null;
+  const emails = comEmail ? await emailsDaEquipe(destinatarios.map((d) => d.equipe_id)) : new Map<string, string>();
   for (const pessoa of destinatarios) {
-    if (!pessoa.celular) continue;
     const link = await linkPessoal(visita.id, pessoa.equipe_id);
-    const resultado = await enviarOuGuardar(pessoa.celular, textoDoAviso(motivo, visita, pessoa, link));
-    if (resultado === "falhou") falhas++;
+    const mensagem = textoDoAviso(motivo, visita, pessoa, link);
+    if (pessoa.celular) {
+      const resultado = await enviarOuGuardar(pessoa.celular, mensagem);
+      if (resultado === "falhou") falhas++;
+    }
+    const email = emailDoAviso(motivo, visita, link);
+    if (email) await avisarEquipePorEmail(emails.get(pessoa.equipe_id), { ...email, mensagem });
   }
   return falhas;
 }

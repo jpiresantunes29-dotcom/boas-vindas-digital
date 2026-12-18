@@ -8,7 +8,7 @@ import { acharPessoa } from "@/lib/equipe/pessoas";
 import { enderecoDaPessoa } from "@/lib/equipe/tipos";
 import { obterVisita } from "@/lib/equipe/visitas";
 import { criarClienteSupabaseAdmin } from "@/lib/supabase/client";
-import { notificarNovoVisitante } from "@/lib/notificacao/enviarEmail";
+import { boasVindasPorEmail, notificarNovoVisitante } from "@/lib/notificacao/emailsDoSistema";
 import { notificarResponsavel, notificarVisitante } from "@/lib/notificacao/filaWhatsApp";
 import {
   lerNumerosResponsaveis,
@@ -175,6 +175,7 @@ export async function cadastrarVisitante(dados: VisitanteInput): Promise<Resulta
     if (visitante.desejaReceberVisita) envios.push(pedirVisitaPelaFicha(visitante));
 
     envios.push(notificarVisitante(visitante.nome, visitante.celular));
+    envios.push(boasVindasPorEmail(visitante.nome, visitante.email, "visitante"));
 
     // Cada responsável recebe a própria mensagem, em envios independentes.
     for (const numeroResponsavel of lerNumerosResponsaveis(
