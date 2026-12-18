@@ -15,6 +15,7 @@ import { impedimento, montarParabens } from "@/lib/equipe/mensagensAniversario";
 import { obterPessoa } from "@/lib/equipe/pessoas";
 import { exigirResponsavel } from "@/lib/equipe/sessao";
 import { lerFormulario } from "@/lib/equipe/validacao";
+import { podeTestarMensagens } from "@/lib/equipe/tipos";
 import { enviarOuGuardar } from "@/lib/notificacao/filaWhatsApp";
 import { montarMensagensDeTeste } from "@/lib/equipe/mensagensDeTeste";
 
@@ -103,10 +104,12 @@ export async function pararMensagens(_anterior: Estado, formulario: FormData): P
   return { ok: `${pessoa.nome} não vai mais receber mensagens.` };
 }
 
-/** Só o criador do sistema: um exemplo de cada mensagem automática no próprio celular. */
+/** Criador do sistema e pastor sênior: um exemplo de cada mensagem automática no próprio celular. */
 export async function testarTodasAsMensagens(): Promise<Estado> {
   const usuario = await exigirResponsavel();
-  if (!usuario.criador) return { erro: "Só o criador do sistema pode fazer este teste." };
+  if (!podeTestarMensagens(usuario)) {
+    return { erro: "Só o criador do sistema e o pastor sênior podem fazer este teste." };
+  }
   const mensagens = await montarMensagensDeTeste(usuario);
 
   after(async () => {

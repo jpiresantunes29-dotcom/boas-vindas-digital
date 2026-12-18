@@ -86,6 +86,9 @@ export function descreverPapel(m: Pick<MembroEquipe, "papel" | "criador" | "carg
 /** Criador e quem tem cargo só podem ter o acesso mudado por si mesmos. */
 export const protegido = (m: Pick<MembroEquipe, "criador" | "cargo">) => m.criador || Boolean(m.cargo);
 
+/** Quem pode testar todas as mensagens: o criador do sistema e quem tem cargo (o pastor sênior). */
+export const podeTestarMensagens = (m: Pick<MembroEquipe, "criador" | "cargo">) => protegido(m);
+
 export type ResultadoRelato = "realizada" | "remarcar" | "nao_aconteceu";
 
 export const RESULTADO_ROTULOS: Record<ResultadoRelato, string> = {

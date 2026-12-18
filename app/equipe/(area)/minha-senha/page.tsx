@@ -7,7 +7,7 @@ import { FormularioTrocarSenha } from "@/components/equipe/acesso";
 import { Secao, Titulo } from "@/components/equipe/layout";
 import { enderecoDaFoto } from "@/lib/equipe/fotos";
 import { exigirUsuario } from "@/lib/equipe/sessao";
-import { descreverPapel } from "@/lib/equipe/tipos";
+import { descreverPapel, podeTestarMensagens } from "@/lib/equipe/tipos";
 
 export const metadata: Metadata = { title: "Meu perfil" };
 
@@ -40,7 +40,7 @@ export default async function PaginaMeuPerfil() {
         <FormularioTrocarSenha />
       </Secao>
 
-      {usuario.criador && (
+      {podeTestarMensagens(usuario) && usuario.papel === "responsavel" && (
         <Secao
           titulo="Testar as mensagens"
           descricao="Manda para o seu WhatsApp um exemplo de cada mensagem automática do sistema, com dados de mentira."
