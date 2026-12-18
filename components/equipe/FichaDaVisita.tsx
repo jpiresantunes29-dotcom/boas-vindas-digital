@@ -22,7 +22,7 @@ export function FichaDaVisita({
       <p className="text-2xl font-semibold first-letter:uppercase">
         {visita.data && visita.hora ? quandoFalado(visita.data, visita.hora) : "Dia ainda não marcado"}
       </p>
-      <dl className="flex flex-col gap-3">
+      <dl className="flex flex-col gap-3 lg:grid lg:grid-cols-3 lg:gap-x-8">
         <Dado rotulo="Quem vai receber a visita">
           {pessoa.nome} · {pessoa.tipo === "membro" ? "Membro" : "Visitante"}
         </Dado>

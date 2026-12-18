@@ -95,7 +95,7 @@ export function Cartao({ children }: { children: ReactNode }) {
 }
 
 export function Vazio({ children }: { children: ReactNode }) {
-  return <p className="rounded-md border border-border bg-white p-4 text-center text-ink">{children}</p>;
+  return <p className="vazio rounded-md border border-border bg-white p-4 text-center text-ink">{children}</p>;
 }
 
 export function Dado({ rotulo, children }: { rotulo: string; children: ReactNode }) {

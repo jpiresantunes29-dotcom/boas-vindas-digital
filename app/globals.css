@@ -54,19 +54,39 @@ button {
 }
 
 /* ---------------------------------------------------------------------------
-   Computador: as telas ocupam a largura toda, de canto a canto, em vez de
-   ficarem numa coluna estreita de celular. No celular nada muda.
+   Computador: a página ocupa a largura toda, de canto a canto, mas cada peça
+   mantém um tamanho confortável — botões do tamanho do texto, formulários
+   e avisos com largura limitada. No celular nada muda.
    --------------------------------------------------------------------------- */
 @media (min-width: 64rem) {
-  /* Botões soltos não esticam de ponta a ponta. */
+  /* Botões: do tamanho do texto, não da tela. */
+  .botao {
+    flex: none;
+    width: auto;
+    min-width: 12rem;
+    align-self: flex-start;
+    justify-self: start;
+  }
+  .acoes {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
   .area-larga > .botao {
     align-self: center;
-    min-width: 22rem;
   }
   .area-larga > p {
     align-self: center;
     max-width: 64rem;
     text-align: center;
+  }
+
+  /* Avisos de "nenhum…": caixa centralizada, não uma faixa de ponta a ponta. */
+  .area-larga > .vazio,
+  .grade-cartoes > .vazio {
+    align-self: center;
+    justify-self: center;
+    width: 100%;
+    max-width: 40rem;
   }
 
   /* Seções com cartões: cartões lado a lado (até 4), o resto na largura toda. */
@@ -80,10 +100,9 @@ button {
   }
   .grade-cartoes > .botao {
     justify-self: center;
-    min-width: 22rem;
   }
 
-  /* Formulários soltos na tela: campos em duas colunas. */
+  /* Formulários: centralizados, com campos em duas colunas e largura limitada. */
   .area-larga > form,
   .grade-cartoes > form,
   .form-em-duas-colunas {
@@ -91,20 +110,26 @@ button {
     grid-template-columns: 1fr 1fr;
     gap: 1.5rem 2rem;
     align-items: start;
+    width: 100%;
+    max-width: 60rem;
+    align-self: center;
+    justify-self: center;
   }
   :is(.area-larga > form, .grade-cartoes > form, .form-em-duas-colunas) > * {
     grid-column: 1 / -1;
   }
-  :is(.area-larga > form, .grade-cartoes > form, .form-em-duas-colunas) > :is(.campo, fieldset, div) {
+  :is(.area-larga > form, .grade-cartoes > form, .form-em-duas-colunas) > :is(.campo, fieldset) {
     grid-column: auto;
   }
-  :is(.area-larga > form, .grade-cartoes > form, .form-em-duas-colunas) > .campo:only-of-type,
   .form-em-duas-colunas > .campo:has(textarea) {
     grid-column: 1 / -1;
   }
+  /* Busca e outros formulários de um campo só: estreitos. */
+  :is(.area-larga > form, .grade-cartoes > form):has(> .campo:only-of-type) {
+    grid-template-columns: 1fr;
+    max-width: 36rem;
+  }
   :is(.area-larga > form, .grade-cartoes > form, .form-em-duas-colunas) > .botao {
     justify-self: center;
-    width: 100%;
-    max-width: 28rem;
   }
 }

@@ -6,7 +6,7 @@ import { linkWhatsApp } from "@/lib/config/igreja";
 export function Contatos({ celular, nome }: { celular: string; nome: string }) {
   if (!celular) return null;
   return (
-    <div className="flex flex-col gap-3 sm:flex-row">
+    <div className="acoes flex flex-col gap-3 sm:flex-row">
       <a
         href={linkWhatsApp(`55${celular}`)}
         target="_blank"

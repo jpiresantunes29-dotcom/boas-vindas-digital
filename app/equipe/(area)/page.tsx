@@ -156,7 +156,7 @@ async function InicioResponsavel({ hoje }: { hoje: string }) {
                 <br />
                 <span className="text-base">Pediu visita {diaPorExtenso(hojeNaIgreja(new Date(p.pediu_visita_em!)))}</span>
               </p>
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3 lg:flex lg:flex-wrap">
                 <Link href={`/equipe/visitas/nova?pessoa=${p.id}`} className={classeBotao()}>
                   Enviar aos casais
                 </Link>
