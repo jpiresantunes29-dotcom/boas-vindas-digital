@@ -30,7 +30,7 @@ export function Secao({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-3 border-t border-border pt-8">
+    <section className="grade-cartoes flex flex-col gap-3 border-t border-border pt-8">
       <div className="text-center">
         <h2 className="text-2xl font-semibold text-ink">{titulo}</h2>
         {descricao && <p className="text-base text-ink-muted">{descricao}</p>}
@@ -88,7 +88,7 @@ export function Numero({
 
 export function Cartao({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-border bg-white p-4">
+    <div className="cartao flex flex-col gap-3 rounded-lg border border-border bg-white p-4">
       {children}
     </div>
   );
@@ -148,7 +148,7 @@ export function CartaoVisita({ visita, hoje }: { visita: VisitaCompleta; hoje: s
             ? visita.equipe.map((e) => e.nome).join(", ")
             : "esperando um casal assumir"}
       </p>
-      <Link href={`/equipe/visitas/${visita.id}`} className={`${classeBotao("secundario")} nao-imprimir`}>
+      <Link href={`/equipe/visitas/${visita.id}`} className={`${classeBotao("secundario")} nao-imprimir mt-auto`}>
         Ver detalhes
       </Link>
     </Cartao>

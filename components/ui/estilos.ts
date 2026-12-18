@@ -6,7 +6,7 @@ export const classeInput =
 export const classeTextarea = `${classeInput} min-h-[112px] py-3`;
 
 const BASE_BOTAO =
-  "inline-flex min-h-[56px] items-center justify-center rounded-full border-2 px-6 py-2 text-center text-base font-semibold uppercase tracking-[0.1em] " +
+  "botao inline-flex min-h-[56px] items-center justify-center rounded-full border-2 px-6 py-2 text-center text-base font-semibold uppercase tracking-[0.1em] " +
   "transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-accent disabled:cursor-not-allowed disabled:border-border disabled:bg-white disabled:text-ink-muted";
 
 const VARIANTES = {

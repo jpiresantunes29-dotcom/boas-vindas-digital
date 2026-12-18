@@ -122,7 +122,7 @@ async function InicioResponsavel({ hoje }: { hoje: string }) {
     <>
       <Titulo>Início</Titulo>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Numero valor={esperando.length} rotulo="pedido(s) esperando casal" href="#pedidos" destaque={esperando.length > 0} />
         <Numero valor={semana.length} rotulo="visita(s) nesta semana" href="#semana" />
         <Numero valor={aniversariantes.length} rotulo="aniversário(s) hoje" href="/equipe/aniversarios" />

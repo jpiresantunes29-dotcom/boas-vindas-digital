@@ -34,7 +34,7 @@ export default async function PaginaCasais() {
 
       <Secao titulo={`Casais (${casais.length})`}>
         {casais.length === 0 && <Vazio>Nenhum casal cadastrado ainda. Cadastre o primeiro aqui embaixo.</Vazio>}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 xl:grid-cols-3">
           {casais.map((casal) => (
             <CartaoCasal
               key={casal.id}

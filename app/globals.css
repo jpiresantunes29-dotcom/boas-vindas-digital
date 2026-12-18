@@ -52,3 +52,62 @@ button {
     background: white;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Computador: as telas aproveitam a largura em vez de ficarem numa coluna
+   estreita de celular. No celular nada muda.
+   --------------------------------------------------------------------------- */
+@media (min-width: 64rem) {
+  /* Área da equipe: botões soltos e formulários não esticam de ponta a ponta. */
+  .area-larga > .botao {
+    align-self: center;
+    min-width: 22rem;
+  }
+  .area-larga > form,
+  .area-larga > p {
+    align-self: center;
+    width: 100%;
+    max-width: 48rem;
+  }
+  .area-larga > p {
+    text-align: center;
+  }
+
+  /* Seções com cartões: cartões lado a lado, o resto na largura toda. */
+  .grade-cartoes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+    gap: 1rem;
+  }
+  .grade-cartoes > :not(.cartao) {
+    grid-column: 1 / -1;
+  }
+  .grade-cartoes > .botao {
+    justify-self: center;
+    min-width: 22rem;
+  }
+  .grade-cartoes > form {
+    justify-self: center;
+    width: 100%;
+    max-width: 48rem;
+  }
+
+  /* Fichas de pessoa: campos curtos em duas colunas. */
+  .form-em-duas-colunas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1.5rem;
+  }
+  .form-em-duas-colunas > * {
+    grid-column: 1 / -1;
+  }
+  .form-em-duas-colunas > .campo:not(:has(textarea)),
+  .form-em-duas-colunas > fieldset {
+    grid-column: auto;
+  }
+  .form-em-duas-colunas > .botao {
+    justify-self: center;
+    width: 100%;
+    max-width: 28rem;
+  }
+}
