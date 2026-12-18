@@ -3,7 +3,8 @@ import Link from "next/link";
 import { adicionarVoluntario, alterarVoluntario } from "@/app/actions/equipe/voluntarios";
 import { FormularioAcao } from "@/components/equipe/formularios";
 import { Iniciais } from "@/components/equipe/fichas";
-import { Cartao, Secao, Titulo } from "@/components/equipe/layout";
+import { Abas, Cartao, Secao, Titulo } from "@/components/equipe/layout";
+import { ABAS_PESSOAS } from "@/lib/equipe/telas";
 import { enderecoDaFoto } from "@/lib/equipe/fotos";
 import { Campo } from "@/components/ui/Campo";
 import { classeBotao, classeInput } from "@/components/ui/estilos";
@@ -21,7 +22,8 @@ export default async function PaginaVoluntarios() {
 
   return (
     <>
-      <Titulo>Equipe</Titulo>
+      <Titulo>Pessoas</Titulo>
+      <Abas itens={ABAS_PESSOAS} atual="/equipe/voluntarios" />
       <p className="text-base text-ink-muted">Quem entra nesta área: responsáveis e os casais visitadores.</p>
 
       <Secao titulo={`Pessoas da equipe (${equipe.length})`}>

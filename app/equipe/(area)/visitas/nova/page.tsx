@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Titulo } from "@/components/equipe/layout";
+import { Abas, Titulo } from "@/components/equipe/layout";
+import { ABAS_VISITAS } from "@/lib/equipe/telas";
 import { NovoPedido } from "@/components/equipe/PedidoDeVisita";
 import { listarPessoas } from "@/lib/equipe/pessoas";
 import { exigirResponsavel } from "@/lib/equipe/sessao";
@@ -21,7 +22,8 @@ export default async function PaginaNovoPedido({ searchParams }: PageProps<"/equ
 
   return (
     <>
-      <Titulo voltar="/equipe">Pedir visita</Titulo>
+      <Titulo>Visitas</Titulo>
+      <Abas itens={ABAS_VISITAS} atual="/equipe/visitas/nova" />
       <NovoPedido pessoas={pessoas} pessoaInicial={typeof pessoa === "string" ? pessoa : undefined} />
     </>
   );

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { alterarCasal, cadastrarCasal } from "@/app/actions/equipe/casais";
 import { Iniciais } from "@/components/equipe/fichas";
 import { FormularioAcao } from "@/components/equipe/formularios";
-import { Secao, Titulo, Vazio } from "@/components/equipe/layout";
+import { Abas, Secao, Titulo, Vazio } from "@/components/equipe/layout";
+import { ABAS_VISITAS } from "@/lib/equipe/telas";
 import { Campo } from "@/components/ui/Campo";
 import { classeInput } from "@/components/ui/estilos";
 import { banco, dados } from "@/lib/equipe/banco";
@@ -26,7 +27,8 @@ export default async function PaginaCasais() {
 
   return (
     <>
-      <Titulo>Casais visitadores</Titulo>
+      <Titulo>Visitas</Titulo>
+      <Abas itens={ABAS_VISITAS} atual="/equipe/casais" />
       <p className="text-center text-base text-ink-muted">
         As visitas são feitas em casal. Cada pedido novo vai para os dois de cada casal ativo, e o primeiro casal que
         aceitar fica com a visita.

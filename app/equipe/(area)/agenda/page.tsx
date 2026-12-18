@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BotaoImprimir } from "@/components/equipe/BotaoImprimir";
-import { CartaoVisita, Secao, Titulo, Vazio } from "@/components/equipe/layout";
-import { classeBotao } from "@/components/ui/estilos";
+import { Abas, CartaoVisita, Secao, Titulo, Vazio } from "@/components/equipe/layout";
+import { ABAS_VISITAS } from "@/lib/equipe/telas";
 import { hojeNaIgreja, somarDias } from "@/lib/equipe/datas";
 import { exigirUsuario } from "@/lib/equipe/sessao";
 import { temDia } from "@/lib/equipe/tipos";
@@ -27,11 +26,13 @@ export default async function PaginaAgenda() {
 
   return (
     <>
-      <Titulo>Agenda</Titulo>
-      {usuario.papel === "responsavel" && (
-        <Link href="/equipe/visitas/nova" className={`${classeBotao()} nao-imprimir`}>
-          Pedir visita
-        </Link>
+      {usuario.papel === "responsavel" ? (
+        <>
+          <Titulo>Visitas</Titulo>
+          <Abas itens={ABAS_VISITAS} atual="/equipe/agenda" />
+        </>
+      ) : (
+        <Titulo>Agenda</Titulo>
       )}
       <BotaoImprimir />
       {visitas.length === 0 && <Vazio>Nenhuma visita marcada.</Vazio>}
