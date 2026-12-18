@@ -178,7 +178,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
   });
 
   return (
-    <form onSubmit={aoSubmeter} noValidate className="flex flex-col gap-10 lg:grid lg:grid-cols-2 lg:gap-8">
+    <form onSubmit={aoSubmeter} noValidate className="flex flex-col gap-10 lg:grid lg:grid-cols-2 lg:gap-8 xl:grid-cols-3">
       {/*
         Honeypot: invisível e fora da ordem de tabulação — só um bot preenche.
         O `name`/`id` renderizado é propositalmente diferente da chave "empresa"
@@ -537,12 +537,12 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
       </section>
 
       {erroEnvio && (
-        <p role="alert" className="rounded-md border border-error bg-error-soft px-4 py-3 text-base text-error lg:col-span-2">
+        <p role="alert" className="rounded-md border border-error bg-error-soft px-4 py-3 text-base text-error col-span-full">
           {erroEnvio}
         </p>
       )}
 
-      <div className="sticky bottom-0 -mx-4 border-t border-border bg-white px-4 py-4 backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 lg:col-span-2 lg:mx-auto lg:w-full lg:max-w-md">
+      <div className="sticky bottom-0 -mx-4 border-t border-border bg-white px-4 py-4 backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 col-span-full lg:mx-auto lg:w-full lg:max-w-md">
         <Botao type="submit" disabled={isSubmitting} className="w-full">
           {isSubmitting ? "Enviando…" : "Enviar"}
         </Botao>

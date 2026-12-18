@@ -74,18 +74,20 @@ export function NovoPedido({ pessoas, pessoaInicial }: { pessoas: OpcaoPessoa[];
         )}
       </fieldset>
 
-      <Campo id="endereco" rotulo="Endereço da visita">
-        <textarea
-          id="endereco"
-          name="endereco"
-          className={classeTextarea}
-          value={endereco}
-          onChange={(e) => setEndereco(e.target.value)}
-        />
-      </Campo>
-      <Campo id="observacao" rotulo="Recado para o casal (opcional)">
-        <textarea id="observacao" name="observacao" maxLength={500} className={classeTextarea} />
-      </Campo>
+      <div className="flex flex-col gap-6">
+        <Campo id="endereco" rotulo="Endereço da visita">
+          <textarea
+            id="endereco"
+            name="endereco"
+            className={classeTextarea}
+            value={endereco}
+            onChange={(e) => setEndereco(e.target.value)}
+          />
+        </Campo>
+        <Campo id="observacao" rotulo="Recado para o casal (opcional)">
+          <textarea id="observacao" name="observacao" maxLength={500} className={classeTextarea} />
+        </Campo>
+      </div>
 
       <Mensagem estado={estado} />
       <Botao type="submit" disabled={enviando}>
