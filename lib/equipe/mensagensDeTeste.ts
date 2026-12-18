@@ -16,7 +16,12 @@ import { lerConfiguracoes } from "@/lib/equipe/aniversarios";
 import { hojeNaIgreja, somarDias } from "@/lib/equipe/datas";
 import { montarParabens } from "@/lib/equipe/mensagensAniversario";
 import type { VisitaCompleta } from "@/lib/equipe/tipos";
-import { montarMensagemResponsavel, montarMensagemVisitante } from "@/lib/notificacao/enviarWhatsApp";
+import {
+  montarMensagemMembro,
+  montarMensagemResponsavel,
+  montarMensagemResponsavelMembro,
+  montarMensagemVisitante,
+} from "@/lib/notificacao/enviarWhatsApp";
 import { visitanteSchema } from "@/lib/validacao/visitanteSchema";
 
 // ---------------------------------------------------------------------------
@@ -46,6 +51,19 @@ const VISITANTE_EXEMPLO = visitanteSchema.parse({
   aceitaPrivacidade: true,
   empresa: "",
 });
+
+const MEMBRO_EXEMPLO = {
+  nome: "Maria Exemplo da Silva",
+  celular: "41999990000",
+  data_nascimento: "1960-05-20",
+  sexo: "feminino" as const,
+  cep: "81000000",
+  endereco: "Rua Exemplo",
+  numero: "100",
+  complemento: "Casa 2",
+  bairro: "Centro",
+  cidade: "Curitiba",
+};
 
 function visitaExemplo(eu: { id: string; nome: string }): VisitaCompleta {
   const pessoa = {
@@ -87,6 +105,9 @@ export async function montarMensagensDeTeste(eu: { id: string; nome: string }) {
     { titulo: "Confirmação para o visitante (formulário)", texto: montarMensagemVisitante(VISITANTE_EXEMPLO.nome) },
     { titulo: "Ficha do novo visitante para a igreja", texto: montarMensagemResponsavel(VISITANTE_EXEMPLO, false) },
     { titulo: "Ficha de visitante que voltou", texto: montarMensagemResponsavel(VISITANTE_EXEMPLO, true) },
+    { titulo: "Confirmação para o membro (formulário)", texto: montarMensagemMembro(MEMBRO_EXEMPLO.nome) },
+    { titulo: "Ficha do novo membro para a igreja", texto: montarMensagemResponsavelMembro(MEMBRO_EXEMPLO, "nova") },
+    { titulo: "Visitante que virou membro (para a igreja)", texto: montarMensagemResponsavelMembro(MEMBRO_EXEMPLO, "visitante") },
     { titulo: "Novo pedido de visita (para os casais)", texto: textoNovoPedido(semDia, eu.nome, link, hoje) },
     { titulo: "Pedido sem casal há 2 dias (para os casais)", texto: textoLembretePedido(semDia, eu.nome, link) },
     { titulo: "Visita já tem casal (para os outros casais)", texto: textoJaTemCasal(semDia, eu.nome) },

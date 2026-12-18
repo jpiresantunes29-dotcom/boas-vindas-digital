@@ -10,7 +10,9 @@ import {
   enviarMensagemWhatsApp,
   formatarNumeroParaEvolution,
   lerNumerosResponsaveis,
+  montarMensagemMembro,
   montarMensagemResponsavel,
+  montarMensagemResponsavelMembro,
 } from "@/lib/notificacao/enviarWhatsApp";
 import { notificarResponsavel, notificarVisitante } from "@/lib/notificacao/filaWhatsApp";
 
@@ -278,5 +280,49 @@ describe("montarMensagemResponsavel — respostas do formulário", () => {
       false
     );
     expect(texto).toContain("*Como conheceu a igreja:* Outro — Moro perto da igreja");
+  });
+});
+
+describe("mensagens do cadastro de membro", () => {
+  const MEMBRO = {
+    nome: "  Maria da Silva ",
+    celular: "41997479889",
+    data_nascimento: "1960-05-20",
+    sexo: "feminino" as const,
+    cep: "81000000",
+    endereco: "Rua das Flores",
+    numero: "100",
+    complemento: null,
+    bairro: "CIC",
+    cidade: "Curitiba",
+  };
+
+  it("confirma o cadastro para o membro pelo primeiro nome", () => {
+    const texto = montarMensagemMembro("Maria da Silva");
+    expect(texto).toMatch(/^Oi, Maria!/);
+    expect(texto).toContain(IGREJA.nome);
+  });
+
+  it("manda a ficha em lista para o responsável", () => {
+    const texto = montarMensagemResponsavelMembro(MEMBRO, "nova", new Date("2026-03-01T22:00:00Z"));
+    expect(texto).toContain("*Novo membro cadastrado* — 01/03/2026 às 19:00");
+    expect(texto).toContain("*Nome:* Maria da Silva");
+    expect(texto).toContain("*Celular:* (41) 99747-9889");
+    expect(texto).toContain("*Data de nascimento:* 20/05/1960");
+    expect(texto).toContain("*Sexo:* Feminino");
+    expect(texto).toContain("*Endereço:* Rua das Flores, 100, CIC, Curitiba, CEP 81000-000");
+    expect(texto).toContain("https://wa.me/5541997479889");
+    expect(texto).not.toContain("Já tinha ficha como visitante");
+  });
+
+  it("avisa quando um visitante virou membro e pula campos vazios", () => {
+    const texto = montarMensagemResponsavelMembro(
+      { ...MEMBRO, sexo: null, endereco: null, numero: null, bairro: null, cidade: null, cep: null },
+      "visitante"
+    );
+    expect(texto).toContain("*Visitante agora é membro*");
+    expect(texto).toContain("Já tinha ficha como visitante");
+    expect(texto).not.toContain("*Sexo:*");
+    expect(texto).not.toContain("*Endereço:*");
   });
 });

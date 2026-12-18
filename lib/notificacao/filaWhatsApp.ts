@@ -1,12 +1,16 @@
 import "server-only";
 import { banco, dados } from "@/lib/equipe/banco";
+import type { SituacaoAnterior } from "@/lib/equipe/pessoas";
 import type { VisitanteValidado } from "@/lib/validacao/visitanteSchema";
 import {
   acordarWhatsApp,
   enviarImagemWhatsApp,
   enviarMensagemWhatsApp,
+  montarMensagemMembro,
   montarMensagemResponsavel,
+  montarMensagemResponsavelMembro,
   montarMensagemVisitante,
+  type FichaMembro,
 } from "@/lib/notificacao/enviarWhatsApp";
 
 /**
@@ -101,6 +105,19 @@ export async function notificarResponsavel(
   numeroResponsavel: string
 ): Promise<void> {
   await enviarOuGuardar(numeroResponsavel, montarMensagemResponsavel(visitante, recorrente));
+}
+
+export async function notificarMembro(nome: string, celular: string): Promise<void> {
+  await enviarOuGuardar(celular, montarMensagemMembro(nome));
+}
+
+/** Ficha do membro que se cadastrou, para um responsável. */
+export async function notificarResponsavelMembro(
+  membro: FichaMembro,
+  antes: SituacaoAnterior,
+  numeroResponsavel: string
+): Promise<void> {
+  await enviarOuGuardar(numeroResponsavel, montarMensagemResponsavelMembro(membro, antes));
 }
 
 // ---------------------------------------------------------------------------
