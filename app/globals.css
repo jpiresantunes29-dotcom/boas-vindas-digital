@@ -54,29 +54,25 @@ button {
 }
 
 /* ---------------------------------------------------------------------------
-   Computador: as telas aproveitam a largura em vez de ficarem numa coluna
-   estreita de celular. No celular nada muda.
+   Computador: as telas ocupam a largura toda, de canto a canto, em vez de
+   ficarem numa coluna estreita de celular. No celular nada muda.
    --------------------------------------------------------------------------- */
 @media (min-width: 64rem) {
-  /* Área da equipe: botões soltos e formulários não esticam de ponta a ponta. */
+  /* Botões soltos não esticam de ponta a ponta. */
   .area-larga > .botao {
     align-self: center;
     min-width: 22rem;
   }
-  .area-larga > form,
   .area-larga > p {
     align-self: center;
-    width: 100%;
-    max-width: 48rem;
-  }
-  .area-larga > p {
+    max-width: 64rem;
     text-align: center;
   }
 
-  /* Seções com cartões: cartões lado a lado, o resto na largura toda. */
+  /* Seções com cartões: cartões lado a lado (até 4), o resto na largura toda. */
   .grade-cartoes {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(max(22rem, 30%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(max(20rem, 23%), 1fr));
     gap: 1rem;
   }
   .grade-cartoes > :not(.cartao) {
@@ -86,26 +82,27 @@ button {
     justify-self: center;
     min-width: 22rem;
   }
-  .grade-cartoes > form {
-    justify-self: center;
-    width: 100%;
-    max-width: 48rem;
-  }
 
-  /* Fichas de pessoa: campos curtos em duas colunas. */
+  /* Formulários soltos na tela: campos em duas colunas. */
+  .area-larga > form,
+  .grade-cartoes > form,
   .form-em-duas-colunas {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    column-gap: 1.5rem;
+    gap: 1.5rem 2rem;
+    align-items: start;
   }
-  .form-em-duas-colunas > * {
+  :is(.area-larga > form, .grade-cartoes > form, .form-em-duas-colunas) > * {
     grid-column: 1 / -1;
   }
-  .form-em-duas-colunas > .campo:not(:has(textarea)),
-  .form-em-duas-colunas > fieldset {
+  :is(.area-larga > form, .grade-cartoes > form, .form-em-duas-colunas) > :is(.campo, fieldset, div) {
     grid-column: auto;
   }
-  .form-em-duas-colunas > .botao {
+  :is(.area-larga > form, .grade-cartoes > form, .form-em-duas-colunas) > .campo:only-of-type,
+  .form-em-duas-colunas > .campo:has(textarea) {
+    grid-column: 1 / -1;
+  }
+  :is(.area-larga > form, .grade-cartoes > form, .form-em-duas-colunas) > .botao {
     justify-self: center;
     width: 100%;
     max-width: 28rem;
