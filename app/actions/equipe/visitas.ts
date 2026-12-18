@@ -353,7 +353,7 @@ export async function decidirMudanca(_anterior: Estado, formulario: FormData): P
     after(async () => {
       await enviarOuGuardar(
         autor.celular,
-        textoRespostaDoPedido(decisao, visita)
+        textoRespostaDoPedido(decisao, visita, autor.nome)
       );
     });
   }

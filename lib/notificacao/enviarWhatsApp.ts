@@ -3,10 +3,10 @@ import { IGREJA } from "@/lib/config/igreja";
 import { primeiroNome } from "@/lib/equipe/tipos";
 import type { VisitanteValidado } from "@/lib/validacao/visitanteSchema";
 import {
-  AVISO_RECORRENTE,
+  enderecoCompletoVisitante,
   formatarCelular,
+  formatarData,
   linkWhatsAppVisitante,
-  montarFichaVisitante,
 } from "@/lib/notificacao/fichaVisitante";
 
 /**
@@ -173,10 +173,50 @@ export async function enviarMensagemWhatsApp(
 
 /** Texto de confirmação para o visitante que aceitou receber WhatsApp. */
 export function montarMensagemVisitante(nome: string): string {
-  return `Oi ${primeiroNome(nome)}! 👋\n\nRecebemos seu cadastro na ${IGREJA.nome}. Nossa equipe vai entrar em contato em breve.\n\n🙏 Que Deus te abençoe!`;
+  return [
+    `Oi, ${primeiroNome(nome)}! 👋`,
+    "",
+    `Que alegria ter você com a gente na ${IGREJA.nome}! Recebemos a sua ficha direitinho.`,
+    "",
+    "Nos próximos dias, alguém da nossa equipe vai falar com você por aqui, para te conhecer melhor e saber como podemos caminhar juntos.",
+    "",
+    "Que Deus te abençoe! 🙏",
+  ].join("\n");
 }
 
-/** Texto do aviso ao responsável, com a formatação do WhatsApp (*negrito*). */
+// ---------------------------------------------------------------------------
+// Ficha do visitante contada em forma de conversa (WhatsApp dos responsáveis)
+// ---------------------------------------------------------------------------
+
+const ESTADO_CIVIL_FALADO: Record<NonNullable<VisitanteValidado["estadoCivil"]>, [string, string, string]> = {
+  solteiro: ["solteira", "solteiro", "solteiro(a)"],
+  namorando: ["namorando", "namorando", "namorando"],
+  casado: ["casada", "casado", "casado(a)"],
+  viuvo: ["viúva", "viúvo", "viúvo(a)"],
+  divorciado: ["divorciada", "divorciado", "divorciado(a)"],
+};
+
+const MORADIA_FALADA: Record<NonNullable<VisitanteValidado["tipoMoradia"]>, string> = {
+  casa: "numa casa",
+  apartamento: "num apartamento",
+  condominio: "num condomínio",
+};
+
+const COMO_CONHECEU_FALADO: Record<Exclude<NonNullable<VisitanteValidado["comoConheceu"]>, "convite" | "outro">, string> = {
+  redes_sociais: "pelas redes sociais",
+  internet: "pela internet",
+};
+
+function juntarComE(partes: string[]): string {
+  return partes.length <= 1 ? (partes[0] ?? "") : `${partes.slice(0, -1).join(", ")} e ${partes.at(-1)}`;
+}
+
+function idadeEm(nascimento: string, hoje: string): number {
+  const anos = Number(hoje.slice(0, 4)) - Number(nascimento.slice(0, 4));
+  return hoje.slice(5) < nascimento.slice(5) ? anos - 1 : anos;
+}
+
+/** Texto do aviso ao responsável, com a formatação do WhatsApp (*negrito*), em tom de conversa. */
 export function montarMensagemResponsavel(
   dados: VisitanteValidado,
   recorrente: boolean,
@@ -190,21 +230,59 @@ export function montarMensagemResponsavel(
     hour: "2-digit",
     minute: "2-digit",
   });
+  const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: IGREJA.fusoHorario }).format(agora);
+  const nome = primeiroNome(dados.nome);
+  const genero = dados.sexo === "feminino" ? 0 : dados.sexo === "masculino" ? 1 : 2;
+  const paragrafos: string[] = [];
 
-  const linhas = montarFichaVisitante(dados).map(({ rotulo, valor }) =>
-    rotulo === "Celular"
-      ? `*${rotulo}:* ${formatarCelular(valor)}`
-      : rotulo === "Pedido de oração"
-        ? `*${rotulo}:*\n${valor}`
-        : `*${rotulo}:* ${valor}`
+  paragrafos.push(
+    recorrente
+      ? `Oi! 👋 *${dados.nome}* visitou a igreja de novo e preencheu a ficha no dia ${data}, às ${hora}. Esse celular já apareceu num cadastro anterior, então não é a primeira vez que a gente se encontra.`
+      : `Oi! 👋 *${dados.nome}* visitou a igreja e preencheu a ficha no dia ${data}, às ${hora}.`
   );
 
-  return [
-    `📋 *${recorrente ? "Visitante recorrente" : "Novo visitante"}* — ${data} às ${hora}`,
-    "",
-    ...linhas,
-    ...(recorrente ? ["", `⟳ ${AVISO_RECORRENTE}`] : []),
-    "",
-    `💬 Falar com ${primeiroNome(dados.nome)} no WhatsApp: ${linkWhatsAppVisitante(dados.celular)}`,
-  ].join("\n");
+  const sobre: string[] = [];
+  if (dados.dataNascimento) {
+    sobre.push(`tem ${idadeEm(dados.dataNascimento, hoje)} anos (nasceu em ${formatarData(dados.dataNascimento)})`);
+  }
+  if (dados.estadoCivil) sobre.push(`está ${ESTADO_CIVIL_FALADO[dados.estadoCivil][genero]}`);
+  const endereco = enderecoCompletoVisitante(dados);
+  if (endereco) {
+    sobre.push(`mora ${dados.tipoMoradia ? `${MORADIA_FALADA[dados.tipoMoradia]} ` : ""}na ${endereco}`);
+  }
+  if (sobre.length) paragrafos.push(`${nome} ${juntarComE(sobre)}.`);
+
+  const igreja: string[] = [];
+  if (dados.comoConheceu === "convite") {
+    igreja.push(`Conheceu a igreja por convite${dados.convidadoPor ? ` de ${dados.convidadoPor}` : ""}.`);
+  } else if (dados.comoConheceu === "outro") {
+    igreja.push(
+      dados.comoConheceuOutro
+        ? `Contou que conheceu a igreja assim: "${dados.comoConheceuOutro}".`
+        : "Conheceu a igreja de outro jeito."
+    );
+  } else if (dados.comoConheceu) {
+    igreja.push(`Conheceu a igreja ${COMO_CONHECEU_FALADO[dados.comoConheceu]}.`);
+  }
+  if (dados.outraIgreja) igreja.push(`Sobre pertencer a outra igreja, respondeu: "${dados.outraIgreja}".`);
+  if (igreja.length) paragrafos.push(igreja.join(" "));
+
+  if (dados.desejaSeUnir && dados.desejaReceberVisita) {
+    paragrafos.push(`${nome} quer se unir à igreja e gostaria de receber uma visita 🏠`);
+  } else if (dados.desejaSeUnir) {
+    paragrafos.push(`${nome} quer se unir à igreja 🙌`);
+  } else if (dados.desejaReceberVisita) {
+    paragrafos.push(`${nome} gostaria de receber uma visita 🏠`);
+  }
+
+  if (dados.pedidoOracao) paragrafos.push(`Deixou este pedido de oração 🙏\n_${dados.pedidoOracao}_`);
+
+  paragrafos.push(
+    [
+      `Para falar com ${nome}, o celular é ${formatarCelular(dados.celular)}${dados.email ? ` e o e-mail é ${dados.email}` : ""}.`,
+      `💬 Toque aqui para abrir a conversa no WhatsApp: ${linkWhatsAppVisitante(dados.celular)}`,
+    ].join("\n")
+  );
+
+  return paragrafos.join("\n\n");
 }
