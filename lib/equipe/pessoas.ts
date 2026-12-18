@@ -105,7 +105,8 @@ export async function salvarMembro(membro: DadosMembro): Promise<string> {
     novos.cidade = membro.cidade ?? null;
     novos.cep = membro.cep ?? null;
   }
-  if (membro.receber_mensagens) novos.receber_mensagens = true;
+  // Quem já pediu para parar continua com "não": o formulário público não desfaz o pedido.
+  if (membro.receber_mensagens && !existente.parou_mensagens_em) novos.receber_mensagens = true;
 
   dados(
     await banco()
