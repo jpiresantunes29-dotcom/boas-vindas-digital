@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock, type MockInstance } from "vitest";
-import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FormularioVisitante } from "@/components/formulario/FormularioVisitante";
 import { cadastrarVisitante, type ResultadoCadastro } from "@/app/actions/visitantes";
@@ -15,19 +15,6 @@ const MENSAGEM_CONSENTIMENTO =
 
 function campoConsentimento() {
   return screen.getByRole("checkbox", { name: /li e concordo com o aviso de privacidade/i });
-}
-
-const PERGUNTA_WHATSAPP = /confirmação do seu cadastro no whatsapp/i;
-const PERGUNTA_MENSAGENS = /mensagens da igreja, como parabéns de aniversário/i;
-
-/** Marca Sim ou Não na pergunta (um grupo de dois botões de rádio). */
-async function responder(
-  usuario: ReturnType<typeof userEvent.setup>,
-  pergunta: RegExp,
-  resposta: "Sim" | "Não"
-) {
-  const grupo = screen.getByRole("group", { name: pergunta });
-  await usuario.click(within(grupo).getByRole("radio", { name: resposta }));
 }
 
 function campoNascimento() {
@@ -49,13 +36,9 @@ function respostaJson(corpo: unknown, status = 200): Response {
 async function renderComCamposObrigatorios({
   aoConcluir = vi.fn(),
   aceitarPrivacidade = true,
-  whatsapp = "Não",
-  mensagens = "Não",
 }: {
   aoConcluir?: Mock;
   aceitarPrivacidade?: boolean;
-  whatsapp?: "Sim" | "Não" | null;
-  mensagens?: "Sim" | "Não" | null;
 } = {}) {
   const usuario = userEvent.setup();
   render(<FormularioVisitante aoConcluir={aoConcluir} />);
@@ -65,8 +48,6 @@ async function renderComCamposObrigatorios({
   await usuario.type(screen.getByLabelText(/^endereço/i), "Rua das Flores");
   await usuario.type(screen.getByLabelText(/^número/i), "100");
   await usuario.click(screen.getByLabelText(/me unir a essa igreja/i));
-  if (whatsapp) await responder(usuario, PERGUNTA_WHATSAPP, whatsapp);
-  if (mensagens) await responder(usuario, PERGUNTA_MENSAGENS, mensagens);
   if (aceitarPrivacidade) await usuario.click(campoConsentimento());
   return { usuario, aoConcluir };
 }
@@ -164,47 +145,18 @@ describe("FormularioVisitante", () => {
     expect(link).toHaveAttribute("rel", expect.stringContaining("noopener"));
   });
 
-  it("envia aceitaWhatsApp como true quando a pessoa escolhe Sim", async () => {
+  it("não pergunta Sim ou Não sobre receber mensagens e avisa que a igreja vai falar pelo WhatsApp", async () => {
     cadastrarVisitanteMock.mockResolvedValue({ ok: true, nome: "Maria Souza", recorrente: false });
-    const { usuario } = await renderComCamposObrigatorios({ whatsapp: "Sim" });
-    await usuario.click(screen.getByRole("button", { name: /enviar/i }));
+    const { usuario } = await renderComCamposObrigatorios();
+    expect(screen.queryByRole("radio", { name: "Sim" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: "Não" })).not.toBeInTheDocument();
+    expect(screen.getByText(/a igreja vai falar com você pelo whatsapp/i)).toBeInTheDocument();
 
+    await usuario.click(screen.getByRole("button", { name: /enviar/i }));
     await waitFor(() => expect(cadastrarVisitanteMock).toHaveBeenCalledTimes(1));
     expect(cadastrarVisitanteMock).toHaveBeenCalledWith(
-      expect.objectContaining({ aceitaWhatsApp: true, aceitaPrivacidade: true })
+      expect.not.objectContaining({ aceitaWhatsApp: expect.anything() })
     );
-  });
-
-  it("envia aceitaWhatsApp como false quando a pessoa escolhe Não", async () => {
-    cadastrarVisitanteMock.mockResolvedValue({ ok: true, nome: "Maria Souza", recorrente: false });
-    const { usuario } = await renderComCamposObrigatorios({ whatsapp: "Não" });
-    await usuario.click(screen.getByRole("button", { name: /enviar/i }));
-
-    await waitFor(() => expect(cadastrarVisitanteMock).toHaveBeenCalledTimes(1));
-    expect(cadastrarVisitanteMock).toHaveBeenCalledWith(
-      expect.objectContaining({ aceitaWhatsApp: false })
-    );
-  });
-
-  it("não deixa nenhum Sim/Não marcado de início", () => {
-    render(<FormularioVisitante aoConcluir={vi.fn()} />);
-    for (const pergunta of [PERGUNTA_WHATSAPP, PERGUNTA_MENSAGENS]) {
-      const grupo = screen.getByRole("group", { name: pergunta });
-      for (const radio of within(grupo).getAllByRole("radio")) expect(radio).not.toBeChecked();
-    }
-  });
-
-  it("não envia sem responder Sim ou Não e mostra o motivo de cada pergunta", async () => {
-    const { usuario } = await renderComCamposObrigatorios({ whatsapp: null, mensagens: null });
-    await usuario.click(screen.getByRole("button", { name: /enviar/i }));
-
-    expect(
-      await screen.findByText("Escolha Sim ou Não para receber a confirmação no WhatsApp.")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Escolha Sim ou Não para receber mensagens da igreja.")
-    ).toBeInTheDocument();
-    expect(cadastrarVisitanteMock).not.toHaveBeenCalled();
   });
 
   it('mostra o espaço para escrever somente quando "Outro" é marcado e exige o texto', async () => {
@@ -246,7 +198,7 @@ describe("FormularioVisitante", () => {
 
     await waitFor(() => expect(cadastrarVisitanteMock).toHaveBeenCalledTimes(1));
     expect(cadastrarVisitanteMock).toHaveBeenCalledWith(
-      expect.objectContaining({ dataNascimento: "1962-03-05", aceitaMensagens: false })
+      expect.objectContaining({ dataNascimento: "1962-03-05" })
     );
   });
 });

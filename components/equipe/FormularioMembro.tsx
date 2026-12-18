@@ -24,9 +24,10 @@ export function FormularioMembro() {
       <CamposPessoa erros={estado.campos} propria obrigatorios />
       <FotoNoFormulario erro={estado.campos?.foto} />
 
-      <Caixa nome="receber_mensagens">
-        Quero receber mensagens da igreja, como parabéns de aniversário
-      </Caixa>
+      <p className="text-[1.125rem] leading-snug">
+        A igreja vai falar com você pelo WhatsApp: para te dar os parabéns no aniversário, marcar uma
+        visita, um café ou um discipulado, e cuidar de você.
+      </p>
       <Caixa nome="aceitaPrivacidade">
         Li o{" "}
         <Link href="/privacidade" target="_blank" className="underline underline-offset-4">

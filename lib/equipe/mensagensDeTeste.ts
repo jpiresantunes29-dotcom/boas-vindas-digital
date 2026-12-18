@@ -31,8 +31,6 @@ const VISITANTE_EXEMPLO = visitanteSchema.parse({
   desejaSeUnir: true,
   desejaReceberVisita: true,
   pedidoOracao: "Pela saúde da família.",
-  aceitaWhatsApp: true,
-  aceitaMensagens: true,
   aceitaPrivacidade: true,
   empresa: "",
 });

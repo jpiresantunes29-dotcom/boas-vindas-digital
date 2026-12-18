@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useController, useForm, useWatch, type UseFormRegisterReturn } from "react-hook-form";
+import { useController, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   visitanteSchema,
@@ -44,9 +44,6 @@ const VALORES_INICIAIS: VisitanteInput = {
   desejaSeUnir: false,
   desejaReceberVisita: false,
   pedidoOracao: "",
-  // Sem resposta de início: a pessoa precisa escolher Sim ou Não.
-  aceitaWhatsApp: undefined,
-  aceitaMensagens: undefined,
   aceitaPrivacidade: false,
   empresa: "",
 };
@@ -94,43 +91,6 @@ function apagarRascunho() {
 function mascararCEP(valor: string): string {
   const digitos = valor.replace(/\D/g, "").slice(0, 8);
   return digitos.length > 5 ? `${digitos.slice(0, 5)}-${digitos.slice(5)}` : digitos;
-}
-
-type PerguntaSimNaoProps = {
-  id: string;
-  pergunta: string;
-  dica?: string;
-  erro?: string;
-  registro: UseFormRegisterReturn;
-};
-
-/** Pergunta obrigatória com dois botões grandes: Sim e Não, sem nenhum marcado de início. */
-function PerguntaSimNao({ id, pergunta, dica, erro, registro }: PerguntaSimNaoProps) {
-  return (
-    <fieldset
-      className="flex flex-col gap-2"
-      aria-describedby={[dica ? `${id}-dica` : null, erro ? `${id}-erro` : null].filter(Boolean).join(" ") || undefined}
-    >
-      <legend className="text-[1.125rem] font-medium text-ink">
-        {pergunta} <span aria-hidden="true" className="text-accent-text">*</span>
-      </legend>
-      {dica && (
-        <p id={`${id}-dica`} className="text-base text-ink-muted">
-          {dica}
-        </p>
-      )}
-      <div className="grid grid-cols-2 gap-3">
-        <OpcaoToggle rotulo="Sim" type="radio" value="sim" {...registro} />
-        <OpcaoToggle rotulo="Não" type="radio" value="nao" {...registro} />
-      </div>
-      {erro && (
-        <p id={`${id}-erro`} role="alert" className="flex items-start gap-1.5 text-base text-error">
-          <span aria-hidden="true">⚠</span>
-          <span>{erro}</span>
-        </p>
-      )}
-    </fieldset>
-  );
 }
 
 type FormularioVisitanteProps = {
@@ -518,20 +478,10 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
       <section className={classePainel}>
         <h2 className="text-xl font-semibold text-ink">Para finalizar</h2>
 
-        <PerguntaSimNao
-          id="aceitaWhatsApp"
-          pergunta="Quer receber a confirmação do seu cadastro no WhatsApp?"
-          dica="A mensagem vai para o celular informado acima."
-          erro={errors.aceitaWhatsApp?.message}
-          registro={register("aceitaWhatsApp")}
-        />
-
-        <PerguntaSimNao
-          id="aceitaMensagens"
-          pergunta="Quer receber mensagens da igreja, como parabéns de aniversário?"
-          erro={errors.aceitaMensagens?.message}
-          registro={register("aceitaMensagens")}
-        />
+        <p className="text-[1.125rem] leading-snug text-ink">
+          A igreja vai falar com você pelo WhatsApp do celular informado acima: para confirmar o seu
+          cadastro, te dar os parabéns no aniversário e cuidar de você.
+        </p>
 
         {/*
           Consentimento LGPD: checkbox comum com label ao lado (e não o

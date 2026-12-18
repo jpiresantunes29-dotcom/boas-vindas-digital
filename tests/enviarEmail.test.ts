@@ -33,8 +33,6 @@ const ENTRADA_BASE: VisitanteInput = {
   cidade: "Curitiba",
   desejaSeUnir: true,
   desejaReceberVisita: false,
-  aceitaWhatsApp: false,
-  aceitaMensagens: false,
   aceitaPrivacidade: true,
   empresa: "",
 };
@@ -154,25 +152,24 @@ describe("notificarNovoVisitante", () => {
     expect(html).toContain("&lt;img src=x onerror=&#39;alert(1)&#39;&gt; &amp; mais");
   });
 
-  it("inclui sexo, CEP formatado, data dd/mm/aaaa e o opt-in de WhatsApp", async () => {
+  it("inclui sexo, CEP formatado, e data dd/mm/aaaa, sem perguntas de aceite", async () => {
     await notificarNovoVisitante(visitante(), false);
 
     const html = htmlEnviado();
     expect(html).toContain("<strong>Sexo:</strong> Feminino");
     expect(html).toContain("CEP 81000-000");
     expect(html).toContain("<strong>Data de nascimento:</strong> 20/05/1990");
-    expect(html).toContain("<strong>Aceita receber WhatsApp:</strong> Não");
+    expect(html).not.toContain("Aceita receber WhatsApp");
   });
 
-  it("mostra Masculino e 'Sim' no opt-in quando é o caso, e omite o CEP vazio", async () => {
+  it("mostra Masculino quando é o caso e omite o CEP vazio", async () => {
     await notificarNovoVisitante(
-      visitante({ sexo: "masculino", aceitaWhatsApp: true, cep: "" }),
+      visitante({ sexo: "masculino", cep: "" }),
       true
     );
 
     const html = htmlEnviado();
     expect(html).toContain("<strong>Sexo:</strong> Masculino");
-    expect(html).toContain("<strong>Aceita receber WhatsApp:</strong> Sim");
     expect(html).not.toContain("CEP");
     expect(mocks.send.mock.calls[0][0].subject).toBe("Visitante recorrente: Maria da Silva");
   });

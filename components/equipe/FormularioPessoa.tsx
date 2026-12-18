@@ -27,10 +27,10 @@ export function FormularioPessoa({ pessoa }: { pessoa?: Pessoa }) {
         Pediu para receber uma visita
       </Marcar>
       <Marcar
-        nome="receber_mensagens"
-        marcado={pessoa ? pessoa.receber_mensagens && !pessoa.parou_mensagens_em : true}
+        nome="nao_quer_mensagens"
+        marcado={pessoa ? !pessoa.receber_mensagens || Boolean(pessoa.parou_mensagens_em) : false}
       >
-        Pode receber mensagem de aniversário
+        Pediu para não receber mensagens automáticas (falou com alguém da equipe)
       </Marcar>
       <Marcar nome="autorizacao_responsavel" marcado={Boolean(pessoa?.autorizacao_responsavel)}>
         Menor de idade: o responsável autorizou as mensagens
