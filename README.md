@@ -153,7 +153,7 @@ A área da equipe usa ainda `CRON_SECRET` e `CHAVE_PRIMEIRO_ACESSO` (ver [`docs/
    3. [`migrations/0003_consentimento_e_cep.sql`](migrations/0003_consentimento_e_cep.sql) — CEP, opt-in de WhatsApp e data do consentimento LGPD.
 
    As três são obrigatórias: a Server Action grava todas essas colunas, e sem alguma delas o insert falha e o visitante vê a mensagem de erro. Já tem um banco rodando? Rode só as que faltam — todas usam `if not exists` e podem ser repetidas sem estrago.
-   Para a área da equipe, rode também as migrations de `0004` a `0013`, em ordem. A [`0013`](migrations/0013_ficha_completa_membros.sql) leva para a ficha estado civil, tipo de moradia e como conheceu a igreja. A [`0012`](migrations/0012_casais_pedidos_convites.sql) cria os casais, os pedidos sem dia, os convites de culto e o agendador que chama `/api/cron/agendador` a cada 15 minutos.
+   Para a área da equipe, rode também as migrations de `0004` a `0014`, em ordem. A [`0014`](migrations/0014_equipe_ligada_a_ficha.sql) liga cada pessoa da equipe à sua ficha de membro. A [`0013`](migrations/0013_ficha_completa_membros.sql) leva para a ficha estado civil, tipo de moradia e como conheceu a igreja. A [`0012`](migrations/0012_casais_pedidos_convites.sql) cria os casais, os pedidos sem dia, os convites de culto e o agendador que chama `/api/cron/agendador` a cada 15 minutos.
 3. Confirme em **Table Editor** que a tabela `visitantes` foi criada com Row Level Security **ativado** e nenhuma policy de `anon` — toda escrita deve passar pela Server Action, nunca diretamente do navegador.
 4. Copie a URL do projeto e a `service_role key` para o `.env.local`.
 

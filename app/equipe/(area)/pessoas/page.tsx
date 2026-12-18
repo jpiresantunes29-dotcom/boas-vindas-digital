@@ -9,6 +9,9 @@ import { classeBotao, classeInput } from "@/components/ui/estilos";
 import { filtrarPessoas, listarPessoas } from "@/lib/equipe/pessoas";
 import { exigirUsuario } from "@/lib/equipe/sessao";
 import { obterUrlSite } from "@/lib/seo/siteUrl";
+import { listarCasais } from "@/lib/equipe/casais";
+import { rotuloDaEquipe } from "@/lib/equipe/ligacao";
+import { listarEquipe } from "@/lib/equipe/visitas";
 
 export const metadata: Metadata = { title: "Pessoas" };
 
@@ -18,7 +21,12 @@ export default async function PaginaPessoas({ searchParams }: PageProps<"/equipe
   const usuario = await exigirUsuario();
   const { q } = await searchParams;
   const busca = typeof q === "string" ? q : "";
-  const encontradas = filtrarPessoas(await listarPessoas(), busca);
+  const [todas, equipe] = await Promise.all([listarPessoas(), listarEquipe()]);
+  const encontradas = filtrarPessoas(todas, busca);
+  const casais = await listarCasais(equipe);
+  const equipePorFicha = new Map(
+    equipe.filter((m) => m.pessoa_id).map((m) => [m.pessoa_id!, rotuloDaEquipe(m, casais)])
+  );
   const convite = `Olá! Faça o seu cadastro de membro na Aliança Cristã Curitiba: ${obterUrlSite()}/membros`;
 
   return (
@@ -41,7 +49,7 @@ export default async function PaginaPessoas({ searchParams }: PageProps<"/equipe
         <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-2 xl:grid-cols-3">
           {encontradas.slice(0, LIMITE).map((p) => (
             <li key={p.id}>
-              <CartaoPessoa pessoa={p} foto={enderecoDaFoto(p)} />
+              <CartaoPessoa pessoa={p} foto={enderecoDaFoto(p)} equipe={equipePorFicha.get(p.id)} />
             </li>
           ))}
         </ul>
