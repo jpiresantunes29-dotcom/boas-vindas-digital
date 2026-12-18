@@ -15,7 +15,7 @@ import {
 } from "@/lib/validacao/visitanteSchema";
 
 type CamposPessoaProps = {
-  pessoa?: Pessoa | null;
+  pessoa?: Partial<Pessoa> | null;
   erros?: Record<string, string>;
   /** Quem preenche são os próprios dados: liga o preenchimento automático. */
   propria?: boolean;

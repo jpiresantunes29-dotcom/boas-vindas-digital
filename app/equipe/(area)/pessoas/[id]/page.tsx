@@ -12,7 +12,11 @@ import { impedimento } from "@/lib/equipe/mensagensAniversario";
 import { obterPessoa } from "@/lib/equipe/pessoas";
 import { exigirUsuario } from "@/lib/equipe/sessao";
 import { enderecoDaPessoa, primeiroNome } from "@/lib/equipe/tipos";
-import { listarRelatos, listarVisitas } from "@/lib/equipe/visitas";
+import { listarEquipe, listarRelatos, listarVisitas } from "@/lib/equipe/visitas";
+import { adicionarVoluntario } from "@/app/actions/equipe/voluntarios";
+import { FormularioAcao } from "@/components/equipe/formularios";
+import { listarCasais } from "@/lib/equipe/casais";
+import { rotuloDaEquipe } from "@/lib/equipe/ligacao";
 import { formatarCelular } from "@/lib/notificacao/fichaVisitante";
 import {
   COMO_CONHECEU_ROTULOS,
@@ -37,6 +41,11 @@ export default async function PaginaPessoa({
   const endereco = enderecoDaPessoa(pessoa);
   const motivo = impedimento(pessoa);
   const responsavel = usuario.papel === "responsavel";
+  const equipe = await listarEquipe();
+  const daEquipe = equipe.find((m) => m.pessoa_id === pessoa.id) ?? null;
+  const rotuloEquipe = daEquipe && rotuloDaEquipe(daEquipe, await listarCasais(equipe));
+  // Mesmo celular já na equipe, sem ficha ligada: ligar pela tela Equipe, não criar outro acesso.
+  const celularNaEquipe = !daEquipe && pessoa.celular ? equipe.find((m) => m.celular === pessoa.celular) : null;
 
   const comoConheceu =
     pessoa.como_conheceu &&
@@ -68,7 +77,7 @@ export default async function PaginaPessoa({
         />
         <div className="flex min-w-0 flex-col gap-2">
           <h1 className="text-3xl font-semibold break-words text-ink">{pessoa.nome}</h1>
-          <EtiquetasDaPessoa pessoa={pessoa} />
+          <EtiquetasDaPessoa pessoa={pessoa} equipe={rotuloEquipe} />
           {nascimento && <p className="text-base text-ink-muted">Nascimento: {nascimento}</p>}
         </div>
       </header>
@@ -116,6 +125,37 @@ export default async function PaginaPessoa({
           </dl>
         </BlocoFicha>
       </div>
+
+      {responsavel && !daEquipe && (
+        <Secao titulo="Equipe">
+          {celularNaEquipe ? (
+            <p>
+              Este celular já está na equipe como {celularNaEquipe.nome}. Para ligar esta ficha, abra{" "}
+              <Link href="/equipe/voluntarios" className="underline underline-offset-4">
+                Equipe
+              </Link>{" "}
+              e use &ldquo;Ligar à ficha&rdquo;.
+            </p>
+          ) : (
+            <>
+              <p className="text-base text-ink-muted">
+                Dá acesso à área da equipe como responsável, com os dados desta ficha. A senha aparece uma vez só.
+                Casais visitadores entram pela tela{" "}
+                <Link href="/equipe/casais" className="underline underline-offset-4">
+                  Casais visitadores
+                </Link>
+                .
+              </p>
+              <FormularioAcao
+                acao={adicionarVoluntario}
+                botao="Adicionar à equipe como responsável"
+                variante="secundario"
+                ocultos={{ pessoaId: pessoa.id }}
+              />
+            </>
+          )}
+        </Secao>
+      )}
 
       <Secao titulo="Visitas">
         {visitas.length === 0 && <Vazio>Nenhuma visita ainda.</Vazio>}

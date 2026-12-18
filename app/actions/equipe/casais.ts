@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { Estado } from "@/app/actions/equipe/estado";
 import { banco, dados, registrar } from "@/lib/equipe/banco";
 import { casalDe, listarCasais } from "@/lib/equipe/casais";
+import { ligarFichaPorCelular } from "@/lib/equipe/ligacaoBanco";
 import { gerarSenha, protegerSenha } from "@/lib/equipe/senha";
 import { exigirResponsavel } from "@/lib/equipe/sessao";
 import { nomeDoCasal } from "@/lib/equipe/tipos";
@@ -27,6 +28,7 @@ async function pessoaDaEquipe(pessoa: Pessoa): Promise<string> {
   const existente = (await listarEquipe()).find((m) => m.celular === pessoa.celular);
   if (existente) {
     if (!existente.ativo) dados(await banco().from("equipe").update({ ativo: true }).eq("id", existente.id));
+    await ligarFichaPorCelular(existente.id);
     return existente.id;
   }
   const criado = dados(
@@ -42,6 +44,7 @@ async function pessoaDaEquipe(pessoa: Pessoa): Promise<string> {
       .select("id")
       .single()
   ) as { id: string };
+  await ligarFichaPorCelular(criado.id);
   return criado.id;
 }
 
