@@ -14,6 +14,7 @@ import { CamposPessoa, Escolhas } from "@/components/equipe/CamposPessoa";
 import { FotoNoFormulario } from "@/components/equipe/EscolherFoto";
 import { Mensagem, useEnvio } from "@/components/equipe/formularios";
 import { Botao } from "@/components/ui/Botao";
+import type { Pessoa } from "@/lib/equipe/tipos";
 
 export function FormularioMembro() {
   const { estado, enviando, propsForm } = useEnvio(cadastrarMembro);
@@ -71,8 +72,14 @@ export function FormularioMembro() {
 }
 
 /** "Como conheceu a igreja?", com o campo de quem convidou ou de como foi. */
-function ComoConheceu({ erros }: { erros: Record<string, string> }) {
-  const [resposta, setResposta] = useState<string | null>(null);
+export function ComoConheceu({
+  erros,
+  pessoa,
+}: {
+  erros: Record<string, string>;
+  pessoa?: Pick<Pessoa, "como_conheceu" | "como_conheceu_outro" | "convidado_por"> | null;
+}) {
+  const [resposta, setResposta] = useState<string | null>(pessoa?.como_conheceu ?? null);
   return (
     <>
       <Escolhas
@@ -80,6 +87,7 @@ function ComoConheceu({ erros }: { erros: Record<string, string> }) {
         legenda="Como conheceu a igreja? (opcional)"
         opcoes={COMO_CONHECEU_OPCOES}
         rotulos={COMO_CONHECEU_ROTULOS}
+        marcada={pessoa?.como_conheceu}
         aoEscolher={setResposta}
       />
       {resposta === "convite" && (
@@ -87,6 +95,7 @@ function ComoConheceu({ erros }: { erros: Record<string, string> }) {
           <input
             id="convidado_por"
             name="convidado_por"
+            defaultValue={pessoa?.convidado_por ?? ""}
             maxLength={160}
             className={classeInput}
             aria-invalid={Boolean(erros.convidado_por)}
@@ -103,6 +112,7 @@ function ComoConheceu({ erros }: { erros: Record<string, string> }) {
           <input
             id="como_conheceu_outro"
             name="como_conheceu_outro"
+            defaultValue={pessoa?.como_conheceu_outro ?? ""}
             maxLength={200}
             className={classeInput}
             aria-invalid={Boolean(erros.como_conheceu_outro)}

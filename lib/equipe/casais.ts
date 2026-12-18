@@ -27,7 +27,7 @@ export async function listarCasais(equipe?: MembroEquipe[]): Promise<Casal[]> {
     banco().from("casais").select("id, ele_id, ela_id, ativo, created_at"),
     equipe ??
       (dados(
-        await banco().from("equipe").select("id, nome, celular, papel, ativo, criador, cargo, foto_em")
+        await banco().from("equipe").select("id, nome, celular, papel, ativo, criador, cargo, foto_em, pessoa_id, precisa_ficha")
       ) as MembroEquipe[]),
   ]);
   return montarCasais(dados(linhas) as LinhaCasal[], membros);

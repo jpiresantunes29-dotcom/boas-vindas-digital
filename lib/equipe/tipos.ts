@@ -12,6 +12,10 @@ export type MembroEquipe = {
   cargo: string | null;
   /** Quando a foto de perfil foi trocada; nulo = sem foto. */
   foto_em: string | null;
+  /** Ficha (de membro ou visitante) da mesma pessoa; nulo = sem ficha ligada. */
+  pessoa_id: string | null;
+  /** Falso para quem não é membro da igreja: não conta como cadastro faltando. */
+  precisa_ficha: boolean;
 };
 
 export type Pessoa = {

@@ -5,6 +5,7 @@ import { after } from "next/server";
 import type { Estado } from "@/app/actions/equipe/estado";
 import { guardarFoto, lerFoto } from "@/lib/equipe/fotos";
 import { convidarCasais, criarPedido, pedidoEmAndamento } from "@/lib/equipe/pedidos";
+import { ligarEquipeAFicha } from "@/lib/equipe/ligacaoBanco";
 import { obterPessoa, salvarMembro } from "@/lib/equipe/pessoas";
 import { enderecoDaPessoa } from "@/lib/equipe/tipos";
 import { obterVisita } from "@/lib/equipe/visitas";
@@ -56,6 +57,9 @@ export async function cadastrarMembro(_anterior: Estado, formulario: FormData): 
     console.error("Falha ao cadastrar membro:", erro);
     return { erro: ERRO };
   }
+
+  // Quem já é da equipe fica com o acesso ligado à ficha. Falha aqui não desfaz o cadastro.
+  await ligarEquipeAFicha(salvo.id).catch((erro) => console.error("Falha ao ligar a ficha à equipe:", erro));
 
   // Depois da resposta: falha no WhatsApp não desfaz o cadastro.
   const membro = lido.data;
