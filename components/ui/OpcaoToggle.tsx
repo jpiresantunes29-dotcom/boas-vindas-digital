@@ -1,8 +1,8 @@
 import { forwardRef } from "react";
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 
 type OpcaoToggleProps = InputHTMLAttributes<HTMLInputElement> & {
-  rotulo: string;
+  rotulo: ReactNode;
 };
 
 /**

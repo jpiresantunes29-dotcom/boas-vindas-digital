@@ -4,6 +4,7 @@ import { FormularioAcao } from "@/components/equipe/formularios";
 import { ImagemDoConvite } from "@/components/equipe/ImagemDoConvite";
 import { Abas, Cartao, Secao, Titulo, Vazio } from "@/components/equipe/layout";
 import { Campo } from "@/components/ui/Campo";
+import { OpcaoToggle } from "@/components/ui/OpcaoToggle";
 import { classeInput, classeTextarea } from "@/components/ui/estilos";
 import { listarCultos, listarImagens, ultimosEnvios, type ResumoEnvio } from "@/lib/equipe/cultos";
 import { diaAmigavel, hojeNaIgreja, horaCurta } from "@/lib/equipe/datas";
@@ -148,9 +149,6 @@ function UltimosEnvios({ envios, hoje }: { envios: ResumoEnvio[]; hoje: string }
 
 function Marcar({ nome, marcado, children }: { nome: string; marcado: boolean; children: React.ReactNode }) {
   return (
-    <label className="flex min-h-[56px] items-center gap-3 rounded-md border-2 border-field bg-white px-4 has-[:checked]:border-ink has-[:checked]:bg-accent-soft">
-      <input type="checkbox" name={nome} value="sim" defaultChecked={marcado} className="size-6 accent-ink" />
-      {children}
-    </label>
+    <OpcaoToggle rotulo={children} name={nome} value="sim" defaultChecked={marcado} />
   );
 }

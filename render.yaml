@@ -17,8 +17,9 @@ services:
     region: virginia
     # A imagem oficial mudou de atendai/evolution-api para evoapicloud/evolution-api na v2.3.0.
     # A antiga parou na v2.2.3 e há relatos de falha ao criar o container.
+    # Versão fixa: "latest" pode trazer uma Evolution nova e quebrar o envio sem aviso.
     image:
-      url: docker.io/evoapicloud/evolution-api:latest
+      url: docker.io/evoapicloud/evolution-api:v2.3.8
     healthCheckPath: /
     envVars:
       # --- Servidor ---

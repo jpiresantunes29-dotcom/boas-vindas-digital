@@ -1,6 +1,7 @@
 "use client";
 
 import { salvarPessoa } from "@/app/actions/equipe/pessoas";
+import { OpcaoToggle } from "@/components/ui/OpcaoToggle";
 import { CamposPessoa } from "@/components/equipe/CamposPessoa";
 import { Mensagem, useEnvio } from "@/components/equipe/formularios";
 import { Botao } from "@/components/ui/Botao";
@@ -60,15 +61,6 @@ function Marcar({
   children: React.ReactNode;
 }) {
   return (
-    <label className="flex min-h-[56px] items-center gap-3 rounded-md border-2 border-field bg-white px-4 py-2 has-[:checked]:border-ink has-[:checked]:bg-accent-soft">
-      <input
-        type="checkbox"
-        name={nome}
-        value="sim"
-        defaultChecked={marcado}
-        className="size-6 shrink-0 accent-ink"
-      />
-      <span>{children}</span>
-    </label>
+    <OpcaoToggle rotulo={children} name={nome} value="sim" defaultChecked={marcado} />
   );
 }

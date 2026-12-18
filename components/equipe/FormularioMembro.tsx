@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { OpcaoToggle } from "@/components/ui/OpcaoToggle";
 import { cadastrarMembro } from "@/app/actions/membros";
 import { CamposPessoa } from "@/components/equipe/CamposPessoa";
 import { FotoNoFormulario } from "@/components/equipe/EscolherFoto";
@@ -51,9 +52,6 @@ export function FormularioMembro() {
 
 function Caixa({ nome, children }: { nome: string; children: React.ReactNode }) {
   return (
-    <label className="flex min-h-[56px] items-center gap-3 rounded-md border-2 border-field bg-white px-4 py-3 has-[:checked]:border-ink has-[:checked]:bg-accent-soft">
-      <input type="checkbox" name={nome} value="sim" className="size-6 shrink-0 accent-ink" />
-      <span>{children}</span>
-    </label>
+    <OpcaoToggle rotulo={children} name={nome} value="sim" />
   );
 }
