@@ -55,6 +55,14 @@ export type DadosMembro = {
   bairro?: string | null;
   cidade?: string | null;
   cep?: string | null;
+  email?: string | null;
+  estado_civil?: Pessoa["estado_civil"];
+  tipo_moradia?: Pessoa["tipo_moradia"];
+  como_conheceu?: Pessoa["como_conheceu"];
+  como_conheceu_outro?: string | null;
+  convidado_por?: string | null;
+  pedido_oracao?: string | null;
+  pediu_visita?: boolean;
   receber_mensagens: boolean;
 };
 
@@ -93,12 +101,19 @@ export type MembroSalvo = {
 
 export async function salvarMembro(membro: DadosMembro): Promise<MembroSalvo> {
   const existente = await acharPessoa(membro);
+  const { pediu_visita, ...ficha } = membro;
+  const agora = new Date().toISOString();
 
   if (!existente) {
     const criada = dados(
       await banco()
         .from("pessoas")
-        .insert({ ...membro, nome: membro.nome.trim(), tipo: "membro" })
+        .insert({
+          ...ficha,
+          nome: membro.nome.trim(),
+          tipo: "membro",
+          pediu_visita_em: pediu_visita ? agora : null,
+        })
         .select("id")
         .single()
     ) as { id: string };
@@ -114,14 +129,29 @@ export async function salvarMembro(membro: DadosMembro): Promise<MembroSalvo> {
     novos.bairro = membro.bairro ?? null;
     novos.cidade = membro.cidade ?? null;
     novos.cep = membro.cep ?? null;
+    if (membro.tipo_moradia) novos.tipo_moradia = membro.tipo_moradia;
   }
+  if (!existente.email && membro.email) novos.email = membro.email;
+  if (!existente.estado_civil && membro.estado_civil) novos.estado_civil = membro.estado_civil;
+  if (!existente.tipo_moradia && membro.tipo_moradia) novos.tipo_moradia = membro.tipo_moradia;
+  if (!existente.como_conheceu && membro.como_conheceu) {
+    novos.como_conheceu = membro.como_conheceu;
+    novos.como_conheceu_outro = membro.como_conheceu_outro ?? null;
+    novos.convidado_por = membro.convidado_por ?? null;
+  }
+  // Um pedido de oração novo se junta ao anterior, sem apagar o que já estava lá.
+  const pedido = membro.pedido_oracao?.trim();
+  if (pedido && !existente.pedido_oracao?.includes(pedido)) {
+    novos.pedido_oracao = existente.pedido_oracao ? `${existente.pedido_oracao}\n\n${pedido}` : pedido;
+  }
+  if (pediu_visita && !existente.pediu_visita_em) novos.pediu_visita_em = agora;
   // Quem já pediu para parar continua com "não": o formulário público não desfaz o pedido.
   if (membro.receber_mensagens && !existente.parou_mensagens_em) novos.receber_mensagens = true;
 
   dados(
     await banco()
       .from("pessoas")
-      .update({ ...novos, updated_at: new Date().toISOString() })
+      .update({ ...novos, updated_at: agora })
       .eq("id", existente.id)
   );
   return {

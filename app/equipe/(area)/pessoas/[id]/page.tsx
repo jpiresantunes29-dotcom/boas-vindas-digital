@@ -14,6 +14,11 @@ import { exigirUsuario } from "@/lib/equipe/sessao";
 import { enderecoDaPessoa, primeiroNome } from "@/lib/equipe/tipos";
 import { listarRelatos, listarVisitas } from "@/lib/equipe/visitas";
 import { formatarCelular } from "@/lib/notificacao/fichaVisitante";
+import {
+  COMO_CONHECEU_ROTULOS,
+  ESTADO_CIVIL_ROTULOS,
+  TIPO_MORADIA_ROTULOS,
+} from "@/lib/validacao/visitanteSchema";
 
 const dataCurta = (dia: string) => dia.split("-").reverse().join("/");
 
@@ -32,6 +37,12 @@ export default async function PaginaPessoa({
   const endereco = enderecoDaPessoa(pessoa);
   const motivo = impedimento(pessoa);
   const responsavel = usuario.papel === "responsavel";
+
+  const comoConheceu =
+    pessoa.como_conheceu &&
+    (pessoa.como_conheceu === "outro" && pessoa.como_conheceu_outro
+      ? `Outro — ${pessoa.como_conheceu_outro}`
+      : COMO_CONHECEU_ROTULOS[pessoa.como_conheceu]);
 
   const nascimento =
     pessoa.data_nascimento && `${dataCurta(pessoa.data_nascimento)} · ${idade(pessoa.data_nascimento, hoje)} anos`;
@@ -87,12 +98,18 @@ export default async function PaginaPessoa({
         {endereco && (
           <BlocoFicha titulo="Endereço">
             <p>{endereco}</p>
+            {pessoa.tipo_moradia && <p className="text-ink-muted">{TIPO_MORADIA_ROTULOS[pessoa.tipo_moradia]}</p>}
             <LinkMapa endereco={endereco} />
           </BlocoFicha>
         )}
 
         <BlocoFicha titulo="Com a igreja">
           <dl className="flex flex-col gap-3">
+            <Dado rotulo="Estado civil">
+              {pessoa.estado_civil && ESTADO_CIVIL_ROTULOS[pessoa.estado_civil]}
+            </Dado>
+            <Dado rotulo="Como conheceu a igreja">{comoConheceu}</Dado>
+            <Dado rotulo="Convidado por">{pessoa.convidado_por}</Dado>
             <Dado rotulo="Pedido de oração">{pessoa.pedido_oracao}</Dado>
             <Dado rotulo="Observações">{pessoa.observacoes}</Dado>
             <Dado rotulo="Mensagem de aniversário">{motivo ?? "Recebe"}</Dado>
