@@ -315,6 +315,26 @@ describe("mensagens do cadastro de membro", () => {
     expect(texto).not.toContain("Já tinha ficha como visitante");
   });
 
+  it("leva para a ficha do membro o que o visitante também responde", () => {
+    const texto = montarMensagemResponsavelMembro({
+      ...MEMBRO,
+      email: "maria@exemplo.com",
+      estado_civil: "viuvo",
+      tipo_moradia: "apartamento",
+      como_conheceu: "convite",
+      convidado_por: "Ana",
+      quer_visita: true,
+      pedido_oracao: "Pela minha família",
+    }, "nova");
+    expect(texto).toContain("*E-mail:* maria@exemplo.com");
+    expect(texto).toContain("*Estado civil:* Viúvo(a)");
+    expect(texto).toContain("*Tipo de moradia:* Apartamento");
+    expect(texto).toContain("*Como conheceu a igreja:* Convite");
+    expect(texto).toContain("*Convidado por:* Ana");
+    expect(texto).toContain("*Gostaria de:* Receber visita");
+    expect(texto).toContain("*Pedido de oração:*\nPela minha família");
+  });
+
   it("avisa quando um visitante virou membro e pula campos vazios", () => {
     const texto = montarMensagemResponsavelMembro(
       { ...MEMBRO, sexo: null, endereco: null, numero: null, bairro: null, cidade: null, cep: null },

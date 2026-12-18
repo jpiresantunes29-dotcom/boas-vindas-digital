@@ -63,6 +63,13 @@ const MEMBRO_EXEMPLO = {
   complemento: "Casa 2",
   bairro: "Centro",
   cidade: "Curitiba",
+  email: "maria@exemplo.com",
+  estado_civil: "casado" as const,
+  tipo_moradia: "casa" as const,
+  como_conheceu: "convite" as const,
+  convidado_por: "Ana Exemplo — (41) 99999-1111",
+  quer_visita: true,
+  pedido_oracao: "Pela saúde da minha família.",
 };
 
 function visitaExemplo(eu: { id: string; nome: string }): VisitaCompleta {

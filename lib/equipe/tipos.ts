@@ -28,6 +28,11 @@ export type Pessoa = {
   bairro: string | null;
   cidade: string | null;
   cep: string | null;
+  estado_civil: "solteiro" | "namorando" | "casado" | "viuvo" | "divorciado" | null;
+  tipo_moradia: "casa" | "apartamento" | "condominio" | null;
+  como_conheceu: "redes_sociais" | "convite" | "internet" | "outro" | null;
+  como_conheceu_outro: string | null;
+  convidado_por: string | null;
   pedido_oracao: string | null;
   pediu_visita_em: string | null;
   observacoes: string | null;

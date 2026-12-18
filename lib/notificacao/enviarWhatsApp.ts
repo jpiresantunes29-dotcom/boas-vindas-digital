@@ -1,7 +1,12 @@
 import "server-only";
 import { IGREJA } from "@/lib/config/igreja";
 import { primeiroNome } from "@/lib/equipe/tipos";
-import type { VisitanteValidado } from "@/lib/validacao/visitanteSchema";
+import {
+  COMO_CONHECEU_ROTULOS,
+  ESTADO_CIVIL_ROTULOS,
+  TIPO_MORADIA_ROTULOS,
+  type VisitanteValidado,
+} from "@/lib/validacao/visitanteSchema";
 import type { SituacaoAnterior } from "@/lib/equipe/pessoas";
 import {
   AVISO_RECORRENTE,
@@ -251,6 +256,14 @@ export type FichaMembro = {
   complemento?: string | null;
   bairro?: string | null;
   cidade?: string | null;
+  email?: string | null;
+  estado_civil?: keyof typeof ESTADO_CIVIL_ROTULOS | null;
+  tipo_moradia?: keyof typeof TIPO_MORADIA_ROTULOS | null;
+  como_conheceu?: keyof typeof COMO_CONHECEU_ROTULOS | null;
+  como_conheceu_outro?: string | null;
+  convidado_por?: string | null;
+  pedido_oracao?: string | null;
+  quer_visita?: boolean;
 };
 
 /** Confirmação para quem preencheu o cadastro de membro. */
@@ -295,12 +308,25 @@ export function montarMensagemResponsavelMembro(
     .join(", ");
   const sexo = membro.sexo === "masculino" ? "Masculino" : membro.sexo === "feminino" ? "Feminino" : null;
 
+  const comoConheceu =
+    membro.como_conheceu &&
+    (membro.como_conheceu === "outro" && membro.como_conheceu_outro
+      ? `Outro — ${membro.como_conheceu_outro}`
+      : COMO_CONHECEU_ROTULOS[membro.como_conheceu]);
+
   const linhas = [
     `*Nome:* ${membro.nome.trim()}`,
     `*Celular:* ${formatarCelular(membro.celular)}`,
-    membro.data_nascimento && `*Data de nascimento:* ${formatarData(membro.data_nascimento)}`,
+    membro.email && `*E-mail:* ${membro.email}`,
     sexo && `*Sexo:* ${sexo}`,
+    membro.estado_civil && `*Estado civil:* ${ESTADO_CIVIL_ROTULOS[membro.estado_civil]}`,
+    membro.data_nascimento && `*Data de nascimento:* ${formatarData(membro.data_nascimento)}`,
     endereco && `*Endereço:* ${endereco}`,
+    membro.tipo_moradia && `*Tipo de moradia:* ${TIPO_MORADIA_ROTULOS[membro.tipo_moradia]}`,
+    comoConheceu && `*Como conheceu a igreja:* ${comoConheceu}`,
+    membro.convidado_por && `*Convidado por:* ${membro.convidado_por}`,
+    membro.quer_visita && `*Gostaria de:* Receber visita`,
+    membro.pedido_oracao && `*Pedido de oração:*\n${membro.pedido_oracao}`,
   ].filter(Boolean) as string[];
 
   return [

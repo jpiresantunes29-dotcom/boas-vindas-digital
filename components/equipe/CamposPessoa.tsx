@@ -7,6 +7,12 @@ import { CampoData } from "@/components/ui/CampoData";
 import { classeGradeOpcoes, classeInput } from "@/components/ui/estilos";
 import { useBuscaCEP } from "@/lib/cep/useBuscaCEP";
 import type { Pessoa } from "@/lib/equipe/tipos";
+import {
+  ESTADO_CIVIL_OPCOES,
+  ESTADO_CIVIL_ROTULOS,
+  TIPO_MORADIA_OPCOES,
+  TIPO_MORADIA_ROTULOS,
+} from "@/lib/validacao/visitanteSchema";
 
 type CamposPessoaProps = {
   pessoa?: Pessoa | null;
@@ -64,6 +70,12 @@ export function CamposPessoa({ pessoa, erros = {}, propria, obrigatorios }: Camp
         { type: "tel", defaultValue: pessoa?.celular, autoComplete: auto("tel") },
         { obrigatorio: obrigatorios }
       )}
+      {campo("email", "E-mail (opcional)", {
+        type: "email",
+        inputMode: "email",
+        defaultValue: pessoa?.email ?? "",
+        autoComplete: auto("email"),
+      })}
       <CampoData
         id="data_nascimento"
         name="data_nascimento"
@@ -88,6 +100,13 @@ export function CamposPessoa({ pessoa, erros = {}, propria, obrigatorios }: Camp
           ))}
         </div>
       </fieldset>
+      <Escolhas
+        nome="estado_civil"
+        legenda="Estado civil"
+        opcoes={ESTADO_CIVIL_OPCOES}
+        rotulos={ESTADO_CIVIL_ROTULOS}
+        marcada={pessoa?.estado_civil}
+      />
       {campo(
         "cep",
         "CEP (opcional)",
@@ -110,6 +129,49 @@ export function CamposPessoa({ pessoa, erros = {}, propria, obrigatorios }: Camp
       {campo("complemento", "Complemento (opcional)", { defaultValue: pessoa?.complemento ?? "" })}
       {campo("bairro", "Bairro", { value: bairro, onChange: (e) => setBairro(e.target.value) })}
       {campo("cidade", "Cidade", { value: cidade, onChange: (e) => setCidade(e.target.value) })}
+      <Escolhas
+        nome="tipo_moradia"
+        legenda="Tipo de moradia (opcional)"
+        opcoes={TIPO_MORADIA_OPCOES}
+        rotulos={TIPO_MORADIA_ROTULOS}
+        marcada={pessoa?.tipo_moradia}
+      />
     </>
+  );
+}
+
+/** Grupo de botões de "escolher um". */
+export function Escolhas<T extends string>({
+  nome,
+  legenda,
+  opcoes,
+  rotulos,
+  marcada,
+  aoEscolher,
+}: {
+  nome: string;
+  legenda: string;
+  opcoes: readonly T[];
+  rotulos: Record<T, string>;
+  marcada?: T | null;
+  aoEscolher?: (valor: T) => void;
+}) {
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-1 font-medium">{legenda}</legend>
+      <div className={classeGradeOpcoes}>
+        {opcoes.map((opcao) => (
+          <OpcaoToggle
+            key={opcao}
+            type="radio"
+            name={nome}
+            value={opcao}
+            defaultChecked={marcada === opcao}
+            onChange={aoEscolher ? () => aoEscolher(opcao) : undefined}
+            rotulo={rotulos[opcao]}
+          />
+        ))}
+      </div>
+    </fieldset>
   );
 }

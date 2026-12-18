@@ -2,8 +2,11 @@ import { z } from "zod";
 import {
   celularSchema,
   cepSchema,
+  COMO_CONHECEU_OPCOES,
   dataNascimentoSchema,
+  ESTADO_CIVIL_OPCOES,
   normalizarCelular,
+  TIPO_MORADIA_OPCOES,
 } from "@/lib/validacao/visitanteSchema";
 
 const texto = (maximo: number) =>
@@ -13,23 +16,53 @@ const texto = (maximo: number) =>
     .max(maximo, "Texto muito longo.")
     .transform((v) => v || null);
 
-/** "" vira nulo antes de validar, para a mensagem de erro continuar a do campo. */
+/** "" (ou campo ausente) vira nulo antes de validar, para a mensagem de erro continuar a do campo. */
 const ouVazio = <T extends z.ZodType>(schema: T) =>
-  z.preprocess((v) => (v === "" ? null : v), schema.nullable());
+  z.preprocess((v) => (v === "" || v === undefined ? null : v), schema.nullable());
 
 /** Campos de uma ficha, usados pelo cadastro de membro e pela equipe. */
 export const pessoaSchema = z.object({
   nome: z.string().trim().min(2, "Informe o nome completo.").max(120, "Nome muito longo."),
   celular: ouVazio(celularSchema).transform((v) => v ?? ""),
   data_nascimento: ouVazio(dataNascimentoSchema),
+  email: ouVazio(z.string().trim().email("Informe um e-mail válido.").max(160)),
   sexo: ouVazio(z.enum(["masculino", "feminino"])),
+  estado_civil: ouVazio(z.enum(ESTADO_CIVIL_OPCOES)),
   cep: cepSchema.transform((v) => v || null),
   endereco: texto(200),
   numero: texto(20),
   complemento: texto(120),
   bairro: texto(120),
   cidade: texto(120),
+  tipo_moradia: ouVazio(z.enum(TIPO_MORADIA_OPCOES)),
 });
+
+/**
+ * Cadastro de membro: a ficha e o que o visitante também responde — como
+ * conheceu a igreja, pedido de oração e se quer receber uma visita.
+ */
+export const membroSchema = pessoaSchema
+  .extend({
+    como_conheceu: ouVazio(z.enum(COMO_CONHECEU_OPCOES)),
+    como_conheceu_outro: texto(200),
+    convidado_por: texto(160),
+    pedido_oracao: texto(1000),
+    quer_visita: z.string().transform((v) => v === "sim"),
+  })
+  .refine((v) => v.como_conheceu !== "outro" || Boolean(v.como_conheceu_outro), {
+    message: "Escreva como você conheceu a igreja.",
+    path: ["como_conheceu_outro"],
+  })
+  .refine((v) => v.como_conheceu !== "convite" || Boolean(v.convidado_por), {
+    message: "Informe quem te convidou.",
+    path: ["convidado_por"],
+  })
+  .transform((v) => ({
+    ...v,
+    // Só guarda o texto que combina com a resposta marcada.
+    como_conheceu_outro: v.como_conheceu === "outro" ? v.como_conheceu_outro : null,
+    convidado_por: v.como_conheceu === "convite" ? v.convidado_por : null,
+  }));
 
 const enderecoDaVisita = z.string().trim().min(3, "Informe o endereço.").max(300, "Endereço muito longo.");
 
@@ -94,12 +127,24 @@ export function lerFormulario<T extends string>(formulario: FormData, campos: re
 export const CAMPOS_PESSOA = [
   "nome",
   "celular",
+  "email",
   "data_nascimento",
   "sexo",
+  "estado_civil",
   "cep",
   "endereco",
   "numero",
   "complemento",
   "bairro",
   "cidade",
+  "tipo_moradia",
+] as const;
+
+export const CAMPOS_MEMBRO = [
+  ...CAMPOS_PESSOA,
+  "como_conheceu",
+  "como_conheceu_outro",
+  "convidado_por",
+  "pedido_oracao",
+  "quer_visita",
 ] as const;
