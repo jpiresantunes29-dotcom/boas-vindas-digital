@@ -81,7 +81,17 @@ export async function acharPessoa(
  * só preenche o que estava vazio: o formulário é público, então ele não pode
  * trocar o endereço de ninguém nem desfazer um pedido de parar mensagens.
  */
-export async function salvarMembro(membro: DadosMembro): Promise<string> {
+/** O que a pessoa era antes deste cadastro. */
+export type SituacaoAnterior = "nova" | "visitante" | "membro";
+
+export type MembroSalvo = {
+  id: string;
+  antes: SituacaoAnterior;
+  /** Já tinha pedido para não receber mensagens. */
+  parouMensagens: boolean;
+};
+
+export async function salvarMembro(membro: DadosMembro): Promise<MembroSalvo> {
   const existente = await acharPessoa(membro);
 
   if (!existente) {
@@ -92,7 +102,7 @@ export async function salvarMembro(membro: DadosMembro): Promise<string> {
         .select("id")
         .single()
     ) as { id: string };
-    return criada.id;
+    return { id: criada.id, antes: "nova", parouMensagens: false };
   }
 
   const novos: Partial<Pessoa> = { tipo: "membro" };
@@ -114,5 +124,9 @@ export async function salvarMembro(membro: DadosMembro): Promise<string> {
       .update({ ...novos, updated_at: new Date().toISOString() })
       .eq("id", existente.id)
   );
-  return existente.id;
+  return {
+    id: existente.id,
+    antes: existente.tipo === "membro" ? "membro" : "visitante",
+    parouMensagens: Boolean(existente.parou_mensagens_em) || !existente.receber_mensagens,
+  };
 }

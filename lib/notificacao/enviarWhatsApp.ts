@@ -2,9 +2,12 @@ import "server-only";
 import { IGREJA } from "@/lib/config/igreja";
 import { primeiroNome } from "@/lib/equipe/tipos";
 import type { VisitanteValidado } from "@/lib/validacao/visitanteSchema";
+import type { SituacaoAnterior } from "@/lib/equipe/pessoas";
 import {
   AVISO_RECORRENTE,
   formatarCelular,
+  formatarCep,
+  formatarData,
   linkWhatsAppVisitante,
   montarFichaVisitante,
 } from "@/lib/notificacao/fichaVisitante";
@@ -230,5 +233,82 @@ export function montarMensagemResponsavel(
     ...(recorrente ? ["", `⟳ ${AVISO_RECORRENTE}`] : []),
     "",
     `💬 Falar com ${primeiroNome(dados.nome)} no WhatsApp: ${linkWhatsAppVisitante(dados.celular)}`,
+  ].join("\n");
+}
+
+// ---------------------------------------------------------------------------
+// Cadastro de membro
+// ---------------------------------------------------------------------------
+
+export type FichaMembro = {
+  nome: string;
+  celular: string;
+  data_nascimento: string | null;
+  sexo?: "masculino" | "feminino" | null;
+  cep?: string | null;
+  endereco?: string | null;
+  numero?: string | null;
+  complemento?: string | null;
+  bairro?: string | null;
+  cidade?: string | null;
+};
+
+/** Confirmação para quem preencheu o cadastro de membro. */
+export function montarMensagemMembro(nome: string): string {
+  return [
+    `Oi, ${primeiroNome(nome)}! 👋`,
+    "",
+    `Recebemos o seu cadastro de membro da ${IGREJA.nome}. Obrigado por separar um tempinho para isso!`,
+    "",
+    "Com o seu contato certinho, a gente consegue te avisar dos cultos e das novidades da igreja por aqui.",
+    "",
+    "Que Deus te abençoe! 🙏",
+  ].join("\n");
+}
+
+const TITULO_MEMBRO: Record<SituacaoAnterior, string> = {
+  nova: "Novo membro cadastrado",
+  visitante: "Visitante agora é membro",
+  membro: "Membro enviou o cadastro de novo",
+};
+
+/** Ficha do membro para os responsáveis, em lista, como a do visitante. */
+export function montarMensagemResponsavelMembro(
+  membro: FichaMembro,
+  antes: SituacaoAnterior,
+  agora: Date = new Date()
+): string {
+  const data = agora.toLocaleDateString("pt-BR", { timeZone: IGREJA.fusoHorario });
+  const hora = agora.toLocaleTimeString("pt-BR", {
+    timeZone: IGREJA.fusoHorario,
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  const endereco = [
+    [membro.endereco, membro.numero].filter(Boolean).join(", "),
+    membro.complemento,
+    membro.bairro,
+    membro.cidade,
+    membro.cep && `CEP ${formatarCep(membro.cep)}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const sexo = membro.sexo === "masculino" ? "Masculino" : membro.sexo === "feminino" ? "Feminino" : null;
+
+  const linhas = [
+    `*Nome:* ${membro.nome.trim()}`,
+    `*Celular:* ${formatarCelular(membro.celular)}`,
+    membro.data_nascimento && `*Data de nascimento:* ${formatarData(membro.data_nascimento)}`,
+    sexo && `*Sexo:* ${sexo}`,
+    endereco && `*Endereço:* ${endereco}`,
+  ].filter(Boolean) as string[];
+
+  return [
+    `📋 *${TITULO_MEMBRO[antes]}* — ${data} às ${hora}`,
+    "",
+    ...linhas,
+    ...(antes === "visitante" ? ["", "⟳ Já tinha ficha como visitante; agora a ficha está como membro."] : []),
+    "",
+    `💬 Falar com ${primeiroNome(membro.nome)} no WhatsApp: ${linkWhatsAppVisitante(membro.celular)}`,
   ].join("\n");
 }
