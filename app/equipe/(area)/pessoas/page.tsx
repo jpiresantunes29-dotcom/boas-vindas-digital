@@ -36,7 +36,7 @@ export default async function PaginaPessoas({ searchParams }: PageProps<"/equipe
 
       <Secao titulo={busca ? `Resultado (${encontradas.length})` : `Todas as fichas (${encontradas.length})`}>
         {encontradas.length === 0 && <Vazio>Ninguém encontrado.</Vazio>}
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-2 xl:grid-cols-3">
           {encontradas.slice(0, LIMITE).map((p) => (
             <li key={p.id}>
               <CartaoPessoa pessoa={p} foto={enderecoDaFoto(p)} />

@@ -11,7 +11,7 @@ import type { Pessoa } from "@/lib/equipe/tipos";
 export function FormularioPessoa({ pessoa }: { pessoa?: Pessoa }) {
   const { estado, enviando, propsForm } = useEnvio(salvarPessoa);
   return (
-    <form {...propsForm} noValidate className="flex flex-col gap-5">
+    <form {...propsForm} noValidate className="form-em-duas-colunas flex flex-col gap-5">
       {pessoa && <input type="hidden" name="pessoaId" value={pessoa.id} />}
 
       <Campo id="tipo" rotulo="É visitante ou membro?">

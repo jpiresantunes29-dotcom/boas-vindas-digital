@@ -14,7 +14,7 @@ export function FormularioMembro() {
   const erroPrivacidade = estado.campos?.aceitaPrivacidade;
 
   return (
-    <form {...propsForm} noValidate className="flex flex-col gap-5">
+    <form {...propsForm} noValidate className="form-em-duas-colunas flex flex-col gap-5">
       {/* Honeypot: invisível para pessoas, preenchido só por robôs. */}
       <div className="sr-only" aria-hidden="true">
         <label htmlFor="verificacao-extra">Deixe este campo em branco</label>
