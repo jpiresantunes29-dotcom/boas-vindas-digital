@@ -62,7 +62,7 @@ export default async function PaginaPessoa({
         </div>
       </header>
 
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3 lg:flex lg:flex-wrap">
         {responsavel && (
           <Link href={`/equipe/visitas/nova?pessoa=${pessoa.id}`} className={classeBotao()}>
             Pedir visita
@@ -75,28 +75,30 @@ export default async function PaginaPessoa({
         )}
       </div>
 
-      <BlocoFicha titulo="Contato">
-        <p className="text-xl font-semibold text-ink">
-          {pessoa.celular ? formatarCelular(pessoa.celular) : "Celular não informado"}
-        </p>
-        {pessoa.email && <p className="break-words">{pessoa.email}</p>}
-        <Contatos celular={pessoa.celular} nome={primeiroNome(pessoa.nome)} />
-      </BlocoFicha>
-
-      {endereco && (
-        <BlocoFicha titulo="Endereço">
-          <p>{endereco}</p>
-          <LinkMapa endereco={endereco} />
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-3 lg:items-start">
+        <BlocoFicha titulo="Contato">
+          <p className="text-xl font-semibold text-ink">
+            {pessoa.celular ? formatarCelular(pessoa.celular) : "Celular não informado"}
+          </p>
+          {pessoa.email && <p className="break-words">{pessoa.email}</p>}
+          <Contatos celular={pessoa.celular} nome={primeiroNome(pessoa.nome)} />
         </BlocoFicha>
-      )}
 
-      <BlocoFicha titulo="Com a igreja">
-        <dl className="flex flex-col gap-3">
-          <Dado rotulo="Pedido de oração">{pessoa.pedido_oracao}</Dado>
-          <Dado rotulo="Observações">{pessoa.observacoes}</Dado>
-          <Dado rotulo="Mensagem de aniversário">{motivo ?? "Recebe"}</Dado>
-        </dl>
-      </BlocoFicha>
+        {endereco && (
+          <BlocoFicha titulo="Endereço">
+            <p>{endereco}</p>
+            <LinkMapa endereco={endereco} />
+          </BlocoFicha>
+        )}
+
+        <BlocoFicha titulo="Com a igreja">
+          <dl className="flex flex-col gap-3">
+            <Dado rotulo="Pedido de oração">{pessoa.pedido_oracao}</Dado>
+            <Dado rotulo="Observações">{pessoa.observacoes}</Dado>
+            <Dado rotulo="Mensagem de aniversário">{motivo ?? "Recebe"}</Dado>
+          </dl>
+        </BlocoFicha>
+      </div>
 
       <Secao titulo="Visitas">
         {visitas.length === 0 && <Vazio>Nenhuma visita ainda.</Vazio>}

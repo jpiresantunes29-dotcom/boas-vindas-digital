@@ -542,7 +542,7 @@ export function FormularioVisitante({ aoConcluir }: FormularioVisitanteProps) {
         </p>
       )}
 
-      <div className="sticky bottom-0 -mx-4 border-t border-border bg-white px-4 py-4 backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 col-span-full lg:mx-auto lg:w-full lg:max-w-md">
+      <div className="sticky bottom-0 -mx-4 border-t border-border bg-white px-4 py-4 backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 col-span-full lg:flex lg:justify-center">
         <Botao type="submit" disabled={isSubmitting} className="w-full">
           {isSubmitting ? "Enviando…" : "Enviar"}
         </Botao>
