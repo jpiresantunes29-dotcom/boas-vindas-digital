@@ -19,7 +19,15 @@ export default async function PaginaPessoas({ searchParams }: PageProps<"/equipe
   const { q } = await searchParams;
   const busca = typeof q === "string" ? q : "";
   const encontradas = filtrarPessoas(await listarPessoas(), busca);
-  const convite = `Olá! Faça o seu cadastro de membro na Aliança Cristã Curitiba: ${obterUrlSite()}/membros`;
+  const convite = [
+    "Olá! Tudo bem?",
+    "",
+    "A Aliança Cristã Curitiba criou o cadastro de membros, para a gente ter o seu contato sempre certinho e cuidar de cada um de perto.",
+    "",
+    `É rapidinho e você só preenche uma vez: ${obterUrlSite()}/membros`,
+    "",
+    "Se tiver alguma dificuldade, é só responder esta mensagem. Deus abençoe!",
+  ].join("\n");
 
   return (
     <>
